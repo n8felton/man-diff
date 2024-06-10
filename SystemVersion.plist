@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BuildID</key>
+	<string>C6D7EAFC-23D3-11EF-B240-64C0EAC638A0</string>
+	<key>ProductBuildVersion</key>
+	<string>24A5264n</string>
+	<key>ProductCopyright</key>
+	<string>1983-2024 Apple Inc.</string>
+	<key>ProductName</key>
+	<string>macOS</string>
+	<key>ProductUserVisibleVersion</key>
+	<string>15.0</string>
+	<key>ProductVersion</key>
+	<string>15.0</string>
+	<key>iOSSupportVersion</key>
+	<string>18.0</string>
+</dict>
+</plist>
