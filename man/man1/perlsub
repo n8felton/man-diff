@@ -204,7 +204,12 @@ DESCRIPTION
            &foo();             # the same
 
            &foo;               # foo() get current args, like foo(@_) !!
-           foo;                # like foo() IFF sub foo predeclared, else "foo"
+           use strict 'subs';
+           foo;                # like foo() iff sub foo predeclared, else
+                               # a compile-time error
+           no strict 'subs';
+           foo;                # like foo() iff sub foo predeclared, else
+                               # a literal string "foo"
 
        Not only does the "&" form make the argument list optional, it also
        disables any prototype checking on arguments you do provide.  This is
@@ -960,6 +965,8 @@ DESCRIPTION
            }
            # %hash is back to its original state
 
+       This construct is supported since Perl v5.12.
+
    Lvalue subroutines
        It is possible to return a modifiable value from a subroutine.  To do
        this, you have to declare the subroutine to return an lvalue.
@@ -1371,7 +1378,7 @@ DESCRIPTION
           sub myjoin ($@)         myjoin ":", $a, $b, $c
           sub mypop (\@)          mypop @array
           sub mysplice (\@$$@)    mysplice @array, 0, 2, @pushme
-          sub mykeys (\[%@])      mykeys %{$hashref}
+          sub mykeys (\[%@])      mykeys $hashref->%*
           sub myopen (*;$)        myopen HANDLE, $name
           sub mypipe (**)         mypipe READHANDLE, WRITEHANDLE
           sub mygrep (&@)         mygrep { /foo/ } $a, $b, $c
@@ -1552,7 +1559,7 @@ DESCRIPTION
        If the result after optimization and constant folding is either a
        constant or a lexically-scoped scalar which has no other references, then
        it will be used in place of function calls made without "&".  Calls made
-       using "&" are never inlined.  (See constant.pm for an easy way to declare
+       using "&" are never inlined.  (See constant for an easy way to declare
        most constants.)
 
        The following functions would all be inlined:

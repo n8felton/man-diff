@@ -538,7 +538,7 @@ LIMITATIONS
        "m/.../" or "m?...?" for such patterns. Also, the presence of regexes
        specified with raw "?...?" delimiters may cause mysterious errors. The
        workaround is to use "m?...?" instead.  See
-       <http://search.cpan.org/perldoc?Switch#LIMITATIONS>
+       <https://metacpan.org/pod/Switch#LIMITATIONS>.
 
        Currently the content of the "__DATA__" block is not filtered.
 

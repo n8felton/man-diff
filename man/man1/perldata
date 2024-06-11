@@ -109,7 +109,7 @@ DESCRIPTION
        That is, a "start" character followed by any number of "continue"
        characters.  Perl requires every character in an identifier to also match
        "\w" (this prevents some problematic cases); and Perl additionally
-       accepts identfier names beginning with an underscore.
+       accepts identifier names beginning with an underscore.
 
        If not under "use utf8", the source is treated as ASCII + 128 extra
        generic characters, and identifiers should match
@@ -392,6 +392,7 @@ DESCRIPTION
         0xff                # hex
         0xdead_beef         # more hex
         0377                # octal (only numbers, begins with 0)
+        0o12_345            # alternative octal (introduced in Perl 5.33.5)
         0b011011            # binary
         0x1.999ap-4         # hexadecimal floating point (the 'p' is required)
 
@@ -540,7 +541,8 @@ DESCRIPTION
 
        The two control characters ^D and ^Z, and the tokens __END__ and __DATA__
        may be used to indicate the logical end of the script before the actual
-       end of file.  Any following text is ignored.
+       end of file.  Any following text is ignored by the interpreter unless
+       read by the program as described below.
 
        Text after __DATA__ may be read via the filehandle "PACKNAME::DATA",
        where "PACKNAME" is the package that was current when the __DATA__ token
@@ -552,6 +554,11 @@ DESCRIPTION
        like __DATA__ in the top level script (but not in files loaded with
        "require" or "do") and leaves the remaining contents of the file
        accessible via "main::DATA".
+
+         while (my $line = <DATA>) { print $line; }
+         close DATA;
+         __DATA__
+         Hello world.
 
        The "DATA" file handle by default has whatever PerlIO layers were in
        place when Perl read the file to parse the source.  Normally that means
@@ -1002,9 +1009,9 @@ DESCRIPTION
            # %removed is now (foo => 3, bar => 8)
            # %h is now (blonk => 2, squink => 5)
 
-       However, the result of such a slice cannot be localized or used in
-       assignment.  These are otherwise very much consistent with hash slices
-       using the @ symbol.
+       However, the result of such a slice cannot be localized or assigned to.
+       These are otherwise very much consistent with hash slices using the @
+       symbol.
 
        Index/Value Array Slices
 

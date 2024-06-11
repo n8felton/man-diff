@@ -18,8 +18,8 @@ Security
        bypassed by putting a symlink and a regular file with the same name into
        the tar file.
 
-       [perl #133250] <https://rt.perl.org/Ticket/Display.html?id=133250> [cpan
-       #125523] <https://rt.cpan.org/Ticket/Display.html?id=125523>
+       [GH #16580] <https://github.com/Perl/perl5/issues/16580> [cpan #125523]
+       <https://rt.cpan.org/Ticket/Display.html?id=125523>
 
    [CVE-2018-18311] Integer overflow leading to buffer overflow and segmentation
        fault
@@ -28,25 +28,25 @@ Security
        0x7fffffff.  This could lead to writing beyond the end of an allocated
        buffer with attacker supplied data.
 
-       [perl #133204] <https://rt.perl.org/Ticket/Display.html?id=133204>
+       [GH #16560] <https://github.com/Perl/perl5/issues/16560>
 
    [CVE-2018-18312] Heap-buffer-overflow write in S_regatom (regcomp.c)
        A crafted regular expression could cause heap-buffer-overflow write
        during compilation, potentially allowing arbitrary code execution.
 
-       [perl #133423] <https://rt.perl.org/Ticket/Display.html?id=133423>
+       [GH #16649] <https://github.com/Perl/perl5/issues/16649>
 
    [CVE-2018-18313] Heap-buffer-overflow read in S_grok_bslash_N (regcomp.c)
        A crafted regular expression could cause heap-buffer-overflow read during
        compilation, potentially leading to sensitive information being leaked.
 
-       [perl #133192] <https://rt.perl.org/Ticket/Display.html?id=133192>
+       [GH #16554] <https://github.com/Perl/perl5/issues/16554>
 
    [CVE-2018-18314] Heap-buffer-overflow write in S_regatom (regcomp.c)
        A crafted regular expression could cause heap-buffer-overflow write
        during compilation, potentially allowing arbitrary code execution.
 
-       [perl #131649] <https://rt.perl.org/Ticket/Display.html?id=131649>
+       [GH #16041] <https://github.com/Perl/perl5/issues/16041>
 
 Incompatible Changes
        There are no changes intentionally incompatible with 5.26.2.  If any

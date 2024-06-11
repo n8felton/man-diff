@@ -4,7 +4,7 @@ NAME
      mtree – map a directory hierarchy
 
 SYNOPSIS
-     mtree [-LPUcdeinqruxw] [-f spec] [-f spec] [-K keywords] [-k keywords]
+     mtree [-LPUcdeinqruxwD] [-f spec] [-f spec] [-K keywords] [-k keywords]
            [-p path] [-s seed] [-X exclude-list]
 
 DESCRIPTION
@@ -34,6 +34,9 @@ DESCRIPTION
            prefixed by zero, one and two TAB characters respectively.  Each
            entry in the "different" column occupies two lines, one from each
            specification.
+
+     -D    Do not set the XATTR_SHOWCOMPRESSION flag while processing extended
+           attributes.
 
      -i    Indent the output 4 spaces each time a directory level is descended
            when create a specification with the -c option.  This does not affect

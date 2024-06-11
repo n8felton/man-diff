@@ -49,8 +49,7 @@ ADDRESSING
      zero.
 
      Sockets may be created with the local address VMADDR_CID_ANY to effect
-     “wildcard” matching on incoming messages.  The address in a connect(2) call
-     may be given as VMADDR_CID_ANY to mean “this host”.  The cid addresses
+     “wildcard” matching on incoming messages.  The cid addresses
      VMADDR_CID_HYPERVISOR or VMADDR_CID_HOST may be used to connect(2) or
      bind(2) to the hypervisor or host respectively.  VMADDR_PORT_ANY may be
      used to obtain the next available free port when calling bind(2).

@@ -25,7 +25,7 @@ Incompatible Changes
 
        All digits in a run still have to come from the same set of ten digits.
 
-       [perl #133547] <https://rt.perl.org/Ticket/Display.html?id=133547>
+       [GH #16704] <https://github.com/Perl/perl5/issues/16704>
 
 Modules and Pragmata
    Updated Modules and Pragmata
@@ -58,7 +58,7 @@ Platform Support
            to find libperl.dylib in the build directory, and the library path is
            then adjusted during installation to point to the installed library.
 
-           [perl #126706] <https://rt.perl.org/Ticket/Display.html?id=126706>
+           [GH #15057] <https://github.com/Perl/perl5/issues/15057>
 
 Selected Bug Fixes
        •   If an in-place edit is still in progress during global destruction
@@ -76,7 +76,7 @@ Selected Bug Fixes
 
            will not.  Partly resolves [perl #133659].
 
-           [perl #133659] <https://rt.perl.org/Ticket/Display.html?id=133659>
+           [GH #16748] <https://github.com/Perl/perl5/issues/16748>
 
        •   A regression in Perl 5.28 caused the following code to fail
 
@@ -88,13 +88,13 @@ Selected Bug Fixes
        •   "pack "u", "invalid uuencoding"" now properly NUL terminates the
            zero-length SV produced.
 
-           [perl #132655] <https://rt.perl.org/Ticket/Display.html?id=132655>
+           [GH #16343] <https://github.com/Perl/perl5/issues/16343>
 
        •   Failing to compile a format now aborts compilation.  Like other
            errors in sub-parses this could leave the parser in a strange state,
            possibly crashing perl if compilation continued.
 
-           [perl #132158] <https://rt.perl.org/Ticket/Display.html?id=132158>
+           [GH #16169] <https://github.com/Perl/perl5/issues/16169>
 
        •   See "Any set of digits in the Common script are legal in a script run
            of another script".

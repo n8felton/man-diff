@@ -69,6 +69,18 @@ SUPER QUICK PATCH GUIDE
 
              % git remote add fork git@github.com:MyUser/perl5.git
 
+           For more information, see "Connecting to GitHub with SSH"
+           <https://docs.github.com/en/free-pro-
+           team@latest/github/authenticating-to-github/connecting-to-github-
+           with-ssh>.
+
+           If you'd rather use an HTTPS URL for your "git push" see "Cloning
+           with HTTPS URLs" <https://docs.github.com/en/free-pro-
+           team@latest/github/using-git/which-remote-url-should-i-use#cloning-
+           with-https-urls>.
+
+             % git remote add fork https://github.com/MyUser/perl5.git
+
            Then, push your new branch to your fork.
 
              % git push -u fork mychange
@@ -124,13 +136,13 @@ PERL 5 PORTERS
        "porters".
 
        A searchable archive of the list is available at
-       <http://markmail.org/search/?q=perl5-porters>.  There is also an archive
-       at <http://archive.develooper.com/perl5-porters@perl.org/>.
+       <https://markmail.org/search/?q=perl5-porters>.  There is also an archive
+       at <https://archive.develooper.com/perl5-porters@perl.org/>.
 
    perl-changes mailing list
        The perl5-changes mailing list receives a copy of each patch that gets
        submitted to the maintenance and development branches of the perl
-       repository.  See <http://lists.perl.org/list/perl5-changes.html> for
+       repository.  See <https://lists.perl.org/list/perl5-changes.html> for
        subscription and archive information.
 
    #p5p on IRC
@@ -431,8 +443,8 @@ PATCHING PERL
        Modules in the cpan/ directory of the source tree are maintained outside
        of the Perl core.  When the author updates the module, the updates are
        simply copied into the core.  See that module's documentation or its
-       listing on <http://search.cpan.org/> for more information on reporting
-       bugs and submitting patches.
+       listing on <https://metacpan.org/> for more information on reporting bugs
+       and submitting patches.
 
        In most cases, patches to modules in cpan/ should be sent upstream and
        should not be applied to the Perl core individually.  If a patch to a
@@ -550,8 +562,8 @@ PATCHING PERL
 
        Good patches (tight code, complete, correct) stand more chance of going
        in.  Sloppy or incorrect patches might be placed on the back burner until
-       the pumpking has time to fix, or might be discarded altogether without
-       further notice.
+       fixes can be made, or they might be discarded altogether without further
+       notice.
 
        Is the implementation generic enough to be portable?
 
@@ -587,7 +599,7 @@ PATCHING PERL
 
        Does it create too much work?
 
-       Work for the pumpking, work for Perl programmers, work for module
+       Work for the committers, work for Perl programmers, work for module
        authors, ... Perl is supposed to be easy.
 
        Patches speak louder than words
@@ -614,7 +626,7 @@ TESTING
        avoids loading most modules and uses as few core features as possible.
 
        If you write your own test, use the Test Anything Protocol
-       <http://testanything.org>.
+       <https://testanything.org>.
 
        •   t/base, t/comp and t/opbasic
 
@@ -624,7 +636,7 @@ TESTING
            there rather than in t/op because they test functionality which
            t/test.pl presumes has already been demonstrated to work.
 
-       •   t/cmd, t/run, t/io and t/op
+       •   All other subdirectories of t/
 
            Now that basic require() and subroutines are tested, you can use the
            t/test.pl library.
@@ -632,10 +644,14 @@ TESTING
            You can also use certain libraries like Config conditionally, but be
            sure to skip the test gracefully if it's not there.
 
-       •   Everything else
+       •   Test files not found under t/
 
-           Now that the core of Perl is tested, Test::More can and should be
-           used.  You can also use the full suite of core modules in the tests.
+           This category includes .t files underneath directories such as dist,
+           ext and lib.  Since the core of Perl has now been tested, Test::More
+           can and now should be used.  You can also use the full suite of core
+           modules in the tests.  (As noted in "Patching a core module" above,
+           changes to .t files found under cpan/ should be submitted to the
+           upstream maintainers of those modules.)
 
        When you say "make test", Perl uses the t/TEST program to run the test
        suite (except under Win32 where it uses t/harness instead).  All tests
@@ -666,7 +682,7 @@ TESTING
        "\x80\x41" on an EBCDIC 1047 one.
 
        But easiest is, if the character is specifiable as a literal, like "A" or
-       "%", to use that; if not so specificable, you can use use "\N{}" , if the
+       "%", to use that; if not so specificable, you can use "\N{}" , if the
        side effects aren't troublesome.  Simply specify all your characters in
        hex, using "\N{U+ZZ}" instead of "\xZZ".  "\N{}" is the Unicode name, and
        so it always gives you the Unicode character.  "\N{U+41}" is the
@@ -704,6 +720,12 @@ TESTING
            Run miniperl on t/base, t/comp, t/cmd, t/run, t/io, t/op, t/uni and
            t/mro tests.
 
+           miniperl is a minimalistic perl built to bootstrap building
+           extensions, utilties, documentation etc.  It doesn't support dynamic
+           loading and depending on the point in the build process will only
+           have access to a limited set of core modules.  miniperl is not
+           intended for day to day use.
+
        •   test.valgrind check.valgrind
 
            (Only in Linux) Run all the tests using the memory leak + naughty
@@ -735,9 +757,10 @@ TESTING
 
    Parallel tests
        The core distribution can now run its regression tests in parallel on
-       Unix-like platforms.  Instead of running "make test", set "TEST_JOBS" in
-       your environment to the number of tests to run in parallel, and run "make
-       test_harness".  On a Bourne-like shell, this can be done as
+       Unix-like and Windows platforms.  On Unix, instead of running "make
+       test", set "TEST_JOBS" in your environment to the number of tests to run
+       in parallel, and run "make test_harness".  On a Bourne-like shell, this
+       can be done as
 
            TEST_JOBS=3 make test_harness  # Run 3 tests in parallel
 
@@ -746,9 +769,22 @@ TESTING
        conflicting test scripts itself, and there is no standard interface to
        "make" utilities to interact with their job schedulers.
 
-       Note that currently some test scripts may fail when run in parallel (most
-       notably dist/IO/t/io_dir.t).  If necessary, run just the failing scripts
-       again sequentially and see if the failures go away.
+       Tests are normally run in a logical order, with the sanity tests first,
+       then the main tests of the Perl core functionality, then the tests for
+       the non-core modules.  On many-core systems, this may not use the
+       hardware as effectively as possible.  By also specifying
+
+        TEST_JOBS=19 PERL_TEST_HARNESS_ASAP=1 make -j19 test_harness
+
+       you signal that you want the tests to finish in wall-clock time as short
+       as possible.  After the sanity tests are completed, this causes the
+       remaining ones to be packed into the available cores as tightly as we
+       know how.  This has its greatest effect on slower, many-core systems.
+       Throughput was sped up by 20% on an outmoded 24-core system; less on more
+       recent faster ones with fewer cores.
+
+       Note that the command line above added a "-j" parameter to make, so as to
+       cause parallel compilation.  This may or may not work on your platform.
 
    Running tests by hand
        You can run part of the test suite by hand by using one of the following
@@ -879,13 +915,13 @@ TESTING
        (not included in the core) to bring the source code at that commit to a
        buildable state.
 
-       Here's a real world example, taken from work done to resolve perl #72414
-       <https://rt.perl.org/Ticket/Display.html?id=72414>.  Use of
-       Porting/bisect.pl had identified commit
-       "ba77e4cc9d1ceebf472c9c5c18b2377ee47062e6" as the commit in which a bug
-       was corrected.  To confirm, a P5P developer wanted to configure and build
-       perl at commit "ba77e4c^" (presumably "bad") and then at "ba77e4c"
-       (presumably "good").  Normal configuration and build was attempted:
+       Here's a real world example, taken from work done to resolve perl #10118
+       <https://github.com/Perl/perl5/issues/10118>.  Use of Porting/bisect.pl
+       had identified commit "ba77e4cc9d1ceebf472c9c5c18b2377ee47062e6" as the
+       commit in which a bug was corrected.  To confirm, a P5P developer wanted
+       to configure and build perl at commit "ba77e4c^" (presumably "bad") and
+       then at "ba77e4c" (presumably "good").  Normal configuration and build
+       was attempted:
 
            $ sh ./Configure -des -Dusedevel
            $ make test_prep
@@ -897,7 +933,7 @@ TESTING
              mg.o reentr.o mro.o hv.o av.o run.o pp_hot.o sv.o \
              pp.o scope.o pp_ctl.o pp_sys.o doop.o doio.o regexec.o \
              utf8.o taint.o deb.o universal.o globals.o perlio.o \
-             perlapi.o numeric.o mathoms.o locale.o pp_pack.o pp_sort.o  \
+             numeric.o mathoms.o locale.o pp_pack.o pp_sort.o  \
              miniperlmain.o opmini.o perlmini.o
            pp.o: In function `Perl_pp_pow':
            pp.c:(.text+0x2db9): undefined reference to `pow'
@@ -959,7 +995,7 @@ MORE READING FOR GUTS HACKERS
            Gisle Aas's "illustrated perlguts", also known as illguts, has very
            helpful pictures:
 
-           <http://search.cpan.org/dist/illguts/>
+           <https://metacpan.org/release/RURBAN/illguts-0.49>
 
        •   perlxstut and perlxs
 
@@ -977,15 +1013,15 @@ MORE READING FOR GUTS HACKERS
        •   Porting/pumpkin.pod
 
            This is a collection of words of wisdom for a Perl porter; some of it
-           is only useful to the pumpkin holder, but most of it applies to
+           is only useful to the pumpkin holders, but most of it applies to
            anyone wanting to go about Perl development.
 
 CPAN TESTERS AND PERL SMOKERS
-       The CPAN testers ( <http://testers.cpan.org/> ) are a group of volunteers
+       The CPAN testers ( <http://cpantesters.org/> ) are a group of volunteers
        who test CPAN modules on a variety of platforms.
 
-       Perl Smokers ( <http://www.nntp.perl.org/group/perl.daily-build/> and
-       <http://www.nntp.perl.org/group/perl.daily-build.reports/> )
+       Perl Smokers ( <https://www.nntp.perl.org/group/perl.daily-build/> and
+       <https://www.nntp.perl.org/group/perl.daily-build.reports/> )
        automatically test Perl source releases on platforms with various
        configurations.
 

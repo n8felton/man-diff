@@ -380,7 +380,7 @@ INSTALLATION
 
        NOTE. Because of a typo the binary installer of 5.00305 would install a
        variable "PERL_SHPATH" into Config.sys. Please remove this variable and
-       put ""PERL_SH_DIR"" instead.
+       put "PERL_SH_DIR" instead.
 
    Manual binary installation
        As of version 5.00305, OS/2 perl binary distribution comes split into 11
@@ -430,7 +430,7 @@ INSTALLATION
           PERLLIB_PREFIX" in Config.sys, see ""PERLLIB_PREFIX"".
 
        Additional Perl modules
-            unzip perl_ste.zip -d f:/perllib/lib/site_perl/5.30.3/
+            unzip perl_ste.zip -d f:/perllib/lib/site_perl/5.34.1/
 
           Same remark as above applies.  Additionally, if this directory is not
           one of directories on @INC (and @INC is influenced by
@@ -968,7 +968,7 @@ Building a binary distribution
              emximp -o foo.a foo.lib
 
            whichever is appropriate.)  Also, make sure that the DLLs for
-           external libraries are usable with with executables compiled without
+           external libraries are usable with executables compiled without
            "-Zmtd" options.
 
            When you are sure that only a few subdirectories lead to failures,
@@ -1096,12 +1096,12 @@ Building custom .EXE files
        patch, etc.
 
        If you fill comfortable with embedding interface (see perlembed), such
-       things are easy to do repeating the steps outlined in L/<Making
-       executables with a custom collection of statically loaded extensions>,
-       and doing more comprehensive edits to main() of perlmain.c.  The people
-       with little desire to understand Perl can just rename main(), and do
-       necessary modification in a custom main() which calls the renamed
-       function in appropriate time.
+       things are easy to do repeating the steps outlined in "Making executables
+       with a custom collection of statically loaded extensions", and doing more
+       comprehensive edits to main() of perlmain.c.  The people with little
+       desire to understand Perl can just rename main(), and do necessary
+       modification in a custom main() which calls the renamed function in
+       appropriate time.
 
        However, there is a third way: perl DLL exports the main() function and
        several callbacks to customize the search path.  Below is a complete

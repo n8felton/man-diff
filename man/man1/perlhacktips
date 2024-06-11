@@ -31,7 +31,7 @@ COMMON PROBLEMS
            The first one explicitly passes in the context, which is needed for
            e.g. threaded builds.  The second one does that implicitly; do not
            get them mixed.  If you are not passing in a aTHX_, you will need to
-           do a dTHX (or a dVAR) as the first thing in the function.
+           do a dTHX as the first thing in the function.
 
            See "How multiple interpreters and concurrency are supported" in
            perlguts for further discussion about context.
@@ -62,12 +62,6 @@ COMMON PROBLEMS
 
                static const char * const yippee[] =
                    {"hi", "ho", "silver"};
-
-           There is a way to completely hide any modifiable globals (they are
-           all moved to heap), the compilation setting
-           "-DPERL_GLOBAL_STRUCT_PRIVATE".  It is not normally used, but can be
-           used for testing, read more about it in "Background and
-           PERL_IMPLICIT_CONTEXT" in perlguts.
 
        •   Not exporting your new function
 
@@ -357,7 +351,7 @@ COMMON PROBLEMS
 
            That is C99 or C++.  Some C compilers allow that, but you shouldn't.
 
-           The gcc option "-Wdeclaration-after-statements" scans for such
+           The gcc option "-Wdeclaration-after-statement" scans for such
            problems (by default on starting from Perl 5.9.4).
 
        •   Introducing variables inside for()
@@ -548,6 +542,37 @@ COMMON PROBLEMS
            you have to pass its length to "newSVpv".
 
    Problematic System Interfaces
+       •   Perl strings are NOT the same as C strings:  They may contain "NUL"
+           characters, whereas a C string is terminated by the first "NUL".
+           That is why Perl API functions that deal with strings generally take
+           a pointer to the first byte and either a length or a pointer to the
+           byte just beyond the final one.
+
+           And this is the reason that many of the C library string handling
+           functions should not be used.  They don't cope with the full
+           generality of Perl strings.  It may be that your test cases don't
+           have embedded "NUL"s, and so the tests pass, whereas there may well
+           eventually arise real-world cases where they fail.  A lesson here is
+           to include "NUL"s in your tests.  Now it's fairly rare in most real
+           world cases to get "NUL"s, so your code may seem to work, until one
+           day a "NUL" comes along.
+
+           Here's an example.  It used to be a common paradigm, for decades, in
+           the perl core to use "strchr("list", c)" to see if the character "c"
+           is any of the ones given in "list", a double-quote-enclosed string of
+           the set of characters that we are seeing if "c" is one of.  As long
+           as "c" isn't a "NUL", it works.  But when "c" is a "NUL", "strchr"
+           returns a pointer to the terminating "NUL" in "list".   This likely
+           will result in a segfault or a security issue when the caller uses
+           that end pointer as the starting point to read from.
+
+           A solution to this and many similar issues is to use the "mem"-foo C
+           library functions instead.  In this case "memchr" can be used to see
+           if "c" is in "list" and works even if "c" is "NUL".  These functions
+           need an additional parameter to give the string length.  In the case
+           of literal string parameters, perl has defined macros that calculate
+           the length for you.  See "String Handling" in perlapi.
+
        •   malloc(0), realloc(0), calloc(0, 0) are non-portable.  To be portable
            allocate at least one byte.  (In general you should rarely need to
            work at this low level, but instead use the various malloc wrappers.)
@@ -1053,19 +1078,22 @@ MEMORY DEBUGGERS
            http://valgrind.org/
 
    AddressSanitizer
-       AddressSanitizer is a clang and gcc extension, included in clang since
-       v3.1 and gcc since v4.8.  It checks illegal heap pointers, global
-       pointers, stack pointers and use after free errors, and is fast enough
-       that you can easily compile your debugging or optimized perl with it.  It
-       does not check memory leaks though.  AddressSanitizer is available for
-       Linux, Mac OS X and soon on Windows.
+       AddressSanitizer ("ASan") consists of a compiler instrumentation module
+       and a run-time "malloc" library. ASan is available for a variety of
+       architectures, operating systems, and compilers (see project link below).
+       It checks for unsafe memory usage, such as use after free and buffer
+       overflow conditions, and is fast enough that you can easily compile your
+       debugging or optimized perl with it. Modern versions of ASan check for
+       memory leaks by default on most platforms, otherwise (e.g. x86_64 OS X)
+       this feature can be enabled via "ASAN_OPTIONS=detect_leaks=1".
 
        To build perl with AddressSanitizer, your Configure invocation should
        look like:
 
            sh Configure -des -Dcc=clang \
-              -Accflags=-faddress-sanitizer -Aldflags=-faddress-sanitizer \
-              -Alddlflags=-shared\ -faddress-sanitizer
+              -Accflags=-fsanitize=address -Aldflags=-fsanitize=address \
+              -Alddlflags=-shared\ -fsanitize=address \
+              -fsanitize-blacklist=`pwd`/asan_ignore
 
        where these arguments mean:
 
@@ -1074,23 +1102,28 @@ MEMORY DEBUGGERS
            This should be replaced by the full path to your clang executable if
            it is not in your path.
 
-       •   -Accflags=-faddress-sanitizer
+       •   -Accflags=-fsanitize=address
 
            Compile perl and extensions sources with AddressSanitizer.
 
-       •   -Aldflags=-faddress-sanitizer
+       •   -Aldflags=-fsanitize=address
 
            Link the perl executable with AddressSanitizer.
 
-       •   -Alddlflags=-shared\ -faddress-sanitizer
+       •   -Alddlflags=-shared\ -fsanitize=address
 
            Link dynamic extensions with AddressSanitizer.  You must manually
            specify "-shared" because using "-Alddlflags=-shared" will prevent
            Configure from setting a default value for "lddlflags", which usually
            contains "-shared" (at least on Linux).
 
-       See also
-       <http://code.google.com/p/address-sanitizer/wiki/AddressSanitizer>.
+       •   -fsanitize-blacklist=`pwd`/asan_ignore
+
+           AddressSanitizer will ignore functions listed in the "asan_ignore"
+           file. (This file should contain a short explanation of why each of
+           the functions is listed.)
+
+       See also <https://github.com/google/sanitizers/wiki/AddressSanitizer>.
 
 PROFILING
        Depending on your platform there are various ways of profiling Perl.

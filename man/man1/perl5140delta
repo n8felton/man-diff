@@ -665,8 +665,7 @@ Incompatible Changes
        glob is made an alias to *bar.  Then it is discarded.  So the second
        assignment has no effect.
 
-       See <http://rt.perl.org/rt3/Public/Bug/Display.html?id=77810> for more
-       detail.
+       See <https://github.com/Perl/perl5/issues/10625> for more detail.
 
        Magic variables outside the main package
 
@@ -3374,7 +3373,7 @@ Known Problems
 
                foo { ... $_ ...} list
 
-           See also: <http://rt.perl.org/rt3/Public/Bug/Display.html?id=67694>
+           See also: <https://github.com/Perl/perl5/issues/9798>
 
        •   readline() returns an empty string instead of a cached previous value
            when it is interrupted by a signal

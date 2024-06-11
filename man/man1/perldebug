@@ -13,6 +13,9 @@ DESCRIPTION
        If you're looking for the nitty gritty details of how the debugger is
        implemented, you may prefer to read perldebguts.
 
+       For in-depth technical usage details, see perl5db.pl, the documentation
+       of the debugger itself.
+
 The Perl Debugger
        If you invoke Perl with the -d switch, your script runs under the Perl
        source debugger.  This works like an interactive Perl environment,
@@ -470,8 +473,8 @@ The Perl Debugger
 
    Configurable Options
        The debugger has numerous options settable using the "o" command, either
-       interactively or from the environment or an rc file.  (./.perldb or
-       ~/.perldb under Unix.)
+       interactively or from the environment or an rc file. The file is named
+       ./.perldb or ~/.perldb under Unix with /dev/tty, perldb.ini otherwise.
 
        "recallCommand", "ShellBang"
                    The characters used to recall a command or spawn a shell.  By
@@ -896,7 +899,8 @@ Debugging Memory Usage
 SEE ALSO
        You do have "use strict" and "use warnings" enabled, don't you?
 
-       perldebtut, perldebguts, re, DB, Devel::NYTProf, Dumpvalue, and perlrun.
+       perldebtut, perldebguts, perl5db.pl, re, DB, Devel::NYTProf, Dumpvalue,
+       and perlrun.
 
        When debugging a script that uses #! and is thus normally found in $PATH,
        the -S option causes perl to search $PATH for it, so you don't have to

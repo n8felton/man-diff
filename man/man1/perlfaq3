@@ -5,7 +5,7 @@ NAME
        perlfaq3 - Programming Tools
 
 VERSION
-       version 5.20190126
+       version 5.20210411
 
 DESCRIPTION
        This section of the FAQ answers questions related to programmer tools and
@@ -208,8 +208,8 @@ DESCRIPTION
        "Profiling in Perl" <http://www.ddj.com/184404580> .
 
        Perl.com has two interesting articles on profiling: "Profiling Perl", by
-       Simon Cozens, <http://www.perl.com/lpt/a/850> and "Debugging and
-       Profiling mod_perl Applications", by Frank Wiles,
+       Simon Cozens, <https://www.perl.com/pub/2004/06/25/profiling.html/> and
+       "Debugging and Profiling mod_perl Applications", by Frank Wiles,
        <http://www.perl.com/pub/a/2006/02/09/debug_mod_perl.html> .
 
        Randal L. Schwartz writes about profiling in "Speeding up Your Perl
@@ -245,7 +245,7 @@ DESCRIPTION
        characters) and away you go. In insert mode, ^T is for indenting, ^D is
        for undenting, and ^O is for blockdenting--as it were. A more complete
        example, with comments, can be found at
-       <http://www.cpan.org/authors/id/TOMC/scripts/toms.exrc.gz>
+       <http://www.cpan.org/authors/id/T/TO/TOMC/scripts/toms.exrc.gz>
 
    Is there an IDE or Windows Perl Editor?
        Perl programs are just plain text, so any editor will do.
@@ -371,7 +371,7 @@ DESCRIPTION
        Vim <http://www.vim.org/>
 
        Vile
-           <http://dickey.his.com/vile/vile.html>
+           <http://invisible-island.net/vile/vile.html>
 
        The following are Win32 multilanguage editor/IDEs that support Perl:
 
@@ -409,7 +409,7 @@ DESCRIPTION
 
    Where can I get Perl macros for vi?
        For a complete version of Tom Christiansen's vi configuration file, see
-       <http://www.cpan.org/authors/Tom_Christiansen/scripts/toms.exrc.gz> , the
+       <http://www.cpan.org/authors/id/T/TO/TOMC/scripts/toms.exrc.gz> , the
        standard benchmark file for vi emulators. The file runs best with nvi,
        the current version of vi out of Berkeley, which incidentally can be
        built with an embedded Perl interpreter--see
@@ -429,9 +429,9 @@ DESCRIPTION
    How can I use curses with Perl?
        The Curses module from CPAN provides a dynamically loadable object module
        interface to a curses library. A small demo can be found at the directory
-       <http://www.cpan.org/authors/Tom_Christiansen/scripts/rep.gz> ; this
-       program repeats a command and updates the screen as needed, rendering rep
-       ps axu similar to top.
+       <http://www.cpan.org/authors/id/T/TO/TOMC/scripts/rep.gz> ; this program
+       repeats a command and updates the screen as needed, rendering rep ps axu
+       similar to top.
 
    How can I write a GUI (X, Tk, Gtk, etc.) in Perl?
        (contributed by Ben Morrow)
@@ -878,9 +878,9 @@ DESCRIPTION
 
            L<http://www.perl.org/CGI_MetaFAQ.html>
 
-       Looking in to Plack and modern Perl web frameworks is highly recommended,
-       though; web programming in Perl has evolved a long way from the old days
-       of simple CGI scripts.
+       Looking into <https://plackperl.org> and modern Perl web frameworks is
+       highly recommended, though; web programming in Perl has evolved a long
+       way from the old days of simple CGI scripts.
 
    Where can I learn about object-oriented Perl programming?
        A good place to start is perlootut, and you can use perlobj for
@@ -905,9 +905,9 @@ DESCRIPTION
    I've read perlembed, perlguts, etc., but I can't embed perl in my C program;
        what am I doing wrong?
        Download the ExtUtils::Embed kit from CPAN and run `make test'. If the
-       tests pass, read the pods again and again and again. If they fail, see
-       perlbug and send a bug report with the output of "make test
-       TEST_VERBOSE=1" along with "perl -V".
+       tests pass, read the pods again and again and again. If they fail, submit
+       a bug report to <https://github.com/Perl/perl5/issues> with the output of
+       "make test TEST_VERBOSE=1" along with "perl -V".
 
    When I tried to run my script, I got this message. What does it mean?
        A complete list of Perl's error messages and warnings with explanatory

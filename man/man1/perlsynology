@@ -14,7 +14,7 @@ DESCRIPTION
        managing the NAS. There are several flavours of hardware: Marvell Armada
        (ARMv5tel, ARMv7l), Intel Atom (i686, x86_64), Freescale QorIQ (PPC), and
        more. For a full list see the Synology FAQ
-       <http://forum.synology.com/wiki/index.php/What_kind_of_CPU_does_my_NAS_have>.
+       <https://forum.synology.com/wiki/index.php/What_kind_of_CPU_does_my_NAS_have>.
 
        Since it is based on Linux, the NAS can run many popular Linux software
        packages, including Perl. In fact, Synology provides a ready-to-install
@@ -36,7 +36,7 @@ DESCRIPTION
 
        As DSM is a trimmed-down Linux system, it lacks many of the tools and
        libraries commonly found on Linux. The basic tools like sh, cp, rm, etc.
-       are implemented using BusyBox <http://en.wikipedia.org/wiki/BusyBox>.
+       are implemented using BusyBox <https://en.wikipedia.org/wiki/BusyBox>.
 
        •   Using your favourite browser open the DSM management page and start
            the Package Center.
@@ -45,7 +45,7 @@ DESCRIPTION
 
        •   In Settings, add the following Package Sources:
 
-             http://www.cphub.net
+             https://www.cphub.net
              http://packages.quadrat4.de
 
        •   Still in Settings, in Channel Update, select Beta Channel.
@@ -101,7 +101,7 @@ DESCRIPTION
 
        That sadly does not (yet) work on QorIQ. At the moment of writing, the
        supported architectures are armv5, armv7, mipsel, wl500g, x86_32, and
-       x86_64.  Check here <http://pkg.entware.net/binaries/> for supported
+       x86_64.  Check here <https://pkg.entware.net/binaries/> for supported
        platforms.
 
        Entware-ng comes with a precompiled 5.24.1 (June 2017) that allowes

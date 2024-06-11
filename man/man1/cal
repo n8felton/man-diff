@@ -76,7 +76,7 @@ DESCRIPTION
      clock and time zone (so “cal -m 8” will display a calendar for the month of
      August in the current year).
 
-     Not all options can be used together. For example “-3 -A 2 -B 3 -y -m 7”
+     Not all options can be used together.  For example “-3 -A 2 -B 3 -y -m 7”
      would mean: show me the three months around the seventh month, three before
      that, two after that and the whole year.  ncal will warn about these
      combinations.
@@ -88,8 +88,18 @@ DESCRIPTION
 SEE ALSO
      calendar(3), strftime(3)
 
+STANDARDS
+     The cal utility is compliant with the X/Open System Interfaces option of
+     the IEEE Std 1003.1-2008 (“POSIX.1”) specification.
+
+     The flags [-3hyJeopw], as well as the ability to specify a month name as a
+     single argument, are extensions to that specification.
+
+     The week number computed by -w is compliant with the ISO 8601
+     specification.
+
 HISTORY
-     A cal command appeared in Version 5 AT&T UNIX.  The ncal command appeared
+     A cal command appeared in Version 1 AT&T UNIX.  The ncal command appeared
      in FreeBSD 2.2.6.
 
 AUTHORS
@@ -102,4 +112,6 @@ BUGS
 
      Not all options are compatible and using them in different orders will give
      varying results.
+
+     It is not possible to display Monday as the first day of the week with cal.
 

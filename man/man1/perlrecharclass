@@ -131,7 +131,7 @@ DESCRIPTION
        The Tamil digits (U+0BE6 - U+0BEF) can also legally be used in old-style
        Tamil numbers in which they would appear no more than one in a row,
        separated by characters that mean "times 10", "times 100", etc.  (See
-       <http://www.unicode.org/notes/tn21>.)
+       <https://www.unicode.org/notes/tn21>.)
 
        Any character not matched by "\d" is matched by "\D".
 
@@ -309,7 +309,7 @@ DESCRIPTION
 
        Note that almost all properties are immune to case-insensitive matching.
        That is, adding a "/i" regular expression modifier does not change what
-       they match.  There are two sets that are affected.  The first set is
+       they match.  But there are two sets that are affected.  The first set is
        "Uppercase_Letter", "Lowercase_Letter", and "Titlecase_Letter", all of
        which match "Cased_Letter" under "/i" matching.  The second set is
        "Uppercase", "Lowercase", and "Titlecase", all of which match "Cased"
@@ -457,7 +457,9 @@ DESCRIPTION
         $, = "\t| ";
         $a =~ m'[$,]';        # single-quotish: matches '$' or ','
         $a =~ q{[$,]}'        # same
-        $a =~ m/[$,]/;        # double-quotish: matches "\t", "|", or " "
+        $a =~ m/[$,]/;        # double-quotish: Because we made an
+                              #   assignment to $, above, this now
+                              #   matches "\t", "|", or " "
 
        Characters that may carry a special meaning inside a character class are:
        "\", "^", "-", "[" and "]", and are discussed below. They can be escaped

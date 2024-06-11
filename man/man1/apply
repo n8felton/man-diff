@@ -16,7 +16,7 @@ DESCRIPTION
 
      The options are as follows:
 
-     -#      Normally arguments are taken singly; the optional number -#
+     -#      Normally arguments are taken singly; the optional number #
              specifies the number of arguments to be passed to command.  If the
              number is zero, command is run, without arguments, once for each
              argument.
@@ -36,8 +36,11 @@ ENVIRONMENT
      SHELL  Pathname of shell to use.  If this variable is not defined, the
             Bourne shell is used.
 
+FILES
+     /bin/sh  default shell
+
 EXAMPLES
-     apply echo a*
+     apply echo *
             is similar to ls(1);
      apply -2 cmp a1 b1 a2 b2 a3 b3
             compares the `a' files to the `b' files;
@@ -46,8 +49,8 @@ EXAMPLES
      apply ´ln %1 /usr/joe´ *
             links all files in the current directory to the directory /usr/joe.
 
-FILES
-     /bin/sh  default shell
+HISTORY
+     The apply command appeared in 4.2BSD.
 
 AUTHORS
      Rob Pike
@@ -56,6 +59,5 @@ BUGS
      Shell metacharacters in command may have bizarre effects; it is best to
      enclose complicated commands in single quotes ('').
 
-HISTORY
-     The apply command appeared in 4.2BSD.
+     The apply utility does not recognize multibyte characters.
 

@@ -1,7 +1,7 @@
 BINTRANS(1)                  General Commands Manual                 BINTRANS(1)
 
 NAME
-     bintrans, base64 – encode/decode a binary file
+     bintrans, base64, uuencode, uudecode, – encode/decode a binary file
 
 SYNOPSIS
      bintrans [algorithm] [...]

@@ -168,8 +168,6 @@ SUBCOMMANDS
                         filter.  If no filter description is provided, all
                         events will be traced.
 
-                -p      Enable kperf sampling.
-
                 -T timeout
                         End tracing after timeout has elapsed.  Suffixes like ns
                         or ms are supported, but seconds are the default if just

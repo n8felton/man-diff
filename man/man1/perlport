@@ -608,7 +608,7 @@ ISSUES
        modules, it may be appropriate to calculate an offset for the epoch.
 
            use Time::Local qw(timegm);
-           my $offset = timegm(0, 0, 0, 1, 0, 70);
+           my $offset = timegm(0, 0, 0, 1, 0, 1970);
 
        The value for $offset in Unix will be 0, but in Mac OS Classic will be
        some large number.  $offset can then be added to a Unix time value to get
@@ -743,7 +743,7 @@ CPAN Testers
 
        •   Mailing list: cpan-testers-discuss@perl.org
 
-       •   Testing results: <http://www.cpantesters.org/>
+       •   Testing results: <https://www.cpantesters.org/>
 
 PLATFORMS
        Perl is built with a $^O variable that indicates the operating system it
@@ -918,10 +918,10 @@ PLATFORMS
 
        •   The "Win32::*" modules in Win32.
 
-       •   The ActiveState Pages, <http://www.activestate.com/>
+       •   The ActiveState Pages, <https://www.activestate.com/>
 
        •   The Cygwin environment for Win32; README.cygwin (installed as
-           perlcygwin), <http://www.cygwin.com/>
+           perlcygwin), <https://www.cygwin.com/>
 
        •   The U/WIN environment for Win32,
            <http://www.research.att.com/sw/tools/uwin/>
@@ -1329,6 +1329,9 @@ FUNCTION IMPLEMENTATIONS
                (Win32, VMS, RISC OS) "-g", "-k", "-l", "-u", "-A" are not
                particularly meaningful.
 
+               (Win32) "-l" returns true for both symlinks and directory
+               junctions.
+
                (VMS, RISC OS) "-p" is not particularly meaningful.
 
                (VMS) "-d" is true if passed a device spec without an explicit
@@ -1362,6 +1365,9 @@ FUNCTION IMPLEMENTATIONS
 
                (Win32) The value returned by "tell" may be affected after the
                call, and the filehandle may be flushed.
+
+       chdir   (Win32) The current directory reported by the system may include
+               any symbolic links specified to chdir().
 
        chmod   (Win32) Only good for changing "owner" read-write access; "group"
                and "other" bits are meaningless.
@@ -1417,8 +1423,6 @@ FUNCTION IMPLEMENTATIONS
 
                (SunOS, Solaris, HP-UX) Does not automatically flush output
                handles on some platforms.
-
-               (Symbian OS) Not supported.
 
        exit    (VMS) Emulates Unix "exit" (which considers "exit 1" to indicate
                an error) by mapping the 1 to "SS$_ABORT" (44).  This behavior
@@ -1604,8 +1608,7 @@ FUNCTION IMPLEMENTATIONS
 
        lstat   (RISC OS) Not implemented.
 
-               (Win32) Return values (especially for device and inode) may be
-               bogus.
+               (Win32) Treats directory junctions as symlinks.
 
        msgctl
        msgget
@@ -1623,7 +1626,10 @@ FUNCTION IMPLEMENTATIONS
                security implications for your code.
 
        readlink
-               (Win32, VMS, RISC OS) Not implemented.
+               (VMS, RISC OS) Not implemented.
+
+               (Win32) readlink() on a directory junction returns the object
+               name, not a simple path.
 
        rename  (Win32) Can't move directories between directories on different
                logical volumes.
@@ -1680,8 +1686,6 @@ FUNCTION IMPLEMENTATIONS
 
                (Win32) "ctime" is creation time instead of inode change time.
 
-               (Win32) "dev" and "ino" are not meaningful.
-
                (VMS) "dev" and "ino" are not necessarily reliable.
 
                (RISC OS) "mtime", "atime" and "ctime" all return the last
@@ -1694,12 +1698,17 @@ FUNCTION IMPLEMENTATIONS
                (Cygwin) Some versions of cygwin when doing a "stat("foo")" and
                not finding it may then attempt to "stat("foo.exe")".
 
-               (Win32) "stat" needs to open the file to determine the link count
-               and update attributes that may have been changed through hard
-               links.  Setting "${^WIN32_SLOPPY_STAT}" to a true value speeds up
-               "stat" by not performing this operation.
+       symlink (RISC OS) Not implemented.
 
-       symlink (Win32, RISC OS) Not implemented.
+               (Win32) Requires either elevated permissions or developer mode
+               and a sufficiently recent version of Windows 10. You can check
+               whether the current process has the required privileges using the
+               Win32::IsSymlinkCreationAllowed() function.
+
+               Since Windows needs to know whether the target is a directory or
+               not when creating the link the target Perl will only create the
+               link as a directory link when the target exists and is a
+               directory.
 
                (VMS) Implemented on 64 bit VMS 8.3.  VMS requires the symbolic
                link to be in Unix syntax if it is intended to resolve to a valid
@@ -1815,7 +1824,7 @@ Supported Platforms
            Some tests are known to fail:
 
            •   ext/XS-APItest/t/call_checker.t - see
-               <https://rt.perl.org/Ticket/Display.html?id=78502>
+               <https://github.com/Perl/perl5/issues/10750>
 
            •   dist/I18N-Collate/t/I18N-Collate.t
 
@@ -1825,7 +1834,6 @@ Supported Platforms
        OpenVMS
            Alpha (7.2 and later)
            I64 (8.2 and later)
-       Symbian
        NetBSD
        FreeBSD
        Debian GNU/kFreeBSD
@@ -1840,7 +1848,6 @@ Supported Platforms
            Caveats:
 
            time_t issues that may or may not be fixed
-       Symbian (Series 60 v3, 3.2 and 5 - what else?)
        Stratus VOS / OpenVOS
        AIX
        Android
@@ -2005,7 +2012,7 @@ Supported Platforms (Perl 5.8)
        for binary distributions.
 
 SEE ALSO
-       perlaix, perlamiga, perlbs2000, perlce, perlcygwin, perldos, perlebcdic,
+       perlaix, perlamiga, perlbs2000, perlcygwin, perldos, perlebcdic,
        perlfreebsd, perlhurd, perlhpux, perlirix, perlmacos, perlmacosx,
        perlnetware, perlos2, perlos390, perlos400, perlplan9, perlqnx,
        perlsolaris, perltru64, perlunicode, perlvms, perlvos, perlwin32, and

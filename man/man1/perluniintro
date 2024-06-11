@@ -146,7 +146,7 @@ DESCRIPTION
        serious Unicode work.  The maintenance release 5.6.1 fixed many of the
        problems of the initial Unicode implementation, but for example regular
        expressions still do not work with Unicode in 5.6.1.  Perl v5.14.0 is the
-       first release where Unicode support is (almost) seamlessly integrable
+       first release where Unicode support is (almost) seamlessly integratable
        without some gotchas. (There are a few exceptions. Firstly, some
        differences in quotemeta were fixed starting in Perl 5.16.0. Secondly,
        some differences in the range operator were fixed starting in Perl
@@ -252,6 +252,11 @@ DESCRIPTION
 
         $smiley =~ /\N{WHITE SMILING FACE}/;
         $smiley =~ /\N{U+263a}/;
+
+       or, starting in v5.32:
+
+        $smiley =~ /\p{Name=WHITE SMILING FACE}/;
+        $smiley =~ /\p{Name=whitesmilingface}/;
 
        At run-time you can use:
 
@@ -562,8 +567,8 @@ DESCRIPTION
            The long answer is that you need to consider character normalization
            and casing issues: see Unicode::Normalize, Unicode Technical Report
            #15, Unicode Normalization Forms
-           <http://www.unicode.org/unicode/reports/tr15> and sections on case
-           mapping in the Unicode Standard <http://www.unicode.org>.
+           <https://www.unicode.org/unicode/reports/tr15> and sections on case
+           mapping in the Unicode Standard <https://www.unicode.org>.
 
            As of Perl 5.8.0, the "Full" case-folding of Case
            Mappings/SpecialCasing is implemented, but bugs remain in "qr//i"
@@ -585,7 +590,7 @@ DESCRIPTION
            The long answer is that "it depends", and a good answer cannot be
            given without knowing (at the very least) the language context.  See
            Unicode::Collate, and Unicode Collation Algorithm
-           <http://www.unicode.org/unicode/reports/tr10/>
+           <https://www.unicode.org/unicode/reports/tr10/>
 
    Miscellaneous
        •   Character Ranges and Classes
@@ -836,15 +841,15 @@ DESCRIPTION
    Further Resources
        •   Unicode Consortium
 
-           <http://www.unicode.org/>
+           <https://www.unicode.org/>
 
        •   Unicode FAQ
 
-           <http://www.unicode.org/unicode/faq/>
+           <https://www.unicode.org/unicode/faq/>
 
        •   Unicode Glossary
 
-           <http://www.unicode.org/glossary/>
+           <https://www.unicode.org/glossary/>
 
        •   Unicode Recommended Reading List
 
@@ -854,7 +859,7 @@ DESCRIPTION
 
        •   Unicode Useful Resources
 
-           <http://www.unicode.org/unicode/onlinedat/resources.html>
+           <https://www.unicode.org/unicode/onlinedat/resources.html>
 
        •   Unicode and Multilingual Support in HTML, Fonts, Web Browsers and
            Other Applications

@@ -20,12 +20,11 @@ Performance Enhancements
        •   An optimization to avoid problems with COW and deliberately
            overallocated PVs has been disabled because it interfered with
            another, more important, optimization, causing a slowdown on some
-           platforms.  [perl #121975]
-           <https://rt.perl.org/Ticket/Display.html?id=121975>
+           platforms.  [GH #13878] <https://github.com/Perl/perl5/issues/13878>
 
        •   Returning a string from a lexical variable could be slow in some
-           cases.  This has now been fixed.  [perl #121977]
-           <https://rt.perl.org/Ticket/Display.html?id=121977>
+           cases.  This has now been fixed.  [GH #13880]
+           <https://github.com/Perl/perl5/issues/13880>
 
 Modules and Pragmata
    Updated Modules and Pragmata
@@ -56,8 +55,8 @@ Modules and Pragmata
            to 3.48.
 
            Fallbacks are now in place when cross-compiling for Android and
-           $Config::Config{sh} is not yet defined.  [perl #121963]
-           <https://rt.perl.org/Ticket/Display.html?id=121963>
+           $Config::Config{sh} is not yet defined.  [GH #13872]
+           <https://github.com/Perl/perl5/issues/13872>
 
        •   PerlIO::via has been upgraded from version 0.14 to 0.15.
 
@@ -77,22 +76,22 @@ Modules and Pragmata
            External libraries and Perl may have different ideas of what the
            locale is.  This is problematic when parsing version strings if the
            locale's numeric separator has been changed.  Version parsing has
-           been patched to ensure it handles the locales correctly.  [perl
-           #121930] <https://rt.perl.org/Ticket/Display.html?id=121930>
+           been patched to ensure it handles the locales correctly.  [GH #13863]
+           <https://github.com/Perl/perl5/issues/13863>
 
 Documentation
    Changes to Existing Documentation
        perlapi
 
        •   "av_len" - Emphasize that this returns the highest index in the
-           array, not the size of the array.  [perl #120386]
-           <https://rt.perl.org/Ticket/Display.html?id=120386>
+           array, not the size of the array.  [GH #13377]
+           <https://github.com/Perl/perl5/issues/13377>
 
        •   Note that "SvSetSV" doesn't do set magic.
 
        •   "sv_usepvn_flags" - Fix documentation to mention the use of "NewX"
-           instead of "malloc".  [perl #121869]
-           <https://rt.perl.org/Ticket/Display.html?id=121869>
+           instead of "malloc".  [GH #13835]
+           <https://github.com/Perl/perl5/issues/13835>
 
        •   Clarify where "NUL" may be embedded or is required to terminate a
            string.
@@ -102,26 +101,26 @@ Documentation
        •   Clarify the meaning of "-B" and "-T".
 
        •   "-l" now notes that it will return false if symlinks aren't supported
-           by the file system.  [perl #121523]
-           <https://rt.perl.org/Ticket/Display.html?id=121523>
+           by the file system.  [GH #13695]
+           <https://github.com/Perl/perl5/issues/13695>
 
        •   Note that "each", "keys" and "values" may produce different orderings
-           for tied hashes compared to other perl hashes.  [perl #121404]
-           <https://rt.perl.org/Ticket/Display.html?id=121404>
+           for tied hashes compared to other perl hashes.  [GH #13650]
+           <https://github.com/Perl/perl5/issues/13650>
 
        •   Note that "exec LIST" and "system LIST" may fall back to the shell on
            Win32.  Only "exec PROGRAM LIST" and "system PROGRAM LIST" indirect
            object syntax will reliably avoid using the shell.  This has also
-           been noted in perlport.  [perl #122046]
-           <https://rt.perl.org/Ticket/Display.html?id=122046>
+           been noted in perlport.  [GH #13907]
+           <https://github.com/Perl/perl5/issues/13907>
 
-       •   Clarify the meaning of "our".  [perl #122132]
-           <https://rt.perl.org/Ticket/Display.html?id=122132>
+       •   Clarify the meaning of "our".  [GH #13938]
+           <https://github.com/Perl/perl5/issues/13938>
 
        perlguts
 
-       •   Explain various ways of modifying an existing SV's buffer.  [perl
-           #116925] <https://rt.perl.org/Ticket/Display.html?id=116925>
+       •   Explain various ways of modifying an existing SV's buffer.  [GH
+           #12813] <https://github.com/Perl/perl5/issues/12813>
 
        perlpolicy
 
@@ -154,8 +153,8 @@ Diagnostics
 
 Configuration and Compilation
        •   Building Perl no longer writes to the source tree when configured
-           with Configure's -Dmksymlinks option.  [perl #121585]
-           <https://rt.perl.org/Ticket/Display.html?id=121585>
+           with Configure's -Dmksymlinks option.  [GH #13712]
+           <https://github.com/Perl/perl5/issues/13712>
 
 Platform Support
    Platform-Specific Notes
@@ -186,13 +185,12 @@ Internal Changes
 
 Selected Bug Fixes
        •   A bug has been fixed where zero-length assertions and code blocks
-           inside of a regex could cause "pos" to see an incorrect value.  [perl
-           #122460] <https://rt.perl.org/Ticket/Display.html?id=122460>
+           inside of a regex could cause "pos" to see an incorrect value.  [GH
+           #14016] <https://github.com/Perl/perl5/issues/14016>
 
        •   Using "s///e" on tainted utf8 strings could issue bogus "Malformed
            UTF-8 character (unexpected end of string)" warnings.  This has now
-           been fixed.  [perl #122148]
-           <https://rt.perl.org/Ticket/Display.html?id=122148>
+           been fixed.  [GH #13948] <https://github.com/Perl/perl5/issues/13948>
 
        •   "system" and friends should now work properly on more Android builds.
 

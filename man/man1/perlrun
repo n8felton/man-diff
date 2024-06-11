@@ -30,7 +30,7 @@ DESCRIPTION
            you must explicitly specify a "-" for the program name.
 
        With methods 2 and 3, Perl starts parsing the input file from the
-       beginning, unless you've specified a -x switch, in which case it scans
+       beginning, unless you've specified a "-x" switch, in which case it scans
        for the first line starting with "#!" and containing the word "perl", and
        starts there instead.  This is useful for running a program embedded in a
        larger message.  (In this case you would indicate the end of the program
@@ -40,7 +40,7 @@ DESCRIPTION
        parsed.  Thus, if you're on a machine that allows only one argument with
        the "#!" line, or worse, doesn't even recognize the "#!" line, you still
        can get consistent switch behaviour regardless of how Perl was invoked,
-       even if -x was used to find the beginning of the program.
+       even if "-x" was used to find the beginning of the program.
 
        Because historically some operating systems silently chopped off kernel
        interpretation of the "#!" line after 32 characters, some switches may be
@@ -62,11 +62,11 @@ DESCRIPTION
        could, if you were so inclined, say
 
            #!/bin/sh
-           #! -*-perl-*-
+           #! -*- perl -*- -p
            eval 'exec perl -x -wS $0 ${1+"$@"}'
                if 0;
 
-       to let Perl see the -p switch.
+       to let Perl see the "-p" switch.
 
        A similar trick involves the env program, if you have it.
 
@@ -101,7 +101,7 @@ DESCRIPTION
 
                extproc perl -S -your_switches
 
-           as the first line in "*.cmd" file (-S due to a bug in cmd.exe's
+           as the first line in "*.cmd" file ("-S" due to a bug in cmd.exe's
            `extproc' handling).
 
        MS-DOS
@@ -211,13 +211,13 @@ DESCRIPTION
             Unlike the octal form, this one may be used to specify any Unicode
             character, even those beyond 0xFF.  So if you really want a record
             separator of 0777, specify it as -0x1FF.  (This means that you
-            cannot use the -x option with a directory name that consists of
+            cannot use the "-x" option with a directory name that consists of
             hexadecimal digits, or else Perl will think you have specified a hex
             number to -0.)
 
-       -a   turns on autosplit mode when used with a -n or -p.  An implicit
+       -a   turns on autosplit mode when used with a "-n" or "-p".  An implicit
             split command to the @F array is done as the first thing inside the
-            implicit while loop produced by the -n or -p.
+            implicit while loop produced by the "-n" or "-p".
 
                 perl -ane 'print pop(@F), "\n";'
 
@@ -230,7 +230,7 @@ DESCRIPTION
 
             An alternate delimiter may be specified using -F.
 
-            -a implicitly sets -n.
+            -a implicitly sets "-n".
 
        -C [number/list]
             The -C flag controls some of the Perl Unicode features.
@@ -261,11 +261,12 @@ DESCRIPTION
             cumulative nor toggling.
 
             The "io" options mean that any subsequent open() (or similar I/O
-            operations) in the current file scope will have the ":utf8" PerlIO
-            layer implicitly applied to them, in other words, UTF-8 is expected
-            from any input stream, and UTF-8 is produced to any output stream.
-            This is just the default, with explicit layers in open() and with
-            binmode() one can manipulate streams as usual.
+            operations) in main program scope will have the ":utf8" PerlIO layer
+            implicitly applied to them, in other words, UTF-8 is expected from
+            any input stream, and UTF-8 is produced to any output stream.  This
+            is just the default set via "${^OPEN}", with explicit layers in
+            open() and with binmode() one can manipulate streams as usual.  This
+            has no effect on code run in modules.
 
             -C on its own (not followed by any number or option list), or the
             empty string "" for the "PERL_UNICODE" environment variable, has the
@@ -370,6 +371,7 @@ DESCRIPTION
                            subject to change
              134217728  i  trace PerlIO layer processing.  Set PERLIO_DEBUG to
                            the filename to trace to.
+             268435456  y  trace y///, tr/// compilation and execution
 
             All these flags require -DDEBUGGING when you compile the Perl
             executable (but see ":opd" in Devel::Peek or "'debug' mode" in re
@@ -432,12 +434,12 @@ DESCRIPTION
             perl, you can check the value of $Config{usesitecustomize}.
 
        -Fpattern
-            specifies the pattern to split on for -a. The pattern may be
+            specifies the pattern to split on for "-a". The pattern may be
             surrounded by "//", "", or '', otherwise it will be put in single
             quotes. You can't use literal whitespace or NUL characters in the
             pattern.
 
-            -F implicitly sets both -a and -n.
+            -F implicitly sets both "-a" and "-n".
 
        -h   prints a summary of the options.
 
@@ -563,11 +565,11 @@ DESCRIPTION
        -l[octnum]
             enables automatic line-ending processing.  It has two separate
             effects.  First, it automatically chomps $/ (the input record
-            separator) when used with -n or -p.  Second, it assigns "$\" (the
-            output record separator) to have the value of octnum so that any
-            print statements will have that separator added back on.  If octnum
-            is omitted, sets "$\" to the current value of $/.  For instance, to
-            trim lines to 80 columns:
+            separator) when used with "-n" or "-p".  Second, it assigns "$\"
+            (the output record separator) to have the value of octnum so that
+            any print statements will have that separator added back on.  If
+            octnum is omitted, sets "$\" to the current value of $/.  For
+            instance, to trim lines to 80 columns:
 
                 perl -lpe 'substr($_, 80) = ""'
 
@@ -653,7 +655,7 @@ DESCRIPTION
             If a file named by an argument cannot be opened for some reason,
             Perl warns you about it, and moves on to the next file.  Note that
             the lines are printed automatically.  An error occurring during
-            printing is treated as fatal.  To suppress printing use the -n
+            printing is treated as fatal.  To suppress printing use the "-n"
             switch.  A -p overrides a -n switch.
 
             "BEGIN" and "END" blocks may be used to capture control before or
@@ -674,7 +676,7 @@ DESCRIPTION
             this option on a script with warnings enabled you may get a lot of
             spurious "used only once" warnings.
 
-       -S   makes Perl use the PATH environment variable to search for the
+       -S   makes Perl use the "PATH" environment variable to search for the
             program unless the name of the program contains path separators.
 
             On some platforms, this also makes Perl append suffixes to the
@@ -694,27 +696,27 @@ DESCRIPTION
 
                 #!/usr/bin/perl
                 eval 'exec /usr/bin/perl -wS $0 ${1+"$@"}'
-                        if $running_under_some_shell;
+                        if 0; # ^ Run only under a shell
 
             The system ignores the first line and feeds the program to /bin/sh,
             which proceeds to try to execute the Perl program as a shell script.
             The shell executes the second line as a normal shell command, and
             thus starts up the Perl interpreter.  On some systems $0 doesn't
-            always contain the full pathname, so the -S tells Perl to search for
-            the program if necessary.  After Perl locates the program, it parses
-            the lines and ignores them because the variable
-            $running_under_some_shell is never true.  If the program will be
-            interpreted by csh, you will need to replace "${1+"$@"}" with $*,
-            even though that doesn't understand embedded spaces (and such) in
-            the argument list.  To start up sh rather than csh, some systems may
-            have to replace the "#!" line with a line containing just a colon,
-            which will be politely ignored by Perl.  Other systems can't control
-            that, and need a totally devious construct that will work under any
-            of csh, sh, or Perl, such as the following:
+            always contain the full pathname, so the "-S" tells Perl to search
+            for the program if necessary.  After Perl locates the program, it
+            parses the lines and ignores them because the check 'if 0' is never
+            true.  If the program will be interpreted by csh, you will need to
+            replace "${1+"$@"}" with $*, even though that doesn't understand
+            embedded spaces (and such) in the argument list.  To start up sh
+            rather than csh, some systems may have to replace the "#!" line with
+            a line containing just a colon, which will be politely ignored by
+            Perl.  Other systems can't control that, and need a totally devious
+            construct that will work under any of csh, sh, or Perl, such as the
+            following:
 
                     eval '(exit $?0)' && eval 'exec perl -wS $0 ${1+"$@"}'
                     & eval 'exec /usr/bin/perl -wS $0 $argv:q'
-                            if $running_under_some_shell;
+                            if 0; # ^ Run only under a shell
 
             If the filename supplied contains directory separators (and so is an
             absolute or relative pathname), and if that file is not found,
@@ -726,14 +728,14 @@ DESCRIPTION
             before being searched for on the PATH.  On Unix platforms, the
             program will be searched for strictly on the PATH.
 
-       -t   Like -T, but taint checks will issue warnings rather than fatal
+       -t   Like "-T", but taint checks will issue warnings rather than fatal
             errors.  These warnings can now be controlled normally with "no
             warnings qw(taint)".
 
             Note: This is not a substitute for "-T"! This is meant to be used
             only as a temporary development aid while securing legacy code: for
             real production code and for new secure code written from scratch,
-            always use the real -T.
+            always use the real "-T".
 
        -T   turns on "taint" so you can test them.  Ordinarily these checks are
             done only when running setuid or setgid.  It's a good idea to turn
@@ -828,6 +830,8 @@ DESCRIPTION
        -X   Disables all warnings regardless of "use warnings" or $^W.  See
             warnings.
 
+            Forbidden in "PERL5OPT".
+
        -x
        -xdirectory
             tells Perl that the program is embedded in a larger chunk of
@@ -856,10 +860,10 @@ DESCRIPTION
 ENVIRONMENT
        HOME        Used if "chdir" has no argument.
 
-       LOGDIR      Used if "chdir" has no argument and HOME is not set.
+       LOGDIR      Used if "chdir" has no argument and "HOME" is not set.
 
        PATH        Used in executing subprocesses, and in finding the program if
-                   -S is used.
+                   "-S" is used.
 
        PERL5LIB    A list of directories in which to look for Perl library files
                    before looking in the standard library.  Any architecture-
@@ -871,14 +875,14 @@ ENVIRONMENT
                    are added.  (These typically would be for older compatible
                    perl versions installed in the same directory tree.)
 
-                   If PERL5LIB is not defined, PERLLIB is used.  Directories are
-                   separated (like in PATH) by a colon on Unixish platforms and
-                   by a semicolon on Windows (the proper path separator being
-                   given by the command "perl -V:path_sep").
+                   If PERL5LIB is not defined, "PERLLIB" is used.  Directories
+                   are separated (like in PATH) by a colon on Unixish platforms
+                   and by a semicolon on Windows (the proper path separator
+                   being given by the command "perl -V:path_sep").
 
                    When running taint checks, either because the program was
-                   running setuid or setgid, or the -T or -t switch was
-                   specified, neither PERL5LIB nor PERLLIB is consulted. The
+                   running setuid or setgid, or the "-T" or "-t" switch was
+                   specified, neither PERL5LIB nor "PERLLIB" is consulted. The
                    program should instead say:
 
                        use lib "/my/directory";
@@ -887,7 +891,7 @@ ENVIRONMENT
                    are treated as if they were on every Perl command line.  Only
                    the -[CDIMTUWdmtw] switches are allowed.  When running taint
                    checks (either because the program was running setuid or
-                   setgid, or because the -T or -t switch was used), this
+                   setgid, or because the "-T" or "-t" switch was used), this
                    variable is ignored.  If PERL5OPT begins with -T, tainting
                    will be enabled and subsequent options ignored.  If PERL5OPT
                    begins with -t, tainting will be enabled, a writable dot
@@ -918,42 +922,16 @@ ENVIRONMENT
                    variable are briefly summarized below. For more details see
                    PerlIO.
 
-                   :bytes  A pseudolayer that turns the ":utf8" flag off for the
-                           layer below; unlikely to be useful on its own in the
-                           global PERLIO environment variable.  You perhaps were
-                           thinking of ":crlf:bytes" or ":perlio:bytes".
-
                    :crlf   A layer which does CRLF to "\n" translation
                            distinguishing "text" and "binary" files in the
-                           manner of MS-DOS and similar operating systems.  (It
-                           currently does not mimic MS-DOS as far as treating of
-                           Control-Z as being an end-of-file marker.)
-
-                   :mmap   A layer that implements "reading" of files by using
-                           mmap(2) to make an entire file appear in the
-                           process's address space, and then using that as
-                           PerlIO's "buffer".
+                           manner of MS-DOS and similar operating systems, and
+                           also provides buffering similar to ":perlio" on these
+                           architectures.
 
                    :perlio This is a re-implementation of stdio-like buffering
                            written as a PerlIO layer.  As such it will call
                            whatever layer is below it for its operations,
                            typically ":unix".
-
-                   :pop    An experimental pseudolayer that removes the topmost
-                           layer.  Use with the same care as is reserved for
-                           nitroglycerine.
-
-                   :raw    A pseudolayer that manipulates other layers.
-                           Applying the ":raw" layer is equivalent to calling
-                           "binmode($fh)".  It makes the stream pass each byte
-                           as-is without translation.  In particular, both CRLF
-                           translation and intuiting ":utf8" from the locale are
-                           disabled.
-
-                           Unlike in earlier versions of Perl, ":raw" is not
-                           just the inverse of ":crlf": other layers which would
-                           affect the binary nature of the stream are also
-                           removed or disabled.
 
                    :stdio  This layer provides a PerlIO interface by wrapping
                            system's ANSI C "stdio" library calls. The layer
@@ -965,42 +943,32 @@ ENVIRONMENT
                    :unix   Low-level layer that calls "read", "write", "lseek",
                            etc.
 
-                   :utf8   A pseudolayer that enables a flag in the layer below
-                           to tell Perl that output should be in utf8 and that
-                           input should be regarded as already in valid utf8
-                           form. WARNING: It does not check for validity and as
-                           such should be handled with extreme caution for
-                           input, because security violations can occur with
-                           non-shortest UTF-8 encodings, etc. Generally
-                           ":encoding(UTF-8)" is the best option when reading
-                           UTF-8 encoded data.
-
                    :win32  On Win32 platforms this experimental layer uses
                            native "handle" IO rather than a Unix-like numeric
                            file descriptor layer. Known to be buggy in this
-                           release (5.14).
+                           release (5.30).
 
                    The default set of layers should give acceptable results on
-                   all platforms
+                   all platforms.
 
-                   For Unix platforms that will be the equivalent of "unix
-                   perlio" or "stdio".  Configure is set up to prefer the
-                   "stdio" implementation if the system's library provides for
-                   fast access to the buffer; otherwise, it uses the "unix
-                   perlio" implementation.
+                   For Unix platforms that will be the equivalent of
+                   ":unix:perlio" or ":stdio".  Configure is set up to prefer
+                   the ":stdio" implementation if the system's library provides
+                   for fast access to the buffer (not common on modern
+                   architectures); otherwise, it uses the ":unix:perlio"
+                   implementation.
 
-                   On Win32 the default in this release (5.14) is "unix crlf".
-                   Win32's "stdio" has a number of bugs/mis-features for Perl IO
-                   which are somewhat depending on the version and vendor of the
-                   C compiler. Using our own "crlf" layer as the buffer avoids
-                   those issues and makes things more uniform.  The "crlf" layer
-                   provides CRLF conversion as well as buffering.
+                   On Win32 the default in this release (5.30) is ":unix:crlf".
+                   Win32's ":stdio" has a number of bugs/mis-features for Perl
+                   IO which are somewhat depending on the version and vendor of
+                   the C compiler. Using our own ":crlf" layer as the buffer
+                   avoids those issues and makes things more uniform.
 
-                   This release (5.14) uses "unix" as the bottom layer on Win32,
-                   and so still uses the C compiler's numeric file descriptor
-                   routines. There is an experimental native "win32" layer,
-                   which is expected to be enhanced and should eventually become
-                   the default under Win32.
+                   This release (5.30) uses ":unix" as the bottom layer on
+                   Win32, and so still uses the C compiler's numeric file
+                   descriptor routines. There is an experimental native ":win32"
+                   layer, which is expected to be enhanced and may eventually
+                   become the default under Win32.
 
                    The PERLIO environment variable is completely ignored when
                    Perl is run in taint mode.
@@ -1021,11 +989,11 @@ ENVIRONMENT
                       perl -Di script ...
 
                    This functionality is disabled for setuid scripts, for
-                   scripts run with -T, and for scripts run on a Perl built
+                   scripts run with "-T", and for scripts run on a Perl built
                    without "-DDEBUGGING" support.
 
        PERLLIB     A list of directories in which to look for Perl library files
-                   before looking in the standard library.  If PERL5LIB is
+                   before looking in the standard library.  If "PERL5LIB" is
                    defined, PERLLIB is not used.
 
                    The PERLLIB environment variable is completely ignored when
@@ -1036,7 +1004,7 @@ ENVIRONMENT
                            BEGIN { require "perl5db.pl" }
 
                    The PERL5DB environment variable is only used when Perl is
-                   started with a bare -d switch.
+                   started with a bare "-d" switch.
 
        PERL5DB_THREADED
                    If set to a true value, indicates to the debugger that the
@@ -1090,10 +1058,9 @@ ENVIRONMENT
                    statistics after compilation.
 
        PERL_DESTRUCT_LEVEL
-                   Relevant only if your Perl executable was built with
-                   -DDEBUGGING, this controls the behaviour of global
-                   destruction of objects and other references.  See
-                   "PERL_DESTRUCT_LEVEL" in perlhacktips for more information.
+                   Controls the behaviour of global destruction of objects and
+                   other references.  See "PERL_DESTRUCT_LEVEL" in perlhacktips
+                   for more information.
 
        PERL_DL_NONLAZY
                    Set to "1" to have Perl resolve all undefined symbols when it
@@ -1131,7 +1098,7 @@ ENVIRONMENT
        PERL_PERTURB_KEYS
                    (Since Perl 5.18.0)  Set to "0" or "NO" then traversing keys
                    will be repeatable from run to run for the same
-                   PERL_HASH_SEED. Insertion into a hash will not change the
+                   "PERL_HASH_SEED".  Insertion into a hash will not change the
                    order, except to provide for more space in the hash. When
                    combined with setting PERL_HASH_SEED this mode is as close to
                    pre 5.18 behavior as you can get.
@@ -1171,7 +1138,7 @@ ENVIRONMENT
                    remotely; see "Algorithmic Complexity Attacks" in perlsec for
                    more information. Do not disclose the hash seed to people who
                    don't need to know it. See also "hash_seed()" and
-                   "key_traversal_mask()" in Hash::Util.
+                   "hash_traversal_mask()".
 
                    An example output might be:
 
@@ -1223,7 +1190,7 @@ ENVIRONMENT
                    environment for day-to-day use.
 
        SYS$LOGIN (specific to the VMS port)
-                   Used if chdir has no argument and HOME and LOGDIR are not
+                   Used if chdir has no argument and "HOME" and "LOGDIR" are not
                    set.
 
        PERL_INTERNAL_RAND_SEED
@@ -1254,4 +1221,99 @@ ENVIRONMENT
            $ENV{PATH}  = "/bin:/usr/bin";    # or whatever you need
            $ENV{SHELL} = "/bin/sh" if exists $ENV{SHELL};
            delete @ENV{qw(IFS CDPATH ENV BASH_ENV)};
+
+ORDER OF APPLICATION
+       Some options, in particular "-I", "-M", "PERL5LIB" and "PERL5OPT" can
+       interact, and the order in which they are applied is important.
+
+       Note that this section does not document what actually happens inside the
+       perl interpreter, it documents what effectively happens.
+
+       -I  The effect of multiple "-I" options is to "unshift" them onto @INC
+           from right to left. So for example:
+
+               perl -I 1 -I 2 -I 3
+
+           will first prepend 3 onto the front of @INC, then prepend 2, and then
+           prepend 1. The result is that @INC begins with:
+
+               qw(1 2 3)
+
+       -M  Multiple "-M" options are processed from left to right. So this:
+
+               perl -Mlib=1 -Mlib=2 -Mlib=3
+
+           will first use the lib pragma to prepend 1 to @INC, then it will
+           prepend 2, then it will prepend 3, resulting in an @INC that begins
+           with:
+
+               qw(3 2 1)
+
+       the PERL5LIB environment variable
+           This contains a list of directories, separated by colons. The entire
+           list is prepended to @INC in one go. This:
+
+               PERL5LIB=1:2:3 perl
+
+           will result in an @INC that begins with:
+
+               qw(1 2 3)
+
+       combinations of -I, -M and PERL5LIB
+           "PERL5LIB" is applied first, then all the "-I" arguments, then all
+           the "-M" arguments. This:
+
+               PERL5LIB=e1:e2 perl -I i1 -Mlib=m1 -I i2 -Mlib=m2
+
+           will result in an @INC that begins with:
+
+               qw(m2 m1 i1 i2 e1 e2)
+
+       the PERL5OPT environment variable
+           This contains a space separated list of switches. We only consider
+           the effects of "-M" and "-I" in this section.
+
+           After normal processing of "-I" switches from the command line, all
+           the "-I" switches in "PERL5OPT" are extracted. They are processed
+           from left to right instead of from right to left. Also note that
+           while whitespace is allowed between a "-I" and its directory on the
+           command line, it is not allowed in "PERL5OPT".
+
+           After normal processing of "-M" switches from the command line, all
+           the "-M" switches in "PERL5OPT" are extracted. They are processed
+           from left to right, i.e. the same as those on the command line.
+
+           An example may make this clearer:
+
+               export PERL5OPT="-Mlib=optm1 -Iopti1 -Mlib=optm2 -Iopti2"
+               export PERL5LIB=e1:e2
+               perl -I i1 -Mlib=m1 -I i2 -Mlib=m2
+
+           will result in an @INC that begins with:
+
+               qw(
+                   optm2
+                   optm1
+
+                   m2
+                   m1
+
+                   opti2
+                   opti1
+
+                   i1
+                   i2
+
+                   e1
+                   e2
+               )
+
+       Other complications
+           There are some complications that are ignored in the examples above:
+
+           arch and version subdirs
+               All of "-I", "PERL5LIB" and "use lib" will also prepend arch and
+               version subdirs if they are present
+
+           sitecustomize.pl
 

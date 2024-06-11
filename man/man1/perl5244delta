@@ -15,18 +15,17 @@ Security
    [CVE-2018-6797] heap-buffer-overflow (WRITE of size 1) in S_regatom
        (regcomp.c)
        A crafted regular expression could cause a heap buffer write overflow,
-       with control over the bytes written.  [perl #132227]
-       <https://rt.perl.org/Public/Bug/Display.html?id=132227>
+       with control over the bytes written.  [GH #16185]
+       <https://github.com/Perl/perl5/issues/16185>
 
    [CVE-2018-6798] Heap-buffer-overflow in Perl__byte_dump_string (utf8.c)
        Matching a crafted locale dependent regular expression could cause a heap
-       buffer read overflow and potentially information disclosure.  [perl
-       #132063] <https://rt.perl.org/Public/Bug/Display.html?id=132063>
+       buffer read overflow and potentially information disclosure.  [GH #16143]
+       <https://github.com/Perl/perl5/issues/16143>
 
    [CVE-2018-6913] heap-buffer-overflow in S_pack_rec
        "pack()" could cause a heap buffer write overflow with a large item
-       count.  [perl #131844]
-       <https://rt.perl.org/Public/Bug/Display.html?id=131844>
+       count.  [GH #16098] <https://github.com/Perl/perl5/issues/16098>
 
    Assertion failure in Perl__core_swash_init (utf8.c)
        Control characters in a supposed Unicode property name could cause perl
@@ -48,8 +47,8 @@ Modules and Pragmata
 Selected Bug Fixes
        •   The "readpipe()" built-in function now checks at compile time that it
            has only one parameter expression, and puts it in scalar context,
-           thus ensuring that it doesn't corrupt the stack at runtime.  [perl
-           #4574] <https://rt.perl.org/Public/Bug/Display.html?id=4574>
+           thus ensuring that it doesn't corrupt the stack at runtime.  [GH
+           #2793] <https://github.com/Perl/perl5/issues/2793>
 
 Acknowledgements
        Perl 5.24.4 represents approximately 7 months of development since Perl

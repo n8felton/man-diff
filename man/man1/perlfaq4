@@ -5,7 +5,7 @@ NAME
        perlfaq4 - Data Manipulation
 
 VERSION
-       version 5.20190126
+       version 5.20210411
 
 DESCRIPTION
        This section of the FAQ answers questions related to manipulating
@@ -1049,6 +1049,50 @@ Data: Strings
 
            print $string;
 
+   Does Perl have anything like Ruby's #{} or Python's f string?
+       Unlike the others, Perl allows you to embed a variable naked in a double
+       quoted string, e.g. "variable $variable". When there isn't whitespace or
+       other non-word characters following the variable name, you can add braces
+       (e.g. "foo ${foo}bar") to ensure correct parsing.
+
+       An array can also be embedded directly in a string, and will be expanded
+       by default with spaces between the elements. The default LIST_SEPARATOR
+       can be changed by assigning a different string to the special variable
+       $", such as "local $" = ', ';".
+
+       Perl also supports references within a string providing the equivalent of
+       the features in the other two languages.
+
+       "${\ ... }" embedded within a string will work for most simple statements
+       such as an object->method call. More complex code can be wrapped in a do
+       block "${\ do{...} }".
+
+       When you want a list to be expanded per $", use "@{[ ... ]}".
+
+           use Time::Piece;
+           use Time::Seconds;
+           my $scalar = 'STRING';
+           my @array = ( 'zorro', 'a', 1, 'B', 3 );
+
+           # Print the current date and time and then Tommorrow
+           my $t = Time::Piece->new;
+           say "Now is: ${\ $t->cdate() }";
+           say "Tomorrow: ${\ do{ my $T=Time::Piece->new + ONE_DAY ; $T->fullday }}";
+
+           # some variables in strings
+           say "This is some scalar I have $scalar, this is an array @array.";
+           say "You can also write it like this ${scalar} @{array}.";
+
+           # Change the $LIST_SEPARATOR
+           local $" = ':';
+           say "Set \$\" to delimit with ':' and sort the Array @{[ sort @array ]}";
+
+       You may also want to look at the module Quote::Code, and templating tools
+       such as Template::Toolkit and Mojo::Template.
+
+       See also: "How can I expand variables in text strings?" and "How do I
+       expand function calls in a string?" in this FAQ.
+
    What's wrong with always quoting "$vars"?
        The problem is that those double-quotes force stringification--coercing
        numbers and references into strings--even when you don't want them to be
@@ -1331,21 +1375,7 @@ Data: Arrays
        a hash, not a list or array, to store your data. Hashes are designed to
        answer this question quickly and efficiently. Arrays aren't.
 
-       That being said, there are several ways to approach this. In Perl 5.10
-       and later, you can use the smart match operator to check that an item is
-       contained in an array or a hash:
-
-           use 5.010;
-
-           if( $item ~~ @array ) {
-               say "The array contains $item"
-           }
-
-           if( $item ~~ %hash ) {
-               say "The hash contains $item"
-           }
-
-       With earlier versions of Perl, you have to do a bit more work. If you are
+       That being said, there are several ways to approach this. If you are
        going to make this query many times over arbitrary string values, the
        fastest way is probably to invert the original array and maintain a hash
        whose keys are the first array's values:
@@ -1381,16 +1411,16 @@ Data: Arrays
        to test multiple values against the same array.
 
        If you are testing only once, the standard module List::Util exports the
-       function "first" for this purpose. It works by stopping once it finds the
+       function "any" for this purpose. It works by stopping once it finds the
        element. It's written in C for speed, and its Perl equivalent looks like
        this subroutine:
 
-           sub first (&@) {
+           sub any (&@) {
                my $code = shift;
                foreach (@_) {
-                   return $_ if &{$code}();
+                   return 1 if $code->();
                }
-               undef;
+               return 0;
            }
 
        If speed is of little concern, the common idiom uses grep in scalar
@@ -1422,19 +1452,6 @@ Data: Arrays
        either A or in B but not in both. Think of it as an xor operation.
 
    How do I test whether two arrays or hashes are equal?
-       With Perl 5.10 and later, the smart match operator can give you the
-       answer with the least amount of work:
-
-           use 5.010;
-
-           if( @array1 ~~ @array2 ) {
-               say "The arrays are the same";
-           }
-
-           if( %hash1 ~~ %hash2 ) # doesn't check values!  {
-               say "The hash keys are the same";
-           }
-
        The following code works for single-level arrays. It uses a stringwise
        comparison, and does not distinguish defined versus undefined empty
        strings. Modify if you have other needs.

@@ -4,7 +4,7 @@ NAME
      PlistBuddy – read and write values to plists
 
 SYNOPSIS
-     PlistBuddy [-cxh] file.plist
+     PlistBuddy [-cxlh] file.plist
 
 DESCRIPTION
      The PlistBuddy command is used to read and modify values inside of a plist.
@@ -68,6 +68,9 @@ OPTIONS
                  interactive mode.
 
      -x          Output will be in the form of an xml plist where appropriate.
+
+     -l          If the path provided contains any symbolic links, they will not
+                 be followed.
 
      -h          Print the complete help info.
 

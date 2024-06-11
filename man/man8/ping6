@@ -9,7 +9,7 @@ SYNOPSIS
            [-G sweep] [-h hoplimit] [-I interface] [-i wait] [-k trafficclass]
            [-K netservicetype] [-l preload] [-P policy] [-p pattern]
            [-S sourceaddr] [-s packetsize] [-z tclass] [--apple-connect]
-           [--apple-progress] [--apple-time] [hops ...] host
+           [--apple-time] [hops ...] host
 
 DESCRIPTION
      The ping6 utility uses the ICMPv6 protocol's mandatory ICMP6_ECHO_REQUEST
@@ -181,9 +181,6 @@ DESCRIPTION
      --apple-connect
              Connects the socket to the destination address.  This option is an
              Apple addition.
-
-     --apple-progress
-             Prints progress for debugging.  This option is an Apple addition.
 
      --apple-time
              Prints the time a packet was received.  This option is an Apple

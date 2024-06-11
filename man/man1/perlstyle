@@ -9,11 +9,13 @@ DESCRIPTION
        regards to formatting, but there are some general guidelines that will
        make your programs easier to read, understand, and maintain.
 
-       The most important thing is to run your programs under the -w flag at all
-       times.  You may turn it off explicitly for particular portions of code
-       via the "no warnings" pragma or the $^W variable if you must.  You should
-       also always run under "use strict" or know the reason why not.  The "use
-       sigtrap" and even "use diagnostics" pragmas may also prove useful.
+       The most important thing is to use strict and warnings in all your code
+       or know the reason why not to.  You may turn them off explicitly for
+       particular portions of code via "no warnings" or "no strict", and this
+       can be limited to the specific warnings or strict features you wish to
+       disable.  The -w flag and $^W variable should not be used for this
+       purpose since they can affect code you use but did not write, such as
+       modules from core or CPAN.
 
        Regarding aesthetics of code lay out, about the only thing Larry cares
        strongly about is that the closing curly bracket of a multi-line BLOCK
@@ -63,11 +65,11 @@ DESCRIPTION
            to do anything, so consider picking the most readable one.  For
            instance
 
-               open(FOO,$foo) || die "Can't open $foo: $!";
+               open(my $fh, '<', $foo) || die "Can't open $foo: $!";
 
            is better than
 
-               die "Can't open $foo: $!" unless open(FOO,$foo);
+               die "Can't open $foo: $!" unless open(my $fh, '<', $foo);
 
            because the second way hides the main point of the statement in a
            modifier.  On the other hand
@@ -187,7 +189,7 @@ DESCRIPTION
            should contain the standard system error message for what went wrong.
            Here's a simple but sufficient example:
 
-               opendir(D, $dir)     or die "can't opendir $dir: $!";
+               opendir(my $dh, $dir)        or die "can't opendir $dir: $!";
 
        •   Line up your transliterations when it makes sense:
 
@@ -197,9 +199,9 @@ DESCRIPTION
        •   Think about reusability.  Why waste brainpower on a one-shot when you
            might want to do something like it again?  Consider generalizing your
            code.  Consider writing a module or object class.  Consider making
-           your code run cleanly with "use strict" and "use warnings" (or -w) in
-           effect.  Consider giving away your code.  Consider changing your
-           whole world view.  Consider... oh, never mind.
+           your code run cleanly with "use strict" and "use warnings" in effect.
+           Consider giving away your code.  Consider changing your whole world
+           view.  Consider... oh, never mind.
 
        •   Try to document your code and use Pod formatting in a consistent way.
            Here are commonly expected conventions:

@@ -37,8 +37,8 @@ Modules and Pragmata
 
 Selected Bug Fixes
        •   Fixed a crash with "s///l" where it thought it was dealing with UTF-8
-           when it wasn't.  [perl #129038]
-           <https://rt.perl.org/Ticket/Display.html?id=129038>
+           when it wasn't.  [GH #15543]
+           <https://github.com/Perl/perl5/issues/15543>
 
 Acknowledgements
        Perl 5.22.4 represents approximately 6 months of development since Perl

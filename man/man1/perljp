@@ -57,18 +57,24 @@ XX
           piconv -f FOO -t utf8 < file.FOO > file.utf8
           piconv -f utf8 -t FOO < file.utf8 > file.FOO
 
-   About (jcode.pl|Jcode.pm|JPerl)
+   (jcode.pl|Jcode.pm|JPerl) XXXXX
        5.8XXXXXXXXXXEUC-JPXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXJcode.pmX(
        <http://openlab.ring.gr.jp/Jcode/>
        )Xperl4XXXXXXXXXXXXXjcode.plXXXXXXXXXXXXXXXXCGIXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
        5.005XXXPerlXXXXXXXXXXXXXXXXXXXJperlXXXXXXX(
-       <http://homepage2.nifty.com/kipp/perl/jperl/index.html> )XXXXMac OS
+       <http://homepage2.nifty.com/kipp/perl/jperl/index.html> X1)XXXXMac OS
        9.x/ClassicXXPerlXMacPerlXXXXXXMacJPerlXXXXXXXXXXX(
-       <http://habilis.net/macjperl/>
+       <https://habilis.net/macjperl/>
        ).XXXXXXXXXXXXXEUC-JPXXXShift_JISXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
        Perl5.8XXXXXXXXXXXXXPerlXXXXXXXXXXXXXXXXXXXXXXX114XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXCPANXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+
+       X1: XXXXXXXXXXXXXXXXXXXXXXXXXXX Vector(
+       <https://www.vector.co.jp/soft/win95/util/se098198.html>
+       )XXWindowXXXXXXXXCPAN(
+       <https://www.cpan.org/src/unsupported/4.036/jperl/>
+       )XXperl4XXXXXXXXXXXXXXXXXX
 
        •   XXX
 
@@ -115,14 +121,23 @@ XX
          perldoc Encode::JP  # XXXXXXXXXXXXXX
 
    PerlXXXXXX URL
-       <http://www.perl.com/>
-           Perl XXXXXX (O'Reilly and Associates)
+       <https://www.perl.org/>
+           Perl XXXXXX
 
-       <http://www.cpan.org/>
+       <https://www.perl.com/>
+           Perl XXXXXXXXXXXX
+
+       <https://www.cpan.org/>
            CPAN (Comprehensive Perl Archive Network)
 
-       <http://lists.perl.org/>
+       <https://metacpan.org/>
+           MetaCPAN CPANXXXXXXX
+
+       <https://lists.perl.org/>
            Perl XXXXXXXXX
+
+       <https://perldoc.jp/>
+           perldoc.jp Perl XXXXXXXXXXXXXXXXXXXXXXXXXX
 
    PerlXXXXXXX URL
        <http://www.oreilly.com.tw/>
@@ -131,22 +146,30 @@ XX
        <http://www.oreilly.com.cn/>
            O'Reilly XXPerlXXXX(XXXXXX)
 
-       <http://www.oreilly.co.jp/catalog/>
+       <https://www.oreilly.co.jp/catalog/>
            XXXXXXXPerlXXXX(XXX)
 
-   Perl XXXXXXXX
-       <http://www.pm.org/groups/asia.html>
+   Perl XXXXXX
+       <https://www.pm.org/groups/asia.html>
+           XXXXXX Perl Mongers (PerlXXXXXXXXX) XX
+
+       <https://japan.perlassociation.org>
+           XXXXXXJapan Perl Association (JPA) PerlXXXXXXXXXXXXXXXXXX
 
    UnicodeXXXURL
-       <http://www.unicode.org/>
+       <https://www.unicode.org/>
            Unicode XXXXXXX (UnicodeXXXXXXX)
 
-       <http://www.cl.cam.ac.uk/%7Emgk25/unicode.html>
+       <https://www.cl.cam.ac.uk/%7Emgk25/unicode.html>
            UTF-8 and Unicode FAQ for Unix/Linux
 
-       <http://wiki.kldp.org/Translations/html/UTF8-Unicode-KLDP/UTF8-Unicode-KLDP.html>
+       <https://wiki.kldp.org/Translations/html/UTF8-Unicode-KLDP/UTF8-Unicode-KLDP.html>
            UTF-8 and Unicode FAQ for Unix/Linux (XXXXX)
 
 AUTHORS
-       Jarkko Hietaniemi <jhi@iki.fi> Dan Kogai (XXXX) <dankogai@dan.co.jp>
+       •   Jarkko Hietaniemi <jhi@iki.fi>
+
+       •   Dan Kogai (XXXX) <dankogai@dan.co.jp>
+
+       •   Shogo Ichinose (XXXXXX) <shogo82148@gmail.com>
 

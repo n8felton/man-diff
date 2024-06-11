@@ -1,9 +1,0 @@
-nfrestore_service(8)         System Manager's Manual        nfrestore_service(8)
-
-NAME
-     nfrestore_service – NearField restore daemon.
-
-DESCRIPTION
-     nfrestore_service Updates the NFC controller.  nfrestore_service should not
-     be invoked directly.
-

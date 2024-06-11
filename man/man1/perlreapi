@@ -601,8 +601,7 @@ The REGEXP structure
        pointed to by "RE_ENGINE_PTR".
 
    "mother_re"
-       TODO, see
-       <http://www.mail-archive.com/perl5-changes@perl.org/msg17328.html>
+       TODO, see commit 28d8d7f41a.
 
    "extflags"
        This will be used by Perl to see what flags the regexp was compiled with,
@@ -737,8 +736,8 @@ The REGEXP structure
 
    "refcnt"
        The number of times the structure is referenced.  When this falls to 0,
-       the regexp is automatically freed by a call to pregfree.  This should be
-       set to 1 in each engine's "comp" routine.
+       the regexp is automatically freed by a call to "pregfree".  This should
+       be set to 1 in each engine's "comp" routine.
 
 HISTORY
        Originally part of perlreguts.

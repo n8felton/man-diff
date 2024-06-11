@@ -22,28 +22,28 @@ DESCRIPTION
                Using this feature triggers warnings in the category
                "experimental::smartmatch".
 
-               The ticket for this feature is [perl #119317]
-               <https://rt.perl.org/rt3/Ticket/Display.html?id=119317>.
+               The ticket for this experiment is [perl #13173]
+               <https://github.com/Perl/perl5/issues/13173>.
 
        Pluggable keywords
-               The ticket for this feature is [perl #119455]
-               <https://rt.perl.org/rt3/Ticket/Display.html?id=119455>.
+               Introduced in Perl 5.11.2
 
                See "PL_keyword_plugin" in perlapi for the mechanism.
 
-               Introduced in Perl 5.11.2
+               The ticket for this experiment is [perl #13199]
+               <https://github.com/Perl/perl5/issues/13199>.
 
        Regular Expression Set Operations
                Introduced in Perl 5.18
 
-               The ticket for this feature is [perl #119451]
-               <https://rt.perl.org/rt3/Ticket/Display.html?id=119451>.
+               Using this feature triggers warnings in the category
+               "experimental::regex_sets".
+
+               The ticket for this experiment is [perl #13197]
+               <https://github.com/Perl/perl5/issues/13197>.
 
                See also: "Extended Bracketed Character Classes" in
                perlrecharclass
-
-               Using this feature triggers warnings in the category
-               "experimental::regex_sets".
 
        Subroutine signatures
                Introduced in Perl 5.20.0
@@ -51,8 +51,8 @@ DESCRIPTION
                Using this feature triggers warnings in the category
                "experimental::signatures".
 
-               The ticket for this feature is [perl #121481]
-               <https://rt.perl.org/Ticket/Display.html?id=121481>.
+               The ticket for this experiment is [perl #13681]
+               <https://github.com/Perl/perl5/issues/13681>.
 
        Aliasing via reference
                Introduced in Perl 5.22.0
@@ -60,8 +60,8 @@ DESCRIPTION
                Using this feature triggers warnings in the category
                "experimental::refaliasing".
 
-               The ticket for this feature is [perl #122947]
-               <https://rt.perl.org/rt3/Ticket/Display.html?id=122947>.
+               The ticket for this experiment is [perl #14150]
+               <https://github.com/Perl/perl5/issues/14150>.
 
                See also: "Assigning to References" in perlref
 
@@ -71,8 +71,8 @@ DESCRIPTION
                Using this feature triggers warnings in the category
                "experimental::const_attr".
 
-               The ticket for this feature is [perl #123630]
-               <https://rt.perl.org/rt3/Ticket/Display.html?id=123630>.
+               The ticket for this experiment is [perl #14428]
+               <https://github.com/Perl/perl5/issues/14428>.
 
                See also: "Constant Functions" in perlsub
 
@@ -82,13 +82,19 @@ DESCRIPTION
                Using this feature triggers warnings in the category
                "experimental::re_strict".
 
+               The ticket for this experiment is [perl #18755]
+               <https://github.com/Perl/perl5/issues/18755>
+
                See "'strict' mode" in re
 
        The <:win32> IO pseudolayer
-               The ticket for this feature is [perl #119453]
-               <https://rt.perl.org/rt3/Ticket/Display.html?id=119453>.
+               Using this feature triggers warnings in the category
+               "experimental::win32_perlio".
 
-               See also perlrun
+               The ticket for this experiment is [perl #13198]
+               <https://github.com/Perl/perl5/issues/13198>.
+
+               See also "PERLIO" in perlrun
 
        Declaring a reference to a variable
                Introduced in Perl 5.26.0
@@ -96,31 +102,71 @@ DESCRIPTION
                Using this feature triggers warnings in the category
                "experimental::declared_refs".
 
-               The ticket for this feature is [perl #128654]
-               <https://rt.perl.org/rt3/Ticket/Display.html?id=128654>.
+               The ticket for this experiment is [perl #15458]
+               <https://github.com/Perl/perl5/issues/15458>.
 
                See also: "Declaring a Reference to a Variable" in perlref
 
        There is an "installhtml" target in the Makefile.
-               The ticket for this feature is [perl #116487]
-               <https://rt.perl.org/rt3/Ticket/Display.html?id=116487>.
+               The ticket for this experiment is [perl #12726]
+               <https://github.com/Perl/perl5/issues/12726>.
 
-       Unicode in Perl on EBCDIC
-       Script runs
-               Introduced in Perl 5.28.0
+       (Limited) Variable-length look-behind
+               Introduced in Perl 5.30.0.
 
-               Using this feature triggers warnings in the category
-               "experimental::script_run".
-
-               See also: "Script Runs" in perlre
-
-       Alphabetic assertions
-               Introduced in Perl 5.28.0
+               Variability of up to 255 characters is handled.
 
                Using this feature triggers warnings in the category
-               "experimental::alpha_assertions".
+               "experimental::vlb".
 
-               See also: "Extended Patterns" in perlre.
+               The ticket for this experiment is [perl #18756]
+               <https://github.com/Perl/perl5/issues/18756>.
+
+               See also: "(*positive_lookbehind:pattern)" in perlre and
+               "(*negative_lookbehind:pattern)" in perlre
+
+       Unicode private use character hooks
+               Introduced in Perl 5.30.0.
+
+               This feature is part of an interface intended for internal and
+               experimental use by the perl5 developers.  You are unlikely to
+               encounter it in the wild.
+
+               Using this feature triggers warnings in the category
+               "experimental::private_use".
+
+               The ticket for this experiment is [perl #18758]
+               <https://github.com/Perl/perl5/issues/18758>.
+
+       Unicode property wildcards
+               Introduced in Perl 5.30.0.
+
+               This feature allows regular expression matching against Unicode
+               character properties to be expressed more concisely.
+
+               Using this feature triggers warnings in the category
+               "experimental::uniprop_wildcards".
+
+               The ticket for this experiment is [perl #18759]
+               <https://github.com/Perl/perl5/issues/18759>.
+
+       isa infix operator
+               Introduced in Perl 5.32.0.
+
+               Using this feature triggers warnings in the category
+               "experimental::isa".
+
+               The ticket for this experiment is [perl #18754]
+               <https://github.com/Perl/perl5/issues/18754>
+
+       try/catch control structure
+               Introduced in Perl 5.34.0.
+
+               Using this feature triggers warnings in the category
+               "experimental::try".
+
+               The ticket for this experiment is [perl #18760]
+               <https://github.com/Perl/perl5/issues/18760>
 
    Accepted features
        These features were so wildly successful and played so well with others
@@ -200,7 +246,7 @@ DESCRIPTION
                Accepted in Perl 5.20.0
 
        The <:pop> IO pseudolayer
-               See also perlrun
+               See also "PERLIO" in perlrun
 
                Accepted in Perl 5.20.0
 
@@ -221,6 +267,16 @@ DESCRIPTION
                Introduced in Perl 5.22.0
 
                Accepted in Perl 5.28.0
+
+       Alphabetic assertions
+               Introduced in Perl 5.28.0
+
+               Accepted in Perl 5.32.0
+
+       Script runs
+               Introduced in Perl 5.28.0
+
+               Accepted in Perl 5.32.0
 
    Removed features
        These features are no longer considered experimental and their

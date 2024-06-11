@@ -67,7 +67,7 @@ SYNOPSIS
                                                            const char *layers);
          int     PerlIO_binmode(PerlIO *f, int ptype, int imode,
                                                            const char *layers);
-         void    PerlIO_debug(const char *fmt,...)
+         void    PerlIO_debug(const char *fmt,...);
 
 DESCRIPTION
        Perl's source code, and extensions that want maximum portability, should

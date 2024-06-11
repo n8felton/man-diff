@@ -5,7 +5,7 @@ NAME
        perlfaq8 - System Interaction
 
 VERSION
-       version 5.20190126
+       version 5.20210411
 
 DESCRIPTION
        This section of the Perl FAQ covers questions involving operating system
@@ -1208,7 +1208,7 @@ DESCRIPTION
        (contributed by brian d foy)
 
        If you know the directory already, you can add it to @INC as you would
-       for any other directory. You might <use lib> if you know the directory at
+       for any other directory. You might "use lib" if you know the directory at
        compile time:
 
            use lib $directory;
@@ -1273,10 +1273,6 @@ DESCRIPTION
                use local::lib;
 
                use local::lib "~/myown_perllib";
-
-       The last is particularly useful because it knows about machine-dependent
-       architectures. The "lib.pm" pragmatic module was first included with the
-       5.002 release of Perl.
 
    Where are modules installed?
        Modules are installed on a case-by-case basis (as provided by the methods

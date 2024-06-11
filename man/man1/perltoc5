@@ -4342,57 +4342,37 @@ BASIC DOCUMENTATION
            SELECTED PATCH SIZES
        THE KEEPERS OF THE RECORDS
 
-   perldelta - what is new for perl v5.34.0
+   perldelta - what is new for perl v5.34.1
        DESCRIPTION
-       Core Enhancements
-           Experimental Try/Catch Syntax
-           "qr/{,n}/" is now accepted
-           Blanks freely allowed within but adjacent to curly braces
-           New octal syntax "0oddddd"
-       Performance Enhancements
+       Incompatible Changes
        Modules and Pragmata
-           New Modules and Pragmata
            Updated Modules and Pragmata
-       Documentation
-           New Documentation
-           Changes to Existing Documentation
-       Diagnostics
-           New Diagnostics
-           Changes to Existing Diagnostics
-       Utility Changes
-           perl5db.pl (the debugger)
-               New option: "HistItemMinLength", Fix to "i" and "l" commands
-
-       Configuration and Compilation
-           stadtx hash support has been removed, Configure, "-Dusedefaultstrict"
-
        Testing
-       Platform Support
-           New Platforms
-               9front
-
-           Updated Platforms
-               Plan9, MacOS (Darwin)
-
-           Discontinued Platforms
-               Symbian
-
            Platform-Specific Notes
-               DragonFlyBSD, Mac OS X, Windows, z/OS
+               Windows
 
-       Internal Changes
        Selected Bug Fixes
-           pack/unpack format 'D' now works on all systems that could support it
-
-       Known Problems
-       Errata From Previous Releases
-       Obituary
        Acknowledgements
        Reporting Bugs
        Give Thanks
        SEE ALSO
 
-   perl5340delta, perldelta - what is new for perl v5.34.0
+   perl5341delta, perldelta - what is new for perl v5.34.1
+       DESCRIPTION
+       Incompatible Changes
+       Modules and Pragmata
+           Updated Modules and Pragmata
+       Testing
+           Platform-Specific Notes
+               Windows
+
+       Selected Bug Fixes
+       Acknowledgements
+       Reporting Bugs
+       Give Thanks
+       SEE ALSO
+
+   perl5340delta - what is new for perl v5.34.0
        DESCRIPTION
        Core Enhancements
            Experimental Try/Catch Syntax
@@ -8189,7 +8169,7 @@ BASIC DOCUMENTATION
 
            Setting Up Perl on Windows
                Make, Command Shell, Microsoft Visual C++, Microsoft Visual C++
-               2008-2019 Express/Community Edition, Microsoft Visual C++ 2005
+               2008-2022 Express/Community Edition, Microsoft Visual C++ 2005
                Express Edition, Microsoft Visual C++ Toolkit 2003, Microsoft
                Platform SDK 64-bit Compiler, GCC, Intel C++ Compiler
 

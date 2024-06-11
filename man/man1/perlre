@@ -288,9 +288,9 @@ DESCRIPTION
        buffer, such that the "^" will match after any newline within the string
        (except if the newline is the last character in the string), and "$" will
        match before any newline.  At the cost of a little more overhead, you can
-       do this by using the ""/m"" modifier on the pattern match operator.
-       (Older programs did this by setting $*, but this option was removed in
-       perl 5.10.)
+       do this by using the "/m" modifier on the pattern match operator.  (Older
+       programs did this by setting $*, but this option was removed in perl
+       5.10.)
 
        To simplify multi-line substitutions, the "." character never matches a
        newline unless you use the "/s" modifier, which in effect tells Perl to
@@ -303,7 +303,8 @@ DESCRIPTION
        modifiers.  Modifiers that relate to the interpretation of the pattern
        are listed just below.  Modifiers that alter the way a pattern is used by
        Perl are detailed in "Regexp Quote-Like Operators" in perlop and "Gory
-       details of parsing quoted constructs" in perlop.
+       details of parsing quoted constructs" in perlop.  Modifiers can be added
+       dynamically; see "Extended Patterns" below.
 
        "m" Treat the string being matched against as multiple lines.  That is,
            change "^" and "$" from matching the start of the string's first line
@@ -427,9 +428,9 @@ DESCRIPTION
        Use of "/x" means that if you want real whitespace or "#" characters in
        the pattern (outside a bracketed character class, which is unaffected by
        "/x"), then you'll either have to escape them (using backslashes or
-       "\Q...\E") or encode them using octal, hex, or "\N{}" escapes.  It is
-       ineffective to try to continue a comment onto the next line by escaping
-       the "\n" with a backslash or "\Q".
+       "\Q...\E") or encode them using octal, hex, or "\N{}" or "\p{name=...}"
+       escapes.  It is ineffective to try to continue a comment onto the next
+       line by escaping the "\n" with a backslash or "\Q".
 
        You can use "(?#text)" to create a comment that ends earlier than the end
        of the current line, but "text" also can't contain the closing delimiter
@@ -465,14 +466,13 @@ DESCRIPTION
 
        Note that anything inside a "\Q...\E" stays unaffected by "/x".  And note
        that "/x" doesn't affect space interpretation within a single multi-
-       character construct.  For example in "\x{...}", regardless of the "/x"
-       modifier, there can be no spaces.  Same for a quantifier such as "{3}" or
-       "{5,}".  Similarly, "(?:...)" can't have a space between the "(", "?",
-       and ":".  Within any delimiters for such a construct, allowed spaces are
-       not affected by "/x", and depend on the construct.  For example,
-       "\x{...}" can't have spaces because hexadecimal numbers don't have spaces
-       in them.  But, Unicode properties can have spaces, so in "\p{...}" there
-       can be spaces that follow the Unicode rules, for which see "Properties
+       character construct.  For example "(?:...)" can't have a space between
+       the "(", "?", and ":".  Within any delimiters for such a construct,
+       allowed spaces are not affected by "/x", and depend on the construct.
+       For example, all constructs using curly braces as delimiters, such as
+       "\x{...}" can have blanks within but adjacent to the braces, but not
+       elsewhere, and no non-blank space characters.  An exception are Unicode
+       properties which follow Unicode rules, for which see "Properties
        accessible through \p{} and \P{}" in perluniprops.
 
        The set of characters that are deemed whitespace are those that Unicode
@@ -620,7 +620,7 @@ DESCRIPTION
        letters "k" and "K"; and "LATIN SMALL LIGATURE FF" matches the sequence
        "ff", which, if you're not prepared, might make it look like a
        hexadecimal constant, presenting another potential security issue.  See
-       <http://unicode.org/reports/tr36> for a detailed discussion of Unicode
+       <https://unicode.org/reports/tr36> for a detailed discussion of Unicode
        security issues.
 
        This modifier may be specified to be the default by "use feature
@@ -645,15 +645,15 @@ DESCRIPTION
 
        6.  the pattern uses a Unicode break ("\b{...}" or "\B{...}"); or
 
-       7.  the pattern uses ""(?[ ])""
+       7.  the pattern uses "(?[ ])"
 
        8.  the pattern uses "(*script_run: ...)"
 
        Another mnemonic for this modifier is "Depends", as the rules actually
        used depend on various things, and as a result you can get unexpected
        results.  See "The "Unicode Bug"" in perlunicode.  The Unicode Bug has
-       become rather infamous, leading to yet another (without swearing) name
-       for this modifier, "Dodgy".
+       become rather infamous, leading to yet other (without swearing) names for
+       this modifier, "Dicey" and "Dodgy".
 
        Unless the pattern or string are encoded in UTF-8, only ASCII characters
        can match positively.
@@ -784,6 +784,7 @@ DESCRIPTION
            ?           Match 1 or 0 times
            {n}         Match exactly n times
            {n,}        Match at least n times
+           {,n}        Match at most n times
            {n,m}       Match at least n but not more than m times
 
        (If a non-escaped curly bracket occurs in a context other than one of the
@@ -798,7 +799,7 @@ DESCRIPTION
        The "*" quantifier is equivalent to "{0,}", the "+" quantifier to "{1,}",
        and the "?" quantifier to "{0,1}".  n and m are limited to non-negative
        integral values less than a preset limit defined when perl is built.
-       This is usually 32766 on the most common platforms.  The actual limit can
+       This is usually 65534 on the most common platforms.  The actual limit can
        be seen in the error message generated by code such as this:
 
            $_ **= $_ , / {$_} / for 2 .. 42;
@@ -814,6 +815,7 @@ DESCRIPTION
            ??        Match 0 or 1 time, not greedily
            {n}?      Match exactly n times, not greedily (redundant)
            {n,}?     Match at least n times, not greedily
+           {,n}?     Match at most n times, not greedily
            {n,m}?    Match at least n but not more than m times, not greedily
 
        Normally when a quantified subpattern does not allow the rest of the
@@ -826,6 +828,7 @@ DESCRIPTION
         ?+     Match 0 or 1 time and give nothing back
         {n}+   Match exactly n times and give nothing back (redundant)
         {n,}+  Match at least n times and give nothing back
+        {,n}+  Match at most n times and give nothing back
         {n,m}+ Match at least n but not more than m times and give nothing back
 
        For instance,
@@ -841,7 +844,7 @@ DESCRIPTION
           /"(?:[^"\\]++|\\.)*+"/
 
        as we know that if the final quote does not match, backtracking will not
-       help. See the independent subexpression ""(?>pattern)"" for more details;
+       help. See the independent subexpression "(?>pattern)" for more details;
        possessive quantifiers are just syntactic sugar for that construct. For
        instance the above example could also be written as follows:
 
@@ -914,6 +917,8 @@ DESCRIPTION
                           curly brackets for safer parsing.
          \g{name}  [5]  Named backreference
          \k<name>  [5]  Named backreference
+         \k'name'  [5]  Named backreference
+         \k{name}  [5]  Named backreference
          \K        [6]  Keep the stuff left of the \K, don't include it in $&
          \N        [7]  Any character but \n.  Not affected by /s modifier
          \v        [3]  Vertical whitespace
@@ -1067,6 +1072,10 @@ DESCRIPTION
        creating a regex by concatenating smaller strings.  For example if you
        have "qr/$a$b/", and $a contained "\g1", and $b contained "37", you would
        get "/\g137/" which is probably not what you intended.
+
+       If you use braces, you may also optionally add any number of blank (space
+       or tab) characters within but adjacent to the braces, like "\g{ -1 }", or
+       "\k{ name }".
 
        The "\g" and "\k" notations were introduced in Perl 5.10.0.  Prior to
        that there were no named nor relative numbered capture groups.  Absolute
@@ -1441,9 +1450,6 @@ DESCRIPTION
                "/\w+(?=\t)/" matches a word followed by a tab, without including
                the tab in $&.
 
-               The alphabetic forms are experimental; using them yields a
-               warning in the "experimental::alpha_assertions" category.
-
            "(?!pattern)"
            "(*nla:pattern)"
            "(*negative_lookahead:pattern)"
@@ -1457,9 +1463,6 @@ DESCRIPTION
                "(?!foo)" is just saying that the next thing cannot be "foo"--and
                it's not, it's a "bar", so "foobar" will match.  Use lookbehind
                instead (see below).
-
-               The alphabetic forms are experimental; using them yields a
-               warning in the "experimental::alpha_assertions" category.
 
            "(?<=pattern)"
            "\K"
@@ -1518,10 +1521,6 @@ DESCRIPTION
                Use of the non-greedy modifier "?" may not give you the expected
                results if it is within a capturing group within the construct.
 
-               The alphabetic forms (not including "\K" are experimental; using
-               them yields a warning in the "experimental::alpha_assertions"
-               category.
-
            "(?<!pattern)"
            "(*nlb:pattern)"
            "(*negative_lookbehind:pattern)"
@@ -1557,9 +1556,6 @@ DESCRIPTION
 
                Use of the non-greedy modifier "?" may not give you the expected
                results if it is within a capturing group within the construct.
-
-               The alphabetic forms are experimental; using them yields a
-               warning in the "experimental::alpha_assertions" category.
 
        "(?<NAME>pattern)"
        "(?'NAME'pattern)"
@@ -1598,6 +1594,7 @@ DESCRIPTION
 
        "\k<NAME>"
        "\k'NAME'"
+       "\k{NAME}"
            Named backreference. Similar to numeric backreferences, except that
            the group is designated by name and not number. If multiple groups
            have the same name then it refers to the leftmost defined group in
@@ -1606,7 +1603,8 @@ DESCRIPTION
            It is an error to refer to a name not defined by a "(?<NAME>)"
            earlier in the pattern.
 
-           Both forms are equivalent.
+           All three forms are equivalent, although with "\k{ NAME }", you may
+           optionally have blanks within but adjacent to the braces, as shown.
 
            NOTE: In order to make things easier for programmers with experience
            with the Python or PCRE regex engines, the pattern "(?P=NAME)" may be
@@ -2116,9 +2114,6 @@ DESCRIPTION
 
            does not.
 
-           The alphabetic form ("(*atomic:...)") is experimental; using it
-           yields a warning in the "experimental::alpha_assertions" category.
-
        "(?[ ])"
            See "Extended Bracketed Character Classes" in perlrecharclass.
 
@@ -2322,12 +2317,11 @@ DESCRIPTION
        takes a long time to finish.
 
        A powerful tool for optimizing such beasts is what is known as an
-       "independent group", which does not backtrack (see ""(?>pattern)"").
-       Note also that zero-length lookahead/lookbehind assertions will not
-       backtrack to make the tail match, since they are in "logical" context:
-       only whether they match is considered relevant.  For an example where
-       side-effects of lookahead might have influenced the following match, see
-       ""(?>pattern)"".
+       "independent group", which does not backtrack (see "(?>pattern)").  Note
+       also that zero-length lookahead/lookbehind assertions will not backtrack
+       to make the tail match, since they are in "logical" context: only whether
+       they match is considered relevant.  For an example where side-effects of
+       lookahead might have influenced the following match, see "(?>pattern)".
 
    Script Runs
        A script run is basically a sequence of characters, all from the same
@@ -2369,11 +2363,11 @@ DESCRIPTION
         (*atomic_script_run:pattern)
         (*asr:pattern)
 
-       (See ""(?>pattern)"".)
+       (See "(?>pattern)".)
 
        In Taiwan, Japan, and Korea, it is common for text to have a mixture of
        characters from their native scripts and base Chinese.  Perl follows
-       Unicode's UTS 39 (<http://unicode.org/reports/tr39/>) Unicode Security
+       Unicode's UTS 39 (<https://unicode.org/reports/tr39/>) Unicode Security
        Mechanisms in allowing such mixtures.  For example, the Japanese scripts
        Katakana and Hiragana are commonly mixed together in practice, along with
        some Chinese characters, and hence are treated as being in a single
@@ -2414,12 +2408,8 @@ DESCRIPTION
        capture, if desired.  You will have to do this if you plan to use
        "(*ACCEPT) (*ACCEPT:arg)" and not have it bypass the script run checking.
 
-       This feature is experimental, and the exact syntax and details of
-       operation are subject to change; using it yields a warning in the
-       "experimental::script_run" category.
-
        The "Script_Extensions" property as modified by UTS 39
-       (<http://unicode.org/reports/tr39/>) is used as the basis for this
+       (<https://unicode.org/reports/tr39/>) is used as the basis for this
        feature.
 
        To summarize,
@@ -2443,7 +2433,7 @@ DESCRIPTION
 
                The script of a character is determined by the
                "Script_Extensions" property as modified by UTS 39
-               (<http://unicode.org/reports/tr39/>), as described above.
+               (<https://unicode.org/reports/tr39/>), as described above.
 
            3.  All decimal digits in the sequence come from the same block of 10
                consecutive digits.
@@ -2595,11 +2585,11 @@ DESCRIPTION
               As a shortcut "(*MARK:NAME)" can be written "(*:NAME)".
 
           "(*THEN)" "(*THEN:NAME)"
-              This is similar to the "cut group" operator "::" from Perl 6.
-              Like "(*PRUNE)", this verb always matches, and when backtracked
-              into on failure, it causes the regex engine to try the next
-              alternation in the innermost enclosing group (capturing or
-              otherwise) that has alternations.  The two branches of a
+              This is similar to the "cut group" operator "::" from Raku.  Like
+              "(*PRUNE)", this verb always matches, and when backtracked into on
+              failure, it causes the regex engine to try the next alternation in
+              the innermost enclosing group (capturing or otherwise) that has
+              alternations.  The two branches of a
               "(?(condition)yes-pattern|no-pattern)" do not count as an
               alternation, as far as "(*THEN)" is concerned.
 
@@ -2631,7 +2621,7 @@ DESCRIPTION
               fail.
 
           "(*COMMIT)" "(*COMMIT:arg)"
-              This is the Perl 6 "commit pattern" "<commit>" or ":::". It's a
+              This is the Raku "commit pattern" "<commit>" or ":::". It's a
               zero-width pattern similar to "(*SKIP)", except that when
               backtracked into on failure it causes the match to fail outright.
               No further attempts to find a valid match by advancing the start

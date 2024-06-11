@@ -697,7 +697,7 @@ SUMMARY
        the next place to go), and of course, experiment.
 
 SEE ALSO
-       perldebug, perldebguts, perldiag, perlrun
+       perldebug, perldebguts, perl5db.pl, perldiag, perlrun
 
 AUTHOR
        Richard Foley <richard.foley@rfi.net> Copyright (c) 2000

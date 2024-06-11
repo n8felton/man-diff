@@ -21,7 +21,7 @@ PREREQUISITES FOR COMPILING PERL ON CYGWIN
        system calls and environment these programs expect.  More information
        about this project can be found at:
 
-       <http://www.cygwin.com/>
+       <https://www.cygwin.com/>
 
        A recent net or commercial release of Cygwin is required.
 
@@ -387,14 +387,14 @@ Specific features of the Cygwin port
             3588 - died waiting for dll loading, errno11
 
            See
-           <http://cygwin.com/faq/faq-nochunks.html#faq.using.fixing-fork-failures>
+           <https://cygwin.com/faq/faq-nochunks.html#faq.using.fixing-fork-failures>
            It helps if not too many DLLs are loaded in memory so the available
            address space is larger, e.g. stopping the MS Internet Explorer might
            help.
 
            Use the perlrebase or rebase utilities to resolve the conflicting dll
            addresses.  The rebase package is included in the Cygwin setup. Use
-           setup.exe from <http://www.cygwin.com/setup.exe> to install it.
+           setup.exe from <https://cygwin.com/install.html> to install it.
 
            1. kill all perl processes and run "perlrebase" or
 
@@ -481,7 +481,7 @@ Specific features of the Cygwin port
        "Cygwin::sync_winenv"
            Cygwin does not initialize all original Win32 environment variables.
            See the bottom of this page
-           <http://cygwin.com/cygwin-ug-net/setup-env.html> for "Restricted
+           <https://cygwin.com/cygwin-ug-net/setup-env.html> for "Restricted
            Win32 environment".
 
            Certain Win32 programs called from cygwin programs might need some
@@ -528,7 +528,6 @@ MANIFEST ON CYGWIN
             lib/ExtUtils/NOTES lib/ExtUtils/PATCHING lib/ExtUtils/README
             lib/Net/Ping/Changes lib/Test/Harness/Changes
             lib/Term/ANSIColor/ChangeLog lib/Term/ANSIColor/README
-            README.symbian symbian/TODO
 
        Build, Configure, Make, Install
             cygwin/Makefile.SHs
@@ -548,10 +547,9 @@ MANIFEST ON CYGWIN
 
             NetWare/Makefile
             plan9/mkfile
-            symbian/sanity.pl symbian/sisify.pl
             hints/uwin.sh
             vms/descrip_mms.template
-            win32/Makefile win32/makefile.mk
+            win32/Makefile
 
        Tests
             t/io/fs.t             - no file mode checks if not ntsec

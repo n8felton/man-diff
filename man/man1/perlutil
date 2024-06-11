@@ -15,7 +15,7 @@ DESCRIPTION
 LIST OF UTILITIES
    Documentation
        perldoc
-          The main interface to Perl's documentation is "perldoc", although if
+          The main interface to Perl's documentation is perldoc, although if
           you're reading this, it's more than likely that you've already found
           it. perldoc will extract and format the documentation from any file in
           the current directory, any Perl module installed on the system, or any
@@ -23,7 +23,8 @@ LIST OF UTILITIES
           <name>" to get information on any of the utilities described in this
           document.
 
-       pod2man and pod2text
+       pod2man
+       pod2text
           If it's run from a terminal, perldoc will usually call pod2man to
           translate POD (Plain Old Documentation - see perlpod for an
           explanation) into a manpage, and then run man to display it; if man
@@ -40,13 +41,6 @@ LIST OF UTILITIES
           will automatically call pod2usage on themselves when you call them
           with "-help".
 
-       podselect
-          pod2usage is a special case of podselect, a utility to extract named
-          sections from documents written in POD. For instance, while utilities
-          have "USAGE" sections, Perl modules usually have "SYNOPSIS" sections:
-          "podselect -s "SYNOPSIS" ..." will extract this section for a given
-          file.
-
        podchecker
           If you're writing your own documentation in POD, the podchecker
           utility will look for errors in your markup.
@@ -55,16 +49,17 @@ LIST OF UTILITIES
           splain is an interface to perldiag - paste in your error message to
           it, and it'll explain it for you.
 
-       "roffitall"
-          The "roffitall" utility is not installed on your system but lives in
-          the pod/ directory of your Perl source kit; it converts all the
+       roffitall
+          The roffitall utility is not installed on your system but lives in the
+          pod/ directory of your Perl source kit; it converts all the
           documentation from the distribution to *roff format, and produces a
           typeset PostScript or text file of the whole lot.
 
    Converters
-       To help you convert legacy programs to more modern Perl, the pl2pm
-       utility will help you convert old-style Perl 4 libraries to new-style
-       Perl5 modules.
+       pl2pm
+          To help you convert legacy programs to more modern Perl, the pl2pm
+          utility will help you convert old-style Perl 4 libraries to new-style
+          Perl5 modules.
 
    Administration
        libnetcfg
@@ -125,15 +120,21 @@ LIST OF UTILITIES
           Test::Harness.  It's an alternative to "make test".
 
        corelist
-          A command-line front-end to "Module::CoreList", to query what modules
+          A command-line front-end to Module::CoreList, to query what modules
           were shipped with given versions of perl.
 
    General tools
        A few general-purpose tools are shipped with perl, mostly because they
        came along modules included in the perl distribution.
 
+       encguess
+          encguess will attempt to guess the character encoding of files.
+
+       json_pp
+          json_pp is a pure Perl JSON converter and formatter.
+
        piconv
-          piconv is a Perl version of iconv, a character encoding converter
+          piconv is a Perl version of iconv(1), a character encoding converter
           widely available for various Unixen today.  This script was primarily
           a technology demonstrator for Perl v5.8.0, but you can use piconv in
           the place of iconv for virtually any case.
@@ -144,16 +145,20 @@ LIST OF UTILITIES
        ptardiff
           ptardiff is a small utility that produces a diff between an extracted
           archive and an unextracted one. (Note that this utility requires the
-          "Text::Diff" module to function properly; this module isn't
-          distributed with perl, but is available from the CPAN.)
+          Text::Diff module to function properly; this module isn't distributed
+          with perl, but is available from the CPAN.)
 
        ptargrep
           ptargrep is a utility to apply pattern matching to the contents of
           files in a tar archive.
 
        shasum
-          This utility, that comes with the "Digest::SHA" module, is used to
-          print or verify SHA checksums.
+          This utility, that comes with the Digest::SHA module, is used to print
+          or verify SHA checksums.
+
+       streamzip
+          streamzip compresses data streamed to STDIN into a streamed zip
+          container.
 
        zipdetails
           zipdetails displays information about the internal record structure of
@@ -178,8 +183,8 @@ LIST OF UTILITIES
           installed module.
 
 SEE ALSO
-       perldoc, pod2man, perlpod, pod2html, pod2usage, podselect, podchecker,
-       splain, perldiag, "roffitall|roffitall", File::Find, pl2pm, perlbug,
-       h2ph, h2xs, enc2xs, xsubpp, cpan, instmodsh, piconv, prove, corelist,
-       ptar, ptardiff, shasum, zipdetails
+       perldoc, pod2man, pod2text, pod2html, pod2usage, podchecker, splain,
+       pl2pm, perlbug, h2ph, h2xs, enc2xs, xsubpp, cpan, encguess, instmodsh,
+       json_pp, piconv, prove, corelist, ptar, ptardiff, shasum, streamzip,
+       zipdetails
 

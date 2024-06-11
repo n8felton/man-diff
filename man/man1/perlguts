@@ -26,10 +26,26 @@ Variables
        is guaranteed to be large enough to hold a pointer (as well as an
        integer).  Additionally, there is the UV, which is simply an unsigned IV.
 
-       Perl also uses two special typedefs, I32 and I16, which will always be at
-       least 32-bits and 16-bits long, respectively.  (Again, there are U32 and
-       U16, as well.)  They will usually be exactly 32 and 16 bits long, but on
-       Crays they will both be 64 bits.
+       Perl also uses several special typedefs to declare variables to hold
+       integers of (at least) a given size.  Use I8, I16, I32, and I64 to
+       declare a signed integer variable which has at least as many bits as the
+       number in its name.  These all evaluate to the native C type that is
+       closest to the given number of bits, but no smaller than that number.
+       For example, on many platforms, a "short" is 16 bits long, and if so, I16
+       will evaluate to a "short".  But on platforms where a "short" isn't
+       exactly 16 bits, Perl will use the smallest type that contains 16 bits or
+       more.
+
+       U8, U16, U32, and U64 are to declare the corresponding unsigned integer
+       types.
+
+       If the platform doesn't support 64-bit integers, both I64 and U64 will be
+       undefined.  Use IV and UV to declare the largest practicable, and
+       ""WIDEST_UTYPE" in perlapi" for the absolute maximum unsigned, but which
+       may not be usable in all circumstances.
+
+       A numeric constant can be specified with ""INT16_C"" in perlapi,
+       ""UINTMAX_C"" in perlapi, and similar.
 
    Working with SVs
        An SV can be created and loaded with one command.  There are five types
@@ -110,35 +126,79 @@ Variables
        be very careful when you pass a string stored in an SV to a C function or
        system call.
 
-       To access the actual value that an SV points to, you can use the macros:
+       To access the actual value that an SV points to, Perl's API exposes
+       several macros that coerce the actual scalar type into an IV, UV, double,
+       or string:
 
-           SvIV(SV*)
-           SvUV(SV*)
-           SvNV(SV*)
-           SvPV(SV*, STRLEN len)
-           SvPV_nolen(SV*)
+       •   "SvIV(SV*)" ("IV") and "SvUV(SV*)" ("UV")
 
-       which will automatically coerce the actual scalar type into an IV, UV,
-       double, or string.
+       •   "SvNV(SV*)" ("double")
 
-       In the "SvPV" macro, the length of the string returned is placed into the
-       variable "len" (this is a macro, so you do not use &len).  If you do not
-       care what the length of the data is, use the "SvPV_nolen" macro.
-       Historically the "SvPV" macro with the global variable "PL_na" has been
-       used in this case.  But that can be quite inefficient because "PL_na"
-       must be accessed in thread-local storage in threaded Perl.  In any case,
-       remember that Perl allows arbitrary strings of data that may both contain
-       NULs and might not be terminated by a "NUL".
+       •   Strings are a bit complicated:
 
-       Also remember that C doesn't allow you to safely say "foo(SvPV(s, len),
-       len);".  It might work with your compiler, but it won't work for
-       everyone.  Break this sort of statement up into separate assignments:
+           •   Byte string: "SvPVbyte(SV*, STRLEN len)" or "SvPVbyte_nolen(SV*)"
 
-           SV *s;
-           STRLEN len;
-           char *ptr;
-           ptr = SvPV(s, len);
-           foo(ptr, len);
+               If the Perl string is "\xff\xff", then this returns a 2-byte
+               "char*".
+
+               This is suitable for Perl strings that represent bytes.
+
+           •   UTF-8 string: "SvPVutf8(SV*, STRLEN len)" or
+               "SvPVutf8_nolen(SV*)"
+
+               If the Perl string is "\xff\xff", then this returns a 4-byte
+               "char*".
+
+               This is suitable for Perl strings that represent characters.
+
+               CAVEAT: That "char*" will be encoded via Perl's internal UTF-8
+               variant, which means that if the SV contains non-Unicode code
+               points (e.g., 0x110000), then the result may contain extensions
+               over valid UTF-8. See "is_strict_utf8_string" in perlapi for some
+               methods Perl gives you to check the UTF-8 validity of these
+               macros' returns.
+
+           •   You can also use "SvPV(SV*, STRLEN len)" or "SvPV_nolen(SV*)" to
+               fetch the SV's raw internal buffer. This is tricky, though; if
+               your Perl string is "\xff\xff", then depending on the SV's
+               internal encoding you might get back a 2-byte OR a 4-byte
+               "char*".  Moreover, if it's the 4-byte string, that could come
+               from either Perl "\xff\xff" stored UTF-8 encoded, or Perl
+               "\xc3\xbf\xc3\xbf" stored as raw octets. To differentiate between
+               these you MUST look up the SV's UTF8 bit (cf. "SvUTF8") to know
+               whether the source Perl string is 2 characters ("SvUTF8" would be
+               on) or 4 characters ("SvUTF8" would be off).
+
+               IMPORTANT: Use of "SvPV", "SvPV_nolen", or similarly-named macros
+               without looking up the SV's UTF8 bit is almost certainly a bug if
+               non-ASCII input is allowed.
+
+               When the UTF8 bit is on, the same CAVEAT about UTF-8 validity
+               applies here as for "SvPVutf8".
+
+           (See "How do I pass a Perl string to a C library?" for more details.)
+
+           In "SvPVbyte", "SvPVutf8", and "SvPV", the length of the "char*"
+           returned is placed into the variable "len" (these are macros, so you
+           do not use &len). If you do not care what the length of the data is,
+           use "SvPVbyte_nolen", "SvPVutf8_nolen", or "SvPV_nolen" instead.  The
+           global variable "PL_na" can also be given to
+           "SvPVbyte"/"SvPVutf8"/"SvPV" in this case.  But that can be quite
+           inefficient because "PL_na" must be accessed in thread-local storage
+           in threaded Perl.  In any case, remember that Perl allows arbitrary
+           strings of data that may both contain NULs and might not be
+           terminated by a "NUL".
+
+           Also remember that C doesn't allow you to safely say "foo(SvPVbyte(s,
+           len), len);".  It might work with your compiler, but it won't work
+           for everyone.  Break this sort of statement up into separate
+           assignments:
+
+               SV *s;
+               STRLEN len;
+               char *ptr;
+               ptr = SvPVbyte(s, len);
+               foo(ptr, len);
 
        If you want to know if the scalar value is TRUE, you can use:
 
@@ -156,11 +216,11 @@ Variables
        functions typically do "SvGROW(sv, len + 1)").
 
        If you want to write to an existing SV's buffer and set its value to a
-       string, use SvPV_force() or one of its variants to force the SV to be a
-       PV.  This will remove any of various types of non-stringness from the SV
-       while preserving the content of the SV in the PV.  This can be used, for
-       example, to append data from an API function to a buffer without extra
-       copying:
+       string, use SvPVbyte_force() or one of its variants to force the SV to be
+       a PV.  This will remove any of various types of non-stringness from the
+       SV while preserving the content of the SV in the PV.  This can be used,
+       for example, to append data from an API function to a buffer without
+       extra copying:
 
            (void)SvPVbyte_force(sv, len);
            s = SvGROW(sv, len + needlen + 1);
@@ -186,7 +246,7 @@ Variables
            s = SvGROW(sv, needlen + 1);
            /* something that modifies up to needlen bytes at s, but modifies
               newlen bytes
-                eg. newlen = read(fd, s. needlen);
+                eg. newlen = read(fd, s, needlen);
             */
            s[newlen] = '\0';
            SvCUR_set(sv, newlen);
@@ -869,7 +929,7 @@ Variables
        hanging around at the same time, with different death dates.  Internally,
        the actual determinant for when mortal xV references are destroyed
        depends on two macros, SAVETMPS and FREETMPS.  See perlcall and perlxs
-       for more details on these macros.
+       and "Temporaries Stack" below for more details on these macros.
 
        Mortal references are mainly used for xVs that are placed on perl's main
        stack.  The stack is problematic for reference tracking, because it
@@ -967,6 +1027,60 @@ Variables
        as any other SV.
 
        For more information on references and blessings, consult perlref.
+
+   I/O Handles
+       Like AVs and HVs, IO objects are another type of non-scalar SV which may
+       contain input and output PerlIO objects or a "DIR *" from opendir().
+
+       You can create a new IO object:
+
+           IO*  newIO();
+
+       Unlike other SVs, a new IO object is automatically blessed into the
+       IO::File class.
+
+       The IO object contains an input and output PerlIO handle:
+
+         PerlIO *IoIFP(IO *io);
+         PerlIO *IoOFP(IO *io);
+
+       Typically if the IO object has been opened on a file, the input handle is
+       always present, but the output handle is only present if the file is open
+       for output.  For a file, if both are present they will be the same PerlIO
+       object.
+
+       Distinct input and output PerlIO objects are created for sockets and
+       character devices.
+
+       The IO object also contains other data associated with Perl I/O handles:
+
+         IV IoLINES(io);                /* $. */
+         IV IoPAGE(io);                 /* $% */
+         IV IoPAGE_LEN(io);             /* $= */
+         IV IoLINES_LEFT(io);           /* $- */
+         char *IoTOP_NAME(io);          /* $^ */
+         GV *IoTOP_GV(io);              /* $^ */
+         char *IoFMT_NAME(io);          /* $~ */
+         GV *IoFMT_GV(io);              /* $~ */
+         char *IoBOTTOM_NAME(io);
+         GV *IoBOTTOM_GV(io);
+         char IoTYPE(io);
+         U8 IoFLAGS(io);
+
+       Most of these are involved with formats.
+
+       IoFLAGs() may contain a combination of flags, the most interesting of
+       which are "IOf_FLUSH" ($|) for autoflush and "IOf_UNTAINT", settable with
+       IO::Handle's untaint() method.
+
+       The IO object may also contains a directory handle:
+
+         DIR *IoDIRP(io);
+
+       suitable for use with PerlDir_read() etc.
+
+       All of these accessors macros are lvalues, there are no distinct "_set()"
+       macros to modify the members of the IO object.
 
    Double-Typed SVs
        Scalar variables normally contain only one type of value, an integer,
@@ -1484,8 +1598,11 @@ Variables
        "SAVEIV(IV i)"
        "SAVEI32(I32 i)"
        "SAVELONG(long i)"
+       "SAVEI8(I8 i)"
+       "SAVEI16(I16 i)"
+       "SAVEBOOL(int i)"
            These macros arrange things to restore the value of integer variable
-           "i" at the end of enclosing pseudo-block.
+           "i" at the end of the enclosing pseudo-block.
 
        SAVESPTR(s)
        SAVEPPTR(p)
@@ -1546,6 +1663,9 @@ Variables
        "GV *"s).  Where the above macros take "int", a similar function takes
        "int *".
 
+       Other macros above have functions implementing them, but its probably
+       best to just use the macro, and not those or the ones below.
+
        "SV* save_scalar(GV *gv)"
            Equivalent to Perl code "local $gv".
 
@@ -1554,10 +1674,10 @@ Variables
            Similar to "save_scalar", but localize @gv and %gv.
 
        "void save_item(SV *item)"
-           Duplicates the current value of "SV", on the exit from the current
-           "ENTER"/"LEAVE" pseudo-block will restore the value of "SV" using the
-           stored value.  It doesn't handle magic.  Use "save_scalar" if magic
-           is affected.
+           Duplicates the current value of "SV". On the exit from the current
+           "ENTER"/"LEAVE" pseudo-block the value of "SV" will be restored using
+           the stored value.  It doesn't handle magic.  Use "save_scalar" if
+           magic is affected.
 
        "void save_list(SV **sarg, I32 maxsarg)"
            A variant of "save_item" which takes multiple arguments via an array
@@ -1799,11 +1919,6 @@ Memory Allocation
        manipulated using the macros described in this section.  The macros
        provide the necessary transparency between differences in the actual
        malloc implementation that is used within perl.
-
-       It is suggested that you enable the version of malloc that is distributed
-       with Perl.  It keeps pools of various sizes of unallocated memory in
-       order to satisfy allocation requests more quickly.  However, on some
-       platforms, it may cause spurious malloc or free errors.
 
        The following three macros are used to initially allocate memory :
 
@@ -2052,11 +2167,14 @@ Compiled code
                PL_peepp = my_peep;
 
            static peep_t prev_rpeepp;
-           static void my_rpeep(pTHX_ OP *o)
+           static void my_rpeep(pTHX_ OP *first)
            {
-               OP *orig_o = o;
-               for(; o; o = o->op_next) {
+               OP *o = first, *t = first;
+               for(; o = o->op_next, t = t->op_next) {
                    /* custom per-op optimisation goes here */
+                   o = o->op_next;
+                   if (!o || o == t) break;
+                   /* custom per-op optimisation goes AND here */
                }
                prev_rpeepp(aTHX_ orig_o);
            }
@@ -2178,33 +2296,18 @@ How multiple interpreters and concurrency are supported
        The Perl interpreter can be regarded as a closed box: it has an API for
        feeding it code or otherwise making it do things, but it also has
        functions for its own use.  This smells a lot like an object, and there
-       are ways for you to build Perl so that you can have multiple
+       is a way for you to build Perl so that you can have multiple
        interpreters, with one interpreter represented either as a C structure,
        or inside a thread-specific structure.  These structures contain all the
        context, the state of that interpreter.
 
-       One macro controls the major Perl build flavor: MULTIPLICITY.  The
+       The macro that controls the major Perl build flavor is MULTIPLICITY.  The
        MULTIPLICITY build has a C structure that packages all the interpreter
        state.  With multiplicity-enabled perls, PERL_IMPLICIT_CONTEXT is also
        normally defined, and enables the support for passing in a "hidden" first
        argument that represents all three data structures.  MULTIPLICITY makes
        multi-threaded perls possible (with the ithreads threading model, related
        to the macro USE_ITHREADS.)
-
-       Two other "encapsulation" macros are the PERL_GLOBAL_STRUCT and
-       PERL_GLOBAL_STRUCT_PRIVATE (the latter turns on the former, and the
-       former turns on MULTIPLICITY.)  The PERL_GLOBAL_STRUCT causes all the
-       internal variables of Perl to be wrapped inside a single global struct,
-       struct perl_vars, accessible as (globals) &PL_Vars or PL_VarsPtr or the
-       function  Perl_GetVars().  The PERL_GLOBAL_STRUCT_PRIVATE goes one step
-       further, there is still a single struct (allocated in main() either from
-       heap or from stack) but there are no global data symbols pointing to it.
-       In either case the global struct should be initialized as the very first
-       thing in main() using Perl_init_global_struct() and correspondingly tear
-       it down after perl_free() using Perl_free_global_struct(), please see
-       miniperlmain.c for usage details.  You may also need to use "dVAR" in
-       your coding to "declare the global variables" when you are using them.
-       dTHX does this for you automatically.
 
        To see whether you have non-const data you can use a BSD (or GNU)
        compatible "nm":
@@ -2218,11 +2321,6 @@ How multiple interpreters and concurrency are supported
 
        The test t/porting/libperl.t does this kind of symbol sanity checking on
        "libperl.a".
-
-       For backward compatibility reasons defining just PERL_GLOBAL_STRUCT
-       doesn't actually hide all symbols inside a big global struct: some
-       PerlIO_xxx vtables are left visible.  The PERL_GLOBAL_STRUCT_PRIVATE then
-       hides everything (see how the PERLIO_FUNCS_DECL is used).
 
        All this obviously requires a way for the Perl internal functions to be
        either subroutines taking some kind of structure as the first argument,
@@ -2300,7 +2398,7 @@ How multiple interpreters and concurrency are supported
        Perl_warner), or use a context-free version.
 
        The context-free version of Perl_warner is called Perl_warner_nocontext,
-       and does not take the extra argument.  Instead it does dTHX; to get the
+       and does not take the extra argument.  Instead it does "dTHX;" to get the
        context from thread-local storage.  We "#define warner
        Perl_warner_nocontext" so that extensions get source compatibility at the
        expense of performance.  (Passing an arg is cheaper than grabbing it from
@@ -2421,13 +2519,6 @@ How multiple interpreters and concurrency are supported
        with the underscore for functions that take explicit arguments, or the
        form without the argument for functions with no explicit arguments.
 
-       If one is compiling Perl with the "-DPERL_GLOBAL_STRUCT" the "dVAR"
-       definition is needed if the Perl global variables (see perlvars.h or
-       globvar.sym) are accessed in the function and "dTHX" is not used (the
-       "dTHX" includes the "dVAR" if necessary).  One notices the need for
-       "dVAR" only with the said compile-time define, because otherwise the Perl
-       global variables are visible as-is.
-
    Should I do anything special if I call perl from multiple threads?
        If you create interpreters in one thread and then proceed to call them in
        another, you need to make sure perl's own Thread Local Storage (TLS) slot
@@ -2489,54 +2580,9 @@ Internal Functions
 
            Apd |SV**   |av_fetch   |AV* ar|I32 key|I32 lval
 
-       The second column is the return type, the third column the name.  Columns
-       after that are the arguments.  The first column is a set of flags:
-
-       A  This function is a part of the public API.  All such functions should
-          also have 'd', very few do not.
-
-       p  This function has a "Perl_" prefix; i.e. it is defined as
-          "Perl_av_fetch".
-
-       d  This function has documentation using the "apidoc" feature which we'll
-          look at in a second.  Some functions have 'd' but not 'A'; docs are
-          good.
-
-       Other available flags are:
-
-       s  This is a static function and is defined as "STATIC S_whatever", and
-          usually called within the sources as "whatever(...)".
-
-       n  This does not need an interpreter context, so the definition has no
-          "pTHX", and it follows that callers don't use "aTHX".  (See
-          "Background and PERL_IMPLICIT_CONTEXT".)
-
-       r  This function never returns; "croak", "exit" and friends.
-
-       f  This function takes a variable number of arguments, "printf" style.
-          The argument list should end with "...", like this:
-
-              Afprd   |void   |croak          |const char* pat|...
-
-       M  This function is part of the experimental development API, and may
-          change or disappear without notice.
-
-       o  This function should not have a compatibility macro to define, say,
-          "Perl_parse" to "parse".  It must be called as "Perl_parse".
-
-       x  This function isn't exported out of the Perl core.
-
-       m  This is implemented as a macro.
-
-       X  This function is explicitly exported.
-
-       E  This function is visible to extensions included in the Perl core.
-
-       b  Binary backward compatibility; this function is a macro but also has a
-          "Perl_" implementation (which is exported).
-
-       others
-          See the comments at the top of "embed.fnc" for others.
+       The first column is a set of flags, the second column the return type,
+       the third column the name.  Columns after that are the arguments.  The
+       flags are documented at the top of embed.fnc.
 
        If you edit embed.pl or embed.fnc, you will need to run "make
        regen_headers" to force a rebuild of embed.h and other auto-generated
@@ -2557,27 +2603,92 @@ Internal Functions
 
        These will take care of 64-bit integers and long doubles.  For example:
 
-               printf("IV is %"IVdf"\n", iv);
+               printf("IV is %" IVdf "\n", iv);
 
-       The IVdf will expand to whatever is the correct format for the IVs.
+       The "IVdf" will expand to whatever is the correct format for the IVs.
+       Note that the spaces are required around the format in case the code is
+       compiled with C++, to maintain compliance with its standard.
 
        Note that there are different "long doubles": Perl will use whatever the
        compiler has.
 
-       If you are printing addresses of pointers, use UVxf combined with
-       PTR2UV(), do not use %lx or %p.
+       If you are printing addresses of pointers, use %p or UVxf combined with
+       PTR2UV().
+
+   Formatted Printing of SVs
+       The contents of SVs may be printed using the "SVf" format, like so:
+
+        Perl_croak(aTHX_ "This croaked because: %" SVf "\n", SVfARG(err_msg))
+
+       where "err_msg" is an SV.
+
+       Not all scalar types are printable.  Simple values certainly are: one of
+       IV, UV, NV, or PV.  Also, if the SV is a reference to some value, either
+       it will be dereferenced and the value printed, or information about the
+       type of that value and its address are displayed.  The results of
+       printing any other type of SV are undefined and likely to lead to an
+       interpreter crash.  NVs are printed using a %g-ish format.
+
+       Note that the spaces are required around the "SVf" in case the code is
+       compiled with C++, to maintain compliance with its standard.
+
+       Note that any filehandle being printed to under UTF-8 must be expecting
+       UTF-8 in order to get good results and avoid Wide-character warnings.
+       One way to do this for typical filehandles is to invoke perl with the
+       "-C"> parameter.  (See "-C [number/list]" in perlrun.
+
+       You can use this to concatenate two scalars:
+
+        SV *var1 = get_sv("var1", GV_ADD);
+        SV *var2 = get_sv("var2", GV_ADD);
+        SV *var3 = newSVpvf("var1=%" SVf " and var2=%" SVf,
+                            SVfARG(var1), SVfARG(var2));
+
+   Formatted Printing of Strings
+       If you just want the bytes printed in a 7bit NUL-terminated string, you
+       can just use %s (assuming they are all really only 7bit).  But if there
+       is a possibility the value will be encoded as UTF-8 or contains bytes
+       above 0x7F (and therefore 8bit), you should instead use the "UTF8f"
+       format.  And as its parameter, use the "UTF8fARG()" macro:
+
+        chr * msg;
+
+        /* U+2018: \xE2\x80\x98 LEFT SINGLE QUOTATION MARK
+           U+2019: \xE2\x80\x99 RIGHT SINGLE QUOTATION MARK */
+        if (can_utf8)
+          msg = "\xE2\x80\x98Uses fancy quotes\xE2\x80\x99";
+        else
+          msg = "'Uses simple quotes'";
+
+        Perl_croak(aTHX_ "The message is: %" UTF8f "\n",
+                         UTF8fARG(can_utf8, strlen(msg), msg));
+
+       The first parameter to "UTF8fARG" is a boolean: 1 if the string is in
+       UTF-8; 0 if string is in native byte encoding (Latin1).  The second
+       parameter is the number of bytes in the string to print.  And the third
+       and final parameter is a pointer to the first byte in the string.
+
+       Note that any filehandle being printed to under UTF-8 must be expecting
+       UTF-8 in order to get good results and avoid Wide-character warnings.
+       One way to do this for typical filehandles is to invoke perl with the
+       "-C"> parameter.  (See "-C [number/list]" in perlrun.
 
    Formatted Printing of "Size_t" and "SSize_t"
        The most general way to do this is to cast them to a UV or IV, and print
        as in the previous section.
 
        But if you're using "PerlIO_printf()", it's less typing and visual
-       clutter to use the "%z" length modifier (for siZe):
+       clutter to use the %z length modifier (for siZe):
 
                PerlIO_printf("STRLEN is %zu\n", len);
 
        This modifier is not portable, so its use should be restricted to
        "PerlIO_printf()".
+
+   Formatted Printing of "Ptrdiff_t", "intmax_t", "short" and other special
+       sizes
+       There are modifiers for these special situations if you are using
+       "PerlIO_printf()".  See "size" in perlfunc.
 
    Pointer-To-Integer and Integer-To-Pointer
        Because pointer size does not necessarily equal integer size, use the
@@ -2597,6 +2708,14 @@ Internal Functions
 
                AV *av = ...;
                UV  uv = PTR2UV(av);
+
+       There are also
+
+        PTR2nat(pointer)   /* pointer to integer of PTRSIZE */
+        PTR2ul(pointer)    /* pointer to unsigned long */
+
+       And "PTRV" which gives the native type for an integer the same size as
+       pointers, such as "unsigned" or "unsigned long".
 
    Exception Handling
        There are a couple of macros to do very basic exception handling in XS
@@ -2860,6 +2979,58 @@ Unicode Support
        change, but you can look at the code for "pp_lc" in pp.c for an example
        as to how it's currently done.
 
+   How do I pass a Perl string to a C library?
+       A Perl string, conceptually, is an opaque sequence of code points.  Many
+       C libraries expect their inputs to be "classical" C strings, which are
+       arrays of octets 1-255, terminated with a NUL byte. Your job when writing
+       an interface between Perl and a C library is to define the mapping
+       between Perl and that library.
+
+       Generally speaking, "SvPVbyte" and related macros suit this task well.
+       These assume that your Perl string is a "byte string", i.e., is either
+       raw, undecoded input into Perl or is pre-encoded to, e.g., UTF-8.
+
+       Alternatively, if your C library expects UTF-8 text, you can use
+       "SvPVutf8" and related macros. This has the same effect as encoding to
+       UTF-8 then calling the corresponding "SvPVbyte"-related macro.
+
+       Some C libraries may expect other encodings (e.g., UTF-16LE). To give
+       Perl strings to such libraries you must either do that encoding in Perl
+       then use "SvPVbyte", or use an intermediary C library to convert from
+       however Perl stores the string to the desired encoding.
+
+       Take care also that NULs in your Perl string don't confuse the C library.
+       If possible, give the string's length to the C library; if that's not
+       possible, consider rejecting strings that contain NUL bytes.
+
+       What about "SvPV", "SvPV_nolen", etc.?
+
+       Consider a 3-character Perl string "$foo = "\x64\x78\x8c"".  Perl can
+       store these 3 characters either of two ways:
+
+       •   bytes: 0x64 0x78 0x8c
+
+       •   UTF-8: 0x64 0x78 0xc2 0x8c
+
+       Now let's say you convert $foo to a C string thus:
+
+           STRLEN strlen;
+           char *str = SvPV(foo_sv, strlen);
+
+       At this point "str" could point to a 3-byte C string or a 4-byte one.
+
+       Generally speaking, we want "str" to be the same regardless of how Perl
+       stores $foo, so the ambiguity here is undesirable. "SvPVbyte" and
+       "SvPVutf8" solve that by giving predictable output: use "SvPVbyte" if
+       your C library expects byte strings, or "SvPVutf8" if it expects UTF-8.
+
+       If your C library happens to support both encodings, then "SvPV"--always
+       in tandem with lookups to "SvUTF8"!--may be safe and (slightly) more
+       efficient.
+
+       TESTING TIP: Use utf8's "upgrade" and "downgrade" functions in your tests
+       to ensure consistent handling regardless of Perl's internal encoding.
+
    How do I convert a string to UTF-8?
        If you're mixing UTF-8 and non-UTF-8 strings, it is necessary to upgrade
        the non-UTF-8 strings to UTF-8.  If you've got an SV, the easiest way to
@@ -3004,6 +3175,239 @@ Custom Operators
            points to o.
 
        "B::Generate" directly supports the creation of custom ops by name.
+
+Stacks
+       Descriptions above occasionally refer to "the stack", but there are in
+       fact many stack-like data structures within the perl interpreter. When
+       otherwise unqualified, "the stack" usually refers to the value stack.
+
+       The various stacks have different purposes, and operate in slightly
+       different ways. Their differences are noted below.
+
+   Value Stack
+       This stack stores the values that regular perl code is operating on,
+       usually intermediate values of expressions within a statement. The stack
+       itself is formed of an array of SV pointers.
+
+       The base of this stack is pointed to by the interpreter variable
+       "PL_stack_base", of type "SV **".
+
+       The head of the stack is "PL_stack_sp", and points to the most recently-
+       pushed item.
+
+       Items are pushed to the stack by using the "PUSHs()" macro or its
+       variants described above; "XPUSHs()", "mPUSHs()", "mXPUSHs()" and the
+       typed versions. Note carefully that the non-"X" versions of these macros
+       do not check the size of the stack and assume it to be big enough. These
+       must be paired with a suitable check of the stack's size, such as the
+       "EXTEND" macro to ensure it is large enough. For example
+
+           EXTEND(SP, 4);
+           mPUSHi(10);
+           mPUSHi(20);
+           mPUSHi(30);
+           mPUSHi(40);
+
+       This is slightly more performant than making four separate checks in four
+       separate "mXPUSHi()" calls.
+
+       As a further performance optimisation, the various "PUSH" macros all
+       operate using a local variable "SP", rather than the interpreter-global
+       variable "PL_stack_sp". This variable is declared by the "dSP" macro -
+       though it is normally implied by XSUBs and similar so it is rare you have
+       to consider it directly. Once declared, the "PUSH" macros will operate
+       only on this local variable, so before invoking any other perl core
+       functions you must use the "PUTBACK" macro to return the value from the
+       local "SP" variable back to the interpreter variable. Similarly, after
+       calling a perl core function which may have had reason to move the stack
+       or push/pop values to it, you must use the "SPAGAIN" macro which
+       refreshes the local "SP" value back from the interpreter one.
+
+       Items are popped from the stack by using the "POPs" macro or its typed
+       versions, There is also a macro "TOPs" that inspects the topmost item
+       without removing it.
+
+       Note specifically that SV pointers on the value stack do not contribute
+       to the overall reference count of the xVs being referred to. If newly-
+       created xVs are being pushed to the stack you must arrange for them to be
+       destroyed at a suitable time; usually by using one of the "mPUSH*" macros
+       or "sv_2mortal()" to mortalise the xV.
+
+   Mark Stack
+       The value stack stores individual perl scalar values as temporaries
+       between expressions. Some perl expressions operate on entire lists; for
+       that purpose we need to know where on the stack each list begins. This is
+       the purpose of the mark stack.
+
+       The mark stack stores integers as I32 values, which are the height of the
+       value stack at the time before the list began; thus the mark itself
+       actually points to the value stack entry one before the list. The list
+       itself starts at "mark + 1".
+
+       The base of this stack is pointed to by the interpreter variable
+       "PL_markstack", of type "I32 *".
+
+       The head of the stack is "PL_markstack_ptr", and points to the most
+       recently-pushed item.
+
+       Items are pushed to the stack by using the "PUSHMARK()" macro. Even
+       though the stack itself stores (value) stack indices as integers, the
+       "PUSHMARK" macro should be given a stack pointer directly; it will
+       calculate the index offset by comparing to the "PL_stack_sp" variable.
+       Thus almost always the code to perform this is
+
+           PUSHMARK(SP);
+
+       Items are popped from the stack by the "POPMARK" macro. There is also a
+       macro "TOPMARK" that inspects the topmost item without removing it. These
+       macros return I32 index values directly. There is also the "dMARK" macro
+       which declares a new SV double-pointer variable, called "mark", which
+       points at the marked stack slot; this is the usual macro that C code will
+       use when operating on lists given on the stack.
+
+       As noted above, the "mark" variable itself will point at the most
+       recently pushed value on the value stack before the list begins, and so
+       the list itself starts at "mark + 1". The values of the list may be
+       iterated by code such as
+
+           for(SV **svp = mark + 1; svp <= PL_stack_sp; svp++) {
+             SV *item = *svp;
+             ...
+           }
+
+       Note specifically in the case that the list is already empty, "mark" will
+       equal "PL_stack_sp".
+
+       Because the "mark" variable is converted to a pointer on the value stack,
+       extra care must be taken if "EXTEND" or any of the "XPUSH" macros are
+       invoked within the function, because the stack may need to be moved to
+       extend it and so the existing pointer will now be invalid. If this may be
+       a problem, a possible solution is to track the mark offset as an integer
+       and track the mark itself later on after the stack had been moved.
+
+           I32 markoff = POPMARK;
+
+           ...
+
+           SP **mark = PL_stack_base + markoff;
+
+   Temporaries Stack
+       As noted above, xV references on the main value stack do not contribute
+       to the reference count of an xV, and so another mechanism is used to
+       track when temporary values which live on the stack must be released.
+       This is the job of the temporaries stack.
+
+       The temporaries stack stores pointers to xVs whose reference counts will
+       be decremented soon.
+
+       The base of this stack is pointed to by the interpreter variable
+       "PL_tmps_stack", of type "SV **".
+
+       The head of the stack is indexed by "PL_tmps_ix", an integer which stores
+       the index in the array of the most recently-pushed item.
+
+       There is no public API to directly push items to the temporaries stack.
+       Instead, the API function "sv_2mortal()" is used to mortalize an xV,
+       adding its address to the temporaries stack.
+
+       Likewise, there is no public API to read values from the temporaries
+       stack.  Instead, the macros "SAVETMPS" and "FREETMPS" are used. The
+       "SAVETMPS" macro establishes the base levels of the temporaries stack, by
+       capturing the current value of "PL_tmps_ix" into "PL_tmps_floor" and
+       saving the previous value to the save stack. Thereafter, whenever
+       "FREETMPS" is invoked all of the temporaries that have been pushed since
+       that level are reclaimed.
+
+       While it is common to see these two macros in pairs within an "ENTER"/
+       "LEAVE" pair, it is not necessary to match them. It is permitted to
+       invoke "FREETMPS" multiple times since the most recent "SAVETMPS"; for
+       example in a loop iterating over elements of a list. While you can invoke
+       "SAVETMPS" multiple times within a scope pair, it is unlikely to be
+       useful. Subsequent invocations will move the temporaries floor further
+       up, thus effectively trapping the existing temporaries to only be
+       released at the end of the scope.
+
+   Save Stack
+       The save stack is used by perl to implement the "local" keyword and other
+       similar behaviours; any cleanup operations that need to be performed when
+       leaving the current scope. Items pushed to this stack generally capture
+       the current value of some internal variable or state, which will be
+       restored when the scope is unwound due to leaving, "return", "die",
+       "goto" or other reasons.
+
+       Whereas other perl internal stacks store individual items all of the same
+       type (usually SV pointers or integers), the items pushed to the save
+       stack are formed of many different types, having multiple fields to them.
+       For example, the "SAVEt_INT" type needs to store both the address of the
+       "int" variable to restore, and the value to restore it to. This
+       information could have been stored using fields of a "struct", but would
+       have to be large enough to store three pointers in the largest case,
+       which would waste a lot of space in most of the smaller cases.
+
+       Instead, the stack stores information in a variable-length encoding of
+       "ANY" structures. The final value pushed is stored in the "UV" field
+       which encodes the kind of item held by the preceeding items; the count
+       and types of which will depend on what kind of item is being stored. The
+       kind field is pushed last because that will be the first field to be
+       popped when unwinding items from the stack.
+
+       The base of this stack is pointed to by the interpreter variable
+       "PL_savestack", of type "ANY *".
+
+       The head of the stack is indexed by "PL_savestack_ix", an integer which
+       stores the index in the array at which the next item should be pushed.
+       (Note that this is different to most other stacks, which reference the
+       most recently-pushed item).
+
+       Items are pushed to the save stack by using the various "SAVE...()"
+       macros.  Many of these macros take a variable and store both its address
+       and current value on the save stack, ensuring that value gets restored on
+       scope exit.
+
+           SAVEI8(i8)
+           SAVEI16(i16)
+           SAVEI32(i32)
+           SAVEINT(i)
+           ...
+
+       There are also a variety of other special-purpose macros which save
+       particular types or values of interest. "SAVETMPS" has already been
+       mentioned above.  Others include "SAVEFREEPV" which arranges for a PV
+       (i.e. a string buffer) to be freed, or "SAVEDESTRUCTOR" which arranges
+       for a given function pointer to be invoked on scope exit. A full list of
+       such macros can be found in scope.h.
+
+       There is no public API for popping individual values or items from the
+       save stack. Instead, via the scope stack, the "ENTER" and "LEAVE" pair
+       form a way to start and stop nested scopes. Leaving a nested scope via
+       "LEAVE" will restore all of the saved values that had been pushed since
+       the most recent "ENTER".
+
+   Scope Stack
+       As with the mark stack to the value stack, the scope stack forms a pair
+       with the save stack. The scope stack stores the height of the save stack
+       at which nested scopes begin, and allows the save stack to be unwound
+       back to that point when the scope is left.
+
+       When perl is built with debugging enabled, there is a second part to this
+       stack storing human-readable string names describing the type of stack
+       context. Each push operation saves the name as well as the height of the
+       save stack, and each pop operation checks the topmost name with what is
+       expected, causing an assertion failure if the name does not match.
+
+       The base of this stack is pointed to by the interpreter variable
+       "PL_scopestack", of type "I32 *". If enabled, the scope stack names are
+       stored in a separate array pointed to by "PL_scopestack_name", of type
+       "const char **".
+
+       The head of the stack is indexed by "PL_scopestack_ix", an integer which
+       stores the index of the array or arrays at which the next item should be
+       pushed. (Note that this is different to most other stacks, which
+       reference the most recently-pushed item).
+
+       Values are pushed to the scope stack using the "ENTER" macro, which
+       begins a new nested scope. Any items pushed to the save stack are then
+       restored at the next nested invocation of the "LEAVE" macro.
 
 Dynamic Scope and the Context Stack
        Note: this section describes a non-public internal API that is subject to
@@ -3214,7 +3618,7 @@ Dynamic Scope and the Context Stack
 
        The steps above are in a very specific order, designed to be the reverse
        order of when the context was pushed. The first thing to do is to copy
-       and/or protect any any return arguments and free any temps in the current
+       and/or protect any return arguments and free any temps in the current
        scope. Scope exits like an rvalue sub normally return a mortal copy of
        their return args (as opposed to lvalue subs). It is important to make
        this copy before the save stack is popped or variables are restored, or
@@ -3328,7 +3732,7 @@ Slab-based operator allocation
        there's no need to store the size of the slab (see below on why slabs
        vary in size), because Perl can follow pointers to find the last op.
 
-       It might seem possible eliminate slab reference counts altogether, by
+       It might seem possible to eliminate slab reference counts altogether, by
        having all ops implicitly attached to "PL_compcv" when allocated and
        freed when the CV is freed. That would also allow "op_free" to skip
        "FreeOp" altogether, and thus free ops faster. But that doesn't work in

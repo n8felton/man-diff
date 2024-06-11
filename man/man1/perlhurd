@@ -6,7 +6,7 @@ NAME
 
 DESCRIPTION
        If you want to use Perl on the Hurd, I recommend using the Debian
-       GNU/Hurd distribution ( see <http://www.debian.org/> ), even if an
+       GNU/Hurd distribution ( see <https://www.debian.org/> ), even if an
        official, stable release has not yet been made.  The old "gnu-0.2" binary
        distribution will most certainly have additional problems.
 

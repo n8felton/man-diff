@@ -14,7 +14,7 @@ SYNOPSIS
 DESCRIPTION
        This is a fully ported Perl for OS/390 Version 2 Release 3, 5, 6, 7, 8,
        and 9.  It may work on other versions or releases, but those are the ones
-       we've tested it on.
+       we have tested it on.
 
        You may need to carry out some system configuration tasks before running
        the Configure script for Perl.
@@ -43,7 +43,7 @@ DESCRIPTION
 
         tar: FSUM7171 ...: cannot set uid/gid: EDC5139I Operation not permitted
 
-       you didn't read the above and tried to use tar instead of pax, you'll
+       you did not read the above and tried to use tar instead of pax, you'll
        first have to remove the (now corrupt) perl directory
 
           rm -rf perl-...
@@ -103,60 +103,83 @@ DESCRIPTION
        chmod).
 
    Configure Perl on OS/390
-       Once you've unpacked the distribution, run "sh Configure" (see INSTALL
+       Once you have unpacked the distribution, run "sh Configure" (see INSTALL
        for a full discussion of the Configure options).  There is a "hints" file
        for os390 that specifies the correct values for most things.  Some things
        to watch out for include:
 
-       •   A message of the form:
+       Shell
 
-            (I see you are using the Korn shell.  Some ksh's blow up on
-            Configure, mainly on older exotic systems.  If yours does, try the
-            Bourne shell instead.)
+       A message of the form:
 
-           is nothing to worry about at all.
+        (I see you are using the Korn shell.  Some ksh's blow up on Configure,
+        mainly on older exotic systems.  If yours does, try the Bourne shell instead.)
 
-       •   Some of the parser default template files in /samples are needed in
-           /etc.  In particular be sure that you at least copy
-           /samples/yyparse.c to /etc before running Perl's Configure.  This
-           step ensures successful extraction of EBCDIC versions of parser files
-           such as perly.c and perly.h.  This has to be done before running
-           Configure the first time.  If you failed to do so then the easiest
-           way to re-Configure Perl is to delete your misconfigured build root
-           and re-extract the source from the tar ball.  Then you must ensure
-           that /etc/yyparse.c is properly in place before attempting to re-run
-           Configure.
+       is nothing to worry about at all.
 
-       •   This port will support dynamic loading, but it is not selected by
-           default.  If you would like to experiment with dynamic loading then
-           be sure to specify -Dusedl in the arguments to the Configure script.
-           See the comments in hints/os390.sh for more information on dynamic
-           loading.  If you build with dynamic loading then you will need to add
-           the $archlibexp/CORE directory to your LIBPATH environment variable
-           in order for perl to work.  See the config.sh file for the value of
-           $archlibexp.  If in trying to use Perl you see an error message
-           similar to:
+       Samples
 
-            CEE3501S The module libperl.dll was not found.
-              From entry point __dllstaticinit at compile unit offset +00000194
-              at
+       Some of the parser default template files in /samples are needed in /etc.
+       In particular be sure that you at least copy /samples/yyparse.c to /etc
+       before running Perl's Configure.  This step ensures successful extraction
+       of EBCDIC versions of parser files such as perly.c and perly.h.  This has
+       to be done before running Configure the first time.  If you failed to do
+       so then the easiest way to re-Configure Perl is to delete your
+       misconfigured build root and re-extract the source from the tar ball.
+       Then you must ensure that /etc/yyparse.c is properly in place before
+       attempting to re-run Configure.
 
-           then your LIBPATH does not have the location of libperl.x and either
-           libperl.dll or libperl.so in it.  Add that directory to your LIBPATH
-           and proceed.
+       Dynamic loading
 
-       •   Do not turn on the compiler optimization flag "-O".  There is a bug
-           in either the optimizer or perl that causes perl to not work
-           correctly when the optimizer is on.
+       Dynamic loading is required if you want to use XS modules from CPAN (like
+       DBI (and DBD's), JSON::XS, and Text::CSV_XS) or update CORE modules from
+       CPAN with newer versions (like Encode) without rebuilding all of the perl
+       binary.
 
-       •   Some of the configuration files in /etc used by the networking APIs
-           are either missing or have the wrong names.  In particular, make sure
-           that there's either an /etc/resolv.conf or an /etc/hosts, so that
-           gethostbyname() works, and make sure that the file /etc/proto has
-           been renamed to /etc/protocol (NOT /etc/protocols, as used by other
-           Unix systems).  You may have to look for things like HOSTNAME and
-           DOMAINORIGIN in the "//'SYS1.TCPPARMS(TCPDATA)'" PDS member in order
-           to properly set up your /etc networking files.
+       This port will support dynamic loading, but it is not selected by
+       default.  If you would like to experiment with dynamic loading then be
+       sure to specify -Dusedl in the arguments to the Configure script.  See
+       the comments in hints/os390.sh for more information on dynamic loading.
+       If you build with dynamic loading then you will need to add the
+       $archlibexp/CORE directory to your LIBPATH environment variable in order
+       for perl to work.  See the config.sh file for the value of $archlibexp.
+       If in trying to use Perl you see an error message similar to:
+
+        CEE3501S The module libperl.dll was not found.
+          From entry point __dllstaticinit at compile unit offset +00000194
+          at
+
+       then your LIBPATH does not have the location of libperl.x and either
+       libperl.dll or libperl.so in it.  Add that directory to your LIBPATH and
+       proceed.
+
+       In hints/os390.sh, selecting -Dusedl will default to *also* select
+       -Duseshrplib.  Having a shared plib not only requires LIBPATH to be set
+       to the correct location of libperl.so but also makes it close to
+       impossible to run more than one different perl that was built this way at
+       the same time.
+
+       All objects that are involved in -Dusedl builds should be compiled for
+       this, probably by adding to all ccflags
+
+        -qexportall -qxplink -qdll -Wc,XPLINK,dll,EXPORTALL -Wl,XPLINK,dll
+
+       Optimizing
+
+       Do not turn on the compiler optimization flag "-O".  There is a bug in
+       either the optimizer or perl that causes perl to not work correctly when
+       the optimizer is on.
+
+       Config files
+
+       Some of the configuration files in /etc used by the networking APIs are
+       either missing or have the wrong names.  In particular, make sure that
+       there's either an /etc/resolv.conf or an /etc/hosts, so that
+       gethostbyname() works, and make sure that the file /etc/proto has been
+       renamed to /etc/protocol (NOT /etc/protocols, as used by other Unix
+       systems).  You may have to look for things like HOSTNAME and DOMAINORIGIN
+       in the "//'SYS1.TCPPARMS(TCPDATA)'" PDS member in order to properly set
+       up your /etc networking files.
 
    Build, Test, Install Perl on OS/390
        Simply put:
@@ -177,6 +200,9 @@ DESCRIPTION
    Build Anomalies with Perl on OS/390
        "Out of memory!" messages during the build of Perl are most often fixed
        by re building the GNU make utility for OS/390 from a source code kit.
+
+       Building debugging-enabled binaries (with -g or -g3) will increase the
+       chance of getting these errors. Prevent -g if possible.
 
        Another memory limiting item to check is your MAXASSIZE parameter in your
        'SYS1.PARMLIB(BPXPRMxx)' data set (note too that as of V2R8 address space
@@ -203,57 +229,61 @@ DESCRIPTION
        successful run of "make test".  Here is a guide to some of the more
        commonly seen anomalies:
 
-       •   A message of the form:
+       Signals
 
-            io/openpid...........CEE5210S The signal SIGHUP was received.
-            CEE5210S The signal SIGHUP was received.
-            CEE5210S The signal SIGHUP was received.
-            ok
+       A message of the form:
 
-           indicates that the t/io/openpid.t test of Perl has passed but done so
-           with extraneous messages on stderr from CEE.
+        io/openpid...........CEE5210S The signal SIGHUP was received.
+        CEE5210S The signal SIGHUP was received.
+        CEE5210S The signal SIGHUP was received.
+        ok
 
-       •   A message of the form:
+       indicates that the t/io/openpid.t test of Perl has passed but done so
+       with extraneous messages on stderr from CEE.
 
-            lib/ftmp-security....File::Temp::_gettemp: Parent directory (/tmp/)
-            is not safe (sticky bit not set when world writable?) at
-            lib/ftmp-security.t line 100
-            File::Temp::_gettemp: Parent directory (/tmp/) is not safe (sticky
-            bit not set when world writable?) at lib/ftmp-security.t line 100
-            ok
+       File::Temp
 
-           indicates a problem with the permissions on your /tmp directory
-           within the HFS. To correct that problem issue the command:
+       A message of the form:
 
-                chmod a+t /tmp
+        lib/ftmp-security....File::Temp::_gettemp: Parent directory (/tmp/)
+        is not safe (sticky bit not set when world writable?) at
+        lib/ftmp-security.t line 100
+        File::Temp::_gettemp: Parent directory (/tmp/) is not safe (sticky
+        bit not set when world writable?) at lib/ftmp-security.t line 100
+        ok
 
-           from an account with write access to the directory entry for /tmp.
+       indicates a problem with the permissions on your /tmp directory within
+       the HFS. To correct that problem issue the command:
 
-       •   Out of Memory!
+           chmod a+t /tmp
 
-           Recent perl test suite is quite memory hungry. In addition to the
-           comments above on memory limitations it is also worth checking for
-           _CEE_RUNOPTS in your environment. Perl now has (in miniperlmain.c) a
-           C #pragma to set CEE run options, but the environment variable wins.
+       from an account with write access to the directory entry for /tmp.
 
-           The C code asks for:
+       Out of Memory!
 
-            #pragma runopts(HEAP(2M,500K,ANYWHERE,KEEP,8K,4K) STACK(,,ANY,) ALL31(ON))
+       Recent perl test suite is quite memory hungry. In addition to the
+       comments above on memory limitations it is also worth checking for
+       _CEE_RUNOPTS in your environment. Perl now has (in miniperlmain.c) a C
+       #pragma to set CEE run options, but the environment variable wins.
 
-           The important parts of that are the second argument (the increment)
-           to HEAP, and allowing the stack to be "Above the (16M) line". If the
-           heap increment is too small then when perl (for example loading
-           unicode/Name.pl) tries to create a "big" (400K+) string it cannot fit
-           in a single segment and you get "Out of Memory!" - even if there is
-           still plenty of memory available.
+       The C code asks for:
 
-           A related issue is use with perl's malloc. Perl's malloc uses
-           "sbrk()" to get memory, and "sbrk()" is limited to the first
-           allocation so in this case something like:
+        #pragma runopts(HEAP(2M,500K,ANYWHERE,KEEP,8K,4K) STACK(,,ANY,) ALL31(ON))
 
-             HEAP(8M,500K,ANYWHERE,KEEP,8K,4K)
+       The important parts of that are the second argument (the increment) to
+       HEAP, and allowing the stack to be "Above the (16M) line". If the heap
+       increment is too small then when perl (for example loading
+       unicode/Name.pl) tries to create a "big" (400K+) string it cannot fit in
+       a single segment and you get "Out of Memory!" - even if there is still
+       plenty of memory available.
 
-           is needed to get through the test suite.
+       A related issue is use with perl's malloc. Perl's malloc uses "sbrk()" to
+       get memory, and "sbrk()" is limited to the first allocation so in this
+       case something like:
+
+         HEAP(8M,500K,ANYWHERE,KEEP,8K,4K)
+
+       is needed to get through the test suite.
 
    Installation Anomalies with Perl on OS/390
        The installman script will try to run on OS/390.  There will be fewer
@@ -317,7 +347,7 @@ DESCRIPTION
            }
 
    Modules and Extensions for Perl on OS/390
-       Pure pure (that is non xs) modules may be installed via the usual:
+       Pure Perl (that is non XS) modules may be installed via the usual:
 
            perl Makefile.PL
            make
@@ -325,11 +355,11 @@ DESCRIPTION
            make install
 
        If you built perl with dynamic loading capability then that would also be
-       the way to build xs based extensions.  However, if you built perl with
-       the default static linking you can still build xs based extensions for
+       the way to build XS based extensions.  However, if you built perl with
+       the default static linking you can still build XS based extensions for
        OS/390 but you will need to follow the instructions in
        ExtUtils::MakeMaker for building statically linked perl binaries.  In the
-       simplest configurations building a static perl + xs extension boils down
+       simplest configurations building a static perl + XS extension boils down
        to:
 
            perl Makefile.PL
@@ -340,7 +370,7 @@ DESCRIPTION
            make -f Makefile.aperl inst_perl MAP_TARGET=perl
 
        In most cases people have reported better results with GNU make rather
-       than the system's /bin/make program, whether for plain modules or for xs
+       than the system's /bin/make program, whether for plain modules or for XS
        based extensions.
 
        If the make process encounters trouble with either compilation or linking
@@ -380,12 +410,11 @@ SEE ALSO
 
        See also:
 
-           http://lists.perl.org/list/perl-mvs.html
+           https://lists.perl.org/list/perl-mvs.html
 
        There are web archives of the mailing list at:
 
-           http://www.xray.mpe.mpg.de/mailing-lists/perl-mvs/
-           http://archive.develooper.com/perl-mvs@perl.org/
+           https://www.nntp.perl.org/group/perl.mvs/
 
 HISTORY
        This document was originally written by David Fiander for the 5.005
@@ -394,13 +423,15 @@ HISTORY
        This document was podified for the 5.005_03 release of Perl 11 March
        1999.
 
-       Updated 28 November 2001 for broken URLs.
-
        Updated 12 November 2000 for the 5.7.1 release of Perl.
 
-       Updated 15 January 2001 for the 5.7.1 release of Perl.
+       Updated 15 January  2001 for the 5.7.1 release of Perl.
 
-       Updated 24 January 2001 to mention dynamic loading.
+       Updated 24 January  2001 to mention dynamic loading.
 
-       Updated 12 March 2001 to mention //'SYS1.TCPPARMS(TCPDATA)'.
+       Updated 12 March    2001 to mention //'SYS1.TCPPARMS(TCPDATA)'.
+
+       Updated 28 November 2001 for broken URLs.
+
+       Updated 03 October  2019 for perl-5.33.3+
 

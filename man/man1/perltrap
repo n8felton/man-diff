@@ -6,10 +6,10 @@ NAME
 
 DESCRIPTION
        The biggest trap of all is forgetting to "use warnings" or use the -w
-       switch; see warnings and perlrun. The second biggest trap is not making
-       your entire program runnable under "use strict".  The third biggest trap
-       is not reading the list of changes in this version of Perl; see
-       perldelta.
+       switch; see warnings and "-w" in perlrun. The second biggest trap is not
+       making your entire program runnable under "use strict".  The third
+       biggest trap is not reading the list of changes in this version of Perl;
+       see perldelta.
 
    Awk Traps
        Accustomed awk users should take special note of the following:

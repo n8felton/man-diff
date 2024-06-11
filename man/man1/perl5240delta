@@ -99,17 +99,17 @@ Security
        This has been fixed by using umask 0177 instead. [perl #127322]
 
    Fix out of boundary access in Win32 path handling
-       This is CVE-2015-8608.  For more information see [perl #126755]
-       <https://rt.perl.org/Ticket/Display.html?id=126755>
+       This is CVE-2015-8608.  For more information see [GH #15067]
+       <https://github.com/Perl/perl5/issues/15067>
 
    Fix loss of taint in canonpath
-       This is CVE-2015-8607.  For more information see [perl #126862]
-       <https://rt.perl.org/Ticket/Display.html?id=126862>
+       This is CVE-2015-8607.  For more information see [GH #15084]
+       <https://github.com/Perl/perl5/issues/15084>
 
    Avoid accessing uninitialized memory in win32 "crypt()"
        Added validation that will detect both a short salt and invalid
-       characters in the salt.  [perl #126922]
-       <https://rt.perl.org/Ticket/Display.html?id=126922>
+       characters in the salt.  [GH #15091]
+       <https://github.com/Perl/perl5/issues/15091>
 
    Remove duplicate environment variables from "environ"
        Previously, if an environment variable appeared more than once in
@@ -174,9 +174,9 @@ Incompatible Changes
           my ($x, my($y));
           our (my $x);
 
-       [perl #125587] <https://rt.perl.org/Ticket/Display.html?id=125587>
+       [GH #14799] <https://github.com/Perl/perl5/issues/14799>
 
-       [perl #121058] <https://rt.perl.org/Ticket/Display.html?id=121058>
+       [GH #13548] <https://github.com/Perl/perl5/issues/13548>
 
    The "/\C/" character class has been removed.
        This regular expression character class was deprecated in v5.20.0 and has
@@ -562,8 +562,8 @@ Documentation
 
        •   The documentation of "hex" has been revised to clarify valid inputs.
 
-       •   Better explain meaning of negative PIDs in "waitpid".  [perl #127080]
-           <https://rt.perl.org/Ticket/Display.html?id=127080>
+       •   Better explain meaning of negative PIDs in "waitpid".  [GH #15108]
+           <https://github.com/Perl/perl5/issues/15108>
 
        •   General cleanup: there's more consistency now (in POD usage, grammar,
            code examples), better practices in code examples (use of "my",
@@ -628,8 +628,8 @@ Documentation
        perlvar
 
        •   The documentation of $@ was reworded to clarify that it is not just
-           for syntax errors in "eval".  [perl #124034]
-           <https://rt.perl.org/Ticket/Display.html?id=124034>
+           for syntax errors in "eval".  [GH #14572]
+           <https://github.com/Perl/perl5/issues/14572>
 
        •   The specific true value of $!{E...} is now documented, noting that it
            is subject to change and not guaranteed.
@@ -681,8 +681,7 @@ Diagnostics
        •   Accessing the "IO" part of a glob as "FILEHANDLE" instead of "IO" is
            no longer deprecated.  It is discouraged to encourage uniformity (so
            that, for example, one can grep more easily) but it will not be
-           removed.  [perl #127060]
-           <https://rt.perl.org/Ticket/Display.html?id=127060>
+           removed.  [GH #15105] <https://github.com/Perl/perl5/issues/15105>
 
        •   The diagnostic "Hexadecimal float: internal error" has been changed
            to "Hexadecimal float: internal error (%s)" to include more
@@ -709,8 +708,8 @@ Configuration and Compilation
 
        •   Configure no longer probes for libnm by default.  Originally this was
            the "New Math" library, but the name has been re-used by the GNOME
-           NetworkManager.  [perl #127131]
-           <https://rt.perl.org/Ticket/Display.html?id=127131>
+           NetworkManager.  [GH #15115]
+           <https://github.com/Perl/perl5/issues/15115>
 
        •   Added Configure probes for "newlocale", "freelocale", and
            "uselocale".
@@ -762,8 +761,8 @@ Platform Support
                off of Perl 5.22.1.
 
        Cygwin
-           •   Tests are more robust against unusual cygdrive prefixes.  [perl
-               #126834] <https://rt.perl.org/Ticket/Display.html?id=126834>
+           •   Tests are more robust against unusual cygdrive prefixes.  [GH
+               #15076] <https://github.com/Perl/perl5/issues/15076>
 
        EBCDIC
            UTF-EBCDIC extended
@@ -797,18 +796,16 @@ Platform Support
 
        FreeBSD
            •   Use the "fdclose()" function from FreeBSD if it is available.
-               [perl #126847]
-               <https://rt.perl.org/Ticket/Display.html?id=126847>
+               [GH #15082] <https://github.com/Perl/perl5/issues/15082>
 
        IRIX
            •   Under some circumstances IRIX stdio "fgetc()" and "fread()" set
                the errno to "ENOENT", which made no sense according to either
-               IRIX or POSIX docs.  Errno is now cleared in such cases.  [perl
-               #123977] <https://rt.perl.org/Ticket/Display.html?id=123977>
+               IRIX or POSIX docs.  Errno is now cleared in such cases.  [GH
+               #14557] <https://github.com/Perl/perl5/issues/14557>
 
            •   Problems when multiplying long doubles by infinity have been
-               fixed.  [perl #126396]
-               <https://rt.perl.org/Ticket/Display.html?id=126396>
+               fixed.  [GH #14993] <https://github.com/Perl/perl5/issues/14993>
 
        MacOS X
            •   Until now OS X builds of perl have specified a link target of
@@ -833,8 +830,7 @@ Platform Support
                using the libc "setenv()" function to update the environment.
 
                Perl now uses "setenv()"/"unsetenv()" to update the environment
-               on OS X. [perl #126240]
-               <https://rt.perl.org/Ticket/Display.html?id=126240>
+               on OS X. [GH #14955] <https://github.com/Perl/perl5/issues/14955>
 
        Solaris
            •   All Solaris variants now build a shared libperl
@@ -1045,14 +1041,14 @@ Internal Changes
        •   The obscure "PL_timesbuf" variable, effectively a vestige of Perl 1,
            has been removed. It was documented as deprecated in Perl 5.20, with
            a statement that it would be removed early in the 5.21.x series; that
-           has now finally happened.  [perl #121351]
-           <https://rt.perl.org/Ticket/Display.html?id=121351>
+           has now finally happened.  [GH #13632]
+           <https://github.com/Perl/perl5/issues/13632>
 
        •   An unwarranted assertion in "Perl_newATTRSUB_x()" has been removed.
            If a stub subroutine definition with a prototype has been seen, then
            any subsequent stub (or definition) of the same subroutine with an
            attribute was causing an assertion failure because of a null pointer.
-           [perl #126845] <https://rt.perl.org/Ticket/Display.html?id=126845>
+           [GH #15081] <https://github.com/Perl/perl5/issues/15081>
 
        •   "::" has been replaced by "__" in "ExtUtils::ParseXS", like it's done
            for parameters/return values. This is more consistent, and simplifies
@@ -1153,7 +1149,7 @@ Selected Bug Fixes
            reliably complains about the unterminated here-doc.  [perl #125540]
 
        •   "untie()" would sometimes return the last value returned by the
-           "UNTIE()" handler as well as it's normal value, messing up the stack.
+           "UNTIE()" handler as well as its normal value, messing up the stack.
            [perl #126621]
 
        •   Fixed an operator precedence problem when " castflags & 2" is true.
@@ -1195,27 +1191,27 @@ Selected Bug Fixes
            [perl #127183]
 
        •   A regression that allowed undeclared barewords in hash keys to work
-           despite strictures has been fixed.  [perl #126981]
-           <https://rt.perl.org/Ticket/Display.html?id=126981>
+           despite strictures has been fixed.  [GH #15099]
+           <https://github.com/Perl/perl5/issues/15099>
 
        •   Calls to the placeholder &PL_sv_yes used internally when an
            "import()" or "unimport()" method isn't found now correctly handle
-           scalar context.  [perl #126042]
-           <https://rt.perl.org/Ticket/Display.html?id=126042>
+           scalar context.  [GH #14902]
+           <https://github.com/Perl/perl5/issues/14902>
 
        •   Report more context when we see an array where we expect to see an
-           operator and avoid an assertion failure.  [perl #123737]
-           <https://rt.perl.org/Ticket/Display.html?id=123737>
+           operator and avoid an assertion failure.  [GH #14472]
+           <https://github.com/Perl/perl5/issues/14472>
 
        •   Modifying an array that was previously a package @ISA no longer
-           causes assertion failures or crashes.  [perl #123788]
-           <https://rt.perl.org/Ticket/Display.html?id=123788>
+           causes assertion failures or crashes.  [GH #14492]
+           <https://github.com/Perl/perl5/issues/14492>
 
        •   Retain binary compatibility across plain and DEBUGGING perl builds.
-           [perl #127212] <https://rt.perl.org/Ticket/Display.html?id=127212>
+           [GH #15122] <https://github.com/Perl/perl5/issues/15122>
 
-       •   Avoid leaking memory when setting $ENV{foo} on darwin.  [perl
-           #126240] <https://rt.perl.org/Ticket/Display.html?id=126240>
+       •   Avoid leaking memory when setting $ENV{foo} on darwin.  [GH #14955]
+           <https://github.com/Perl/perl5/issues/14955>
 
        •   "/...\G/" no longer crashes on utf8 strings. When "\G" is a fixed
            number of characters from the start of the regex, perl needs to count
@@ -1224,28 +1220,28 @@ Selected Bug Fixes
            characters, which could lead to panics on utf8 strings.
 
        •   In some cases operators that return integers would return negative
-           integers as large positive integers.  [perl #126635]
-           <https://rt.perl.org/Ticket/Display.html?id=126635>
+           integers as large positive integers.  [GH #15049]
+           <https://github.com/Perl/perl5/issues/15049>
 
        •   The "pipe()" operator would assert for DEBUGGING builds instead of
            producing the correct error message.  The condition asserted on is
            detected and reported on correctly without the assertions, so the
-           assertions were removed.  [perl #126480]
-           <https://rt.perl.org/Ticket/Display.html?id=126480>
+           assertions were removed.  [GH #15015]
+           <https://github.com/Perl/perl5/issues/15015>
 
        •   In some cases, failing to parse a here-doc would attempt to use freed
            memory.  This was caused by a pointer not being restored correctly.
-           [perl #126443] <https://rt.perl.org/Ticket/Display.html?id=126443>
+           [GH #15009] <https://github.com/Perl/perl5/issues/15009>
 
        •   "@x = sort { *a = 0; $a <=> $b } 0 .. 1" no longer frees the GP for
-           *a before restoring its SV slot.  [perl #124097]
-           <https://rt.perl.org/Ticket/Display.html?id=124097>
+           *a before restoring its SV slot.  [GH #14595]
+           <https://github.com/Perl/perl5/issues/14595>
 
        •   Multiple problems with the new hexadecimal floating point printf
-           format %a were fixed: [perl #126582]
-           <https://rt.perl.org/Ticket/Display.html?id=126582>, [perl #126586]
-           <https://rt.perl.org/Ticket/Display.html?id=126586>, [perl #126822]
-           <https://rt.perl.org/Ticket/Display.html?id=126822>
+           format %a were fixed: [GH #15032]
+           <https://github.com/Perl/perl5/issues/15032>, [GH #15033]
+           <https://github.com/Perl/perl5/issues/15033>, [GH #15074]
+           <https://github.com/Perl/perl5/issues/15074>
 
        •   Calling "mg_set()" in "leave_scope()" no longer leaks.
 
@@ -1285,18 +1281,17 @@ Selected Bug Fixes
 
        •   There were places in regular expression patterns where comments
            ("(?#...)") weren't allowed, but should have been.  This is now
-           fixed.  [perl #116639]
-           <https://rt.perl.org/Ticket/Display.html?id=116639>
+           fixed.  [GH #12755] <https://github.com/Perl/perl5/issues/12755>
 
        •   Some regressions from Perl 5.20 have been fixed, in which some syntax
            errors in "(?[...])" constructs within regular expression patterns
-           could cause a segfault instead of a proper error message.  [perl
-           #126180] <https://rt.perl.org/Ticket/Display.html?id=126180> [perl
-           #126404] <https://rt.perl.org/Ticket/Display.html?id=126404>
+           could cause a segfault instead of a proper error message.  [GH
+           #14933] <https://github.com/Perl/perl5/issues/14933> [GH #14996]
+           <https://github.com/Perl/perl5/issues/14996>
 
        •   Another problem with "(?[...])" constructs has been fixed wherein
-           things like "\c]" could cause panics.  [perl #126181]
-           <https://rt.perl.org/Ticket/Display.html?id=126181>
+           things like "\c]" could cause panics.  [GH #14934]
+           <https://github.com/Perl/perl5/issues/14934>
 
        •   Some problems with attempting to extend the perl stack to around 2G
            or 4G entries have been fixed.  This was particularly an issue on
@@ -1306,24 +1301,24 @@ Selected Bug Fixes
                @a = (1) x $big_number
 
            Formerly perl may have crashed, depending on the exact value of
-           $big_number; now it will typically raise an exception.  [perl
-           #125937] <https://rt.perl.org/Ticket/Display.html?id=125937>
+           $big_number; now it will typically raise an exception.  [GH #14880]
+           <https://github.com/Perl/perl5/issues/14880>
 
        •   In a regex conditional expression
            "(?(condition)yes-pattern|no-pattern)", if the condition is "(?!)"
            then perl failed the match outright instead of matching the no-
-           pattern.  This has been fixed.  [perl #126222]
-           <https://rt.perl.org/Ticket/Display.html?id=126222>
+           pattern.  This has been fixed.  [GH #14947]
+           <https://github.com/Perl/perl5/issues/14947>
 
        •   The special backtracking control verbs "(*VERB:ARG)" now all allow an
            optional argument and set "REGERROR"/"REGMARK" appropriately as well.
-           [perl #126186] <https://rt.perl.org/Ticket/Display.html?id=126186>
+           [GH #14937] <https://github.com/Perl/perl5/issues/14937>
 
        •   Several bugs, including a segmentation fault, have been fixed with
            the boundary checking constructs (introduced in Perl 5.22) "\b{gcb}",
            "\b{sb}", "\b{wb}", "\B{gcb}", "\B{sb}", and "\B{wb}".  All the
            "\B{}" ones now match an empty string; none of the "\b{}" ones do.
-           [perl #126319] <https://rt.perl.org/Ticket/Display.html?id=126319>
+           [GH #14976] <https://github.com/Perl/perl5/issues/14976>
 
        •   Duplicating a closed file handle for write no longer creates a
            filename of the form GLOB(0xXXXXXXXX).  [perl #125115]
@@ -1363,16 +1358,16 @@ Selected Bug Fixes
 
        •   Very large code-points (beyond Unicode) in regular expressions no
            longer cause a buffer overflow in some cases when converted to UTF-8.
-           [perl #125826] <https://rt.perl.org/Ticket/Display.html?id=125826>
+           [GH #14858] <https://github.com/Perl/perl5/issues/14858>
 
        •   The integer overflow check for the range operator (...) in list
            context now correctly handles the case where the size of the range is
            larger than the address space.  This could happen on 32-bits with
-           -Duse64bitint.  [perl #125781]
-           <https://rt.perl.org/Ticket/Display.html?id=125781>
+           -Duse64bitint.  [GH #14843]
+           <https://github.com/Perl/perl5/issues/14843>
 
-       •   A crash with "%::=(); J->${\"::"}" has been fixed.  [perl #125541]
-           <https://rt.perl.org/Ticket/Display.html?id=125541>
+       •   A crash with "%::=(); J->${\"::"}" has been fixed.  [GH #14790]
+           <https://github.com/Perl/perl5/issues/14790>
 
        •   "qr/(?[ () ])/" no longer segfaults, giving a syntax error message
            instead.  [perl #125805]

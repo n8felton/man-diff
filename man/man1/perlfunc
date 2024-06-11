@@ -508,8 +508,8 @@ DESCRIPTION
            characters).  Note that, despite what may be implied in "Programming
            Perl" (the Camel, 3rd edition) or elsewhere, ":raw" is not simply the
            inverse of ":crlf".  Other layers that would affect the binary nature
-           of the stream are also disabled.  See PerlIO, perlrun, and the
-           discussion about the PERLIO environment variable.
+           of the stream are also disabled.  See PerlIO, and the discussion
+           about the PERLIO environment variable in perlrun.
 
            The ":bytes", ":crlf", ":utf8", and any other directives of the form
            ":...", are called I/O layers.  The open pragma can be used to
@@ -613,6 +613,10 @@ DESCRIPTION
                   # 0         1          2
                my ($package, $filename, $line) = caller;
 
+           Like "__FILE__" and "__LINE__", the filename and line number returned
+           here may be altered by the mechanism described at "Plain Old Comments
+           (Not!)" in perlsyn.
+
            With EXPR, it returns some extra information that the debugger uses
            to print a stack trace.  The value of EXPR indicates how many call
            frames to go back before the current one.
@@ -645,6 +649,12 @@ DESCRIPTION
            the caller was compiled, or "undef" if "%^H" was empty.  Do not
            modify the values of this hash, as they are the actual values stored
            in the optree.
+
+           Note that the only types of call frames that are visible are
+           subroutine calls and "eval". Other forms of context, such as "while"
+           or "foreach" loops or "try" blocks are not considered interesting to
+           "caller", as they do not alter the behaviour of the "return"
+           expression.
 
            Furthermore, when called from within the DB package in list context,
            and with an argument, caller returns more detailed information: it
@@ -845,8 +855,9 @@ DESCRIPTION
            For security reasons, this call is restricted to the superuser.  If
            FILENAME is omitted, does a "chroot" to $_.
 
-           NOTE:  It is good security practice to do "chdir("/")" ("chdir" to
-           the root directory) immediately after a "chroot".
+           NOTE:  It is mandatory for security to "chdir("/")" ("chdir" to the
+           root directory) immediately after a "chroot", otherwise the current
+           working directory may be outside of the new root.
 
            Portability issues: "chroot" in perlport.
 
@@ -1213,10 +1224,10 @@ DESCRIPTION
            is an element or slice of an aggregate:
 
                delete $ref->[$x][$y]{$key};
-               delete @{$ref->[$x][$y]}{$key1, $key2, @morekeys};
+               delete $ref->[$x][$y]->@{$key1, $key2, @morekeys};
 
                delete $ref->[$x][$y][$index];
-               delete @{$ref->[$x][$y]}[$index1, $index2, @moreindices];
+               delete $ref->[$x][$y]->@[$index1, $index2, @moreindices];
 
        die LIST
            "die" raises an exception.  Inside an "eval" the exception is stuffed
@@ -2047,9 +2058,9 @@ DESCRIPTION
            "prop_invmap()" in Unicode::UCD.  For further information on
            casefolding, refer to the Unicode Standard, specifically sections
            3.13 "Default Case Operations", 4.2 "Case-Normative", and 5.18 "Case
-           Mappings", available at <http://www.unicode.org/versions/latest/>, as
-           well as the Case Charts available at
-           <http://www.unicode.org/charts/case/>.
+           Mappings", available at <https://www.unicode.org/versions/latest/>,
+           as well as the Case Charts available at
+           <https://www.unicode.org/charts/case/>.
 
            If EXPR is omitted, uses $_.
 
@@ -2113,6 +2124,8 @@ DESCRIPTION
 
        __FILE__
            A special token that returns the name of the file in which it occurs.
+           It can be altered by the mechanism described at "Plain Old Comments
+           (Not!)" in perlsyn.
 
        fileno FILEHANDLE
        fileno DIRHANDLE
@@ -2648,8 +2661,8 @@ DESCRIPTION
 
        gmtime EXPR
        gmtime
-           Works just like "localtime" but the returned values are localized for
-           the standard Greenwich time zone.
+           Works just like "localtime", but the returned values are localized
+           for the standard Greenwich time zone.
 
            Note: When called in list context, $isdst, the last value returned by
            gmtime, is always 0.  There is no Daylight Saving Time in GMT.
@@ -2779,6 +2792,20 @@ DESCRIPTION
            beginning or the end, respectively.  POSITION and the return value
            are based at zero.  If the substring is not found, "index" returns
            -1.
+
+           Find characters or strings:
+
+               index("Perl is great", "P");     # Returns 0
+               index("Perl is great", "g");     # Returns 8
+               index("Perl is great", "great"); # Also returns 8
+
+           Attempting to find something not there:
+
+               index("Perl is great", "Z");     # Returns -1 (not found)
+
+           Using an offset to find the second occurrence:
+
+               index("Perl is great", "e", 5);  # Returns 10
 
        int EXPR
        int Returns the integer portion of EXPR.  If EXPR is omitted, uses $_.
@@ -3084,7 +3111,9 @@ DESCRIPTION
            perlunicode.
 
        __LINE__
-           A special token that compiles to the current line number.
+           A special token that compiles to the current line number.  It can be
+           altered by the mechanism described at "Plain Old Comments (Not!)" in
+           perlsyn.
 
        link OLDFILE,NEWFILE
            Creates a new filename linked to the old filename.  Returns true for
@@ -3146,33 +3175,29 @@ DESCRIPTION
            indicating Wednesday.  $yday is the day of the year, in the range
            0..364 (or 0..365 in leap years.)
 
-           $isdst is true if the specified time occurs during Daylight Saving
-           Time, false otherwise.
+           $isdst is true if the specified time occurs when Daylight Saving Time
+           is in effect, false otherwise.
 
            If EXPR is omitted, "localtime" uses the current time (as returned by
            "time").
 
            In scalar context, "localtime" returns the ctime(3) value:
 
-               my $now_string = localtime;  # e.g., "Thu Oct 13 04:54:34 1994"
+            my $now_string = localtime;  # e.g., "Thu Oct 13 04:54:34 1994"
 
-           The format of this scalar value is not locale-dependent but built
-           into Perl.  For GMT instead of local time use the "gmtime" builtin.
-           See also the "Time::Local" module (for converting seconds, minutes,
-           hours, and such back to the integer value returned by "time"), and
-           the POSIX module's "strftime" and "mktime" functions.
+           This scalar value is always in English, and is not locale-dependent.
+           To get similar but locale-dependent date strings, try for example:
 
-           To get somewhat similar but locale-dependent date strings, set up
-           your locale environment variables appropriately (please see
-           perllocale) and try for example:
+            use POSIX qw(strftime);
+            my $now_string = strftime "%a %b %e %H:%M:%S %Y", localtime;
+            # or for GMT formatted appropriately for your locale:
+            my $now_string = strftime "%a %b %e %H:%M:%S %Y", gmtime;
 
-               use POSIX qw(strftime);
-               my $now_string = strftime "%a %b %e %H:%M:%S %Y", localtime;
-               # or for GMT formatted appropriately for your locale:
-               my $now_string = strftime "%a %b %e %H:%M:%S %Y", gmtime;
-
-           Note that %a and %b, the short forms of the day of the week and the
-           month of the year, may not necessarily be three characters wide.
+           C$now_string> will be formatted according to the current LC_TIME
+           locale the program or thread is running in.  See perllocale for how
+           to set up and change that locale.  Note that %a and %b, the short
+           forms of the day of the week and the month of the year, may not
+           necessarily be three characters wide.
 
            The Time::gmtime and Time::localtime modules provide a convenient,
            by-name access mechanism to the "gmtime" and "localtime" functions,
@@ -3180,6 +3205,12 @@ DESCRIPTION
 
            For a comprehensive date and time representation look at the DateTime
            module on CPAN.
+
+           For GMT instead of local time use the "gmtime" builtin.
+
+           See also the "Time::Local" module (for converting seconds, minutes,
+           hours, and such back to the integer value returned by "time"), and
+           the POSIX module's "mktime" function.
 
            Portability issues: "localtime" in perlport.
 
@@ -3359,11 +3390,10 @@ DESCRIPTION
        msgsnd ID,MSG,FLAGS
            Calls the System V IPC function msgsnd to send the message MSG to the
            message queue ID.  MSG must begin with the native long integer
-           message type, be followed by the length of the actual message, and
-           then finally the message itself.  This kind of packing can be
-           achieved with "pack("l! a*", $type, $message)".  Returns true if
-           successful, false on error.  See also "SysV IPC" in perlipc and the
-           documentation for "IPC::SysV" and "IPC::Msg".
+           message type, followed by the message itself.  This kind of packing
+           can be achieved with "pack("l! a*", $type, $message)".  Returns true
+           if successful, false on error.  See also "SysV IPC" in perlipc and
+           the documentation for "IPC::SysV" and "IPC::Msg".
 
            Portability issues: "msgsnd" in perlport.
 
@@ -3375,17 +3405,23 @@ DESCRIPTION
            enclosing block, file, or "eval".  If more than one variable is
            listed, the list must be placed in parentheses.
 
+           Note that with a parenthesised list, "undef" can be used as a dummy
+           placeholder, for example to skip assignment of initial values:
+
+               my ( undef, $min, $hour ) = localtime;
+
+           Redeclaring a variable in the same scope or statement will "shadow"
+           the previous declaration, creating a new instance and preventing
+           access to the previous one. This is usually undesired and, if
+           warnings are enabled, will result in a warning in the "shadow"
+           category.
+
            The exact semantics and interface of TYPE and ATTRS are still
            evolving.  TYPE may be a bareword, a constant declared with "use
            constant", or "__PACKAGE__".  It is currently bound to the use of the
            fields pragma, and attributes are handled using the attributes
            pragma, or starting from Perl 5.8.0 also via the Attribute::Handlers
            module.  See "Private Variables via my()" in perlsub for details.
-
-           Note that with a parenthesised list, "undef" can be used as a dummy
-           placeholder, for example to skip assignment of initial values:
-
-               my ( undef, $min, $hour ) = localtime;
 
        next LABEL
        next EXPR
@@ -3429,10 +3465,13 @@ DESCRIPTION
 
        oct EXPR
        oct Interprets EXPR as an octal string and returns the corresponding
-           value.  (If EXPR happens to start off with "0x", interprets it as a
-           hex string.  If EXPR starts off with "0b", it is interpreted as a
-           binary string.  Leading whitespace is ignored in all three cases.)
-           The following will handle decimal, binary, octal, and hex in standard
+           value.  An octal string consists of octal digits and, as of Perl
+           5.33.5, an optional "0o" or "o" prefix.  Each octal digit may be
+           preceded by a single underscore, which will be ignored.  (If EXPR
+           happens to start off with "0x" or "x", interprets it as a hex string.
+           If EXPR starts off with "0b" or "b", it is interpreted as a binary
+           string.  Leading whitespace is ignored in all three cases.)  The
+           following will handle decimal, binary, octal, and hex in standard
            Perl notation:
 
                $val = oct($val) if $val =~ /^0/;
@@ -3452,397 +3491,489 @@ DESCRIPTION
            trailing non-digits, such as a decimal point ("oct" only handles non-
            negative integers, not negative integers or floating point).
 
-       open FILEHANDLE,EXPR
        open FILEHANDLE,MODE,EXPR
        open FILEHANDLE,MODE,EXPR,LIST
        open FILEHANDLE,MODE,REFERENCE
+       open FILEHANDLE,EXPR
        open FILEHANDLE
-           Opens the file whose filename is given by EXPR, and associates it
-           with FILEHANDLE.
-
-           Simple examples to open a file for reading:
-
-               open(my $fh, "<", "input.txt")
-                   or die "Can't open < input.txt: $!";
-
-           and for writing:
-
-               open(my $fh, ">", "output.txt")
-                   or die "Can't open > output.txt: $!";
-
-           (The following is a comprehensive reference to "open": for a gentler
-           introduction you may consider perlopentut.)
-
-           If FILEHANDLE is an undefined scalar variable (or array or hash
-           element), a new filehandle is autovivified, meaning that the variable
-           is assigned a reference to a newly allocated anonymous filehandle.
-           Otherwise if FILEHANDLE is an expression, its value is the real
-           filehandle.  (This is considered a symbolic reference, so "use strict
-           "refs"" should not be in effect.)
-
-           If three (or more) arguments are specified, the open mode (including
-           optional encoding) in the second argument are distinct from the
-           filename in the third.  If MODE is "<" or nothing, the file is opened
-           for input.  If MODE is ">", the file is opened for output, with
-           existing files first being truncated ("clobbered") and nonexisting
-           files newly created.  If MODE is ">>", the file is opened for
-           appending, again being created if necessary.
-
-           You can put a "+" in front of the ">" or "<" to indicate that you
-           want both read and write access to the file; thus "+<" is almost
-           always preferred for read/write updates--the "+>" mode would clobber
-           the file first.  You can't usually use either read-write mode for
-           updating textfiles, since they have variable-length records.  See the
-           -i switch in perlrun for a better approach.  The file is created with
-           permissions of 0666 modified by the process's "umask" value.
-
-           These various prefixes correspond to the fopen(3) modes of "r", "r+",
-           "w", "w+", "a", and "a+".
-
-           In the one- and two-argument forms of the call, the mode and filename
-           should be concatenated (in that order), preferably separated by white
-           space.  You can--but shouldn't--omit the mode in these forms when
-           that mode is "<".  It is safe to use the two-argument form of "open"
-           if the filename argument is a known literal.
-
-           For three or more arguments if MODE is "|-", the filename is
-           interpreted as a command to which output is to be piped, and if MODE
-           is "-|", the filename is interpreted as a command that pipes output
-           to us.  In the two-argument (and one-argument) form, one should
-           replace dash ("-") with the command.  See "Using open() for IPC" in
-           perlipc for more examples of this.  (You are not allowed to "open" to
-           a command that pipes both in and out, but see IPC::Open2, IPC::Open3,
-           and "Bidirectional Communication with Another Process" in perlipc for
-           alternatives.)
-
-           In the form of pipe opens taking three or more arguments, if LIST is
-           specified (extra arguments after the command name) then LIST becomes
-           arguments to the command invoked if the platform supports it.  The
-           meaning of "open" with more than three arguments for non-pipe modes
-           is not yet defined, but experimental "layers" may give extra LIST
-           arguments meaning.
-
-           In the two-argument (and one-argument) form, opening "<-" or "-"
-           opens STDIN and opening ">-" opens STDOUT.
-
-           You may (and usually should) use the three-argument form of open to
-           specify I/O layers (sometimes referred to as "disciplines") to apply
-           to the handle that affect how the input and output are processed (see
-           open and PerlIO for more details).  For example:
-
-             open(my $fh, "<:encoding(UTF-8)", $filename)
-               || die "Can't open UTF-8 encoded $filename: $!";
-
-           opens the UTF8-encoded file containing Unicode characters; see
-           perluniintro.  Note that if layers are specified in the three-
-           argument form, then default layers stored in ${^OPEN} (see perlvar;
-           usually set by the open pragma or the switch "-CioD") are ignored.
-           Those layers will also be ignored if you specify a colon with no name
-           following it.  In that case the default layer for the operating
-           system (:raw on Unix, :crlf on Windows) is used.
-
-           Open returns nonzero on success, the undefined value otherwise.  If
-           the "open" involved a pipe, the return value happens to be the pid of
-           the subprocess.
-
-           On some systems (in general, DOS- and Windows-based systems)
-           "binmode" is necessary when you're not working with a text file.  For
-           the sake of portability it is a good idea always to use it when
-           appropriate, and never to use it when it isn't appropriate.  Also,
-           people can set their I/O to be by default UTF8-encoded Unicode, not
-           bytes.
-
-           When opening a file, it's seldom a good idea to continue if the
-           request failed, so "open" is frequently used with "die".  Even if
-           "die" won't do what you want (say, in a CGI script, where you want to
-           format a suitable error message (but there are modules that can help
-           with that problem)) always check the return value from opening a
-           file.
-
-           The filehandle will be closed when its reference count reaches zero.
-           If it is a lexically scoped variable declared with "my", that usually
-           means the end of the enclosing scope.  However, this automatic close
-           does not check for errors, so it is better to explicitly close
-           filehandles, especially those used for writing:
-
-               close($handle)
-                  || warn "close failed: $!";
-
-           An older style is to use a bareword as the filehandle, as
-
-               open(FH, "<", "input.txt")
-                  or die "Can't open < input.txt: $!";
-
-           Then you can use "FH" as the filehandle, in "close FH" and "<FH>" and
-           so on.  Note that it's a global variable, so this form is not
-           recommended in new code.
-
-           As a shortcut a one-argument call takes the filename from the global
-           scalar variable of the same name as the filehandle:
-
-               $ARTICLE = 100;
-               open(ARTICLE) or die "Can't find article $ARTICLE: $!\n";
-
-           Here $ARTICLE must be a global (package) scalar variable - not one
-           declared with "my" or "state".
-
-           As a special case the three-argument form with a read/write mode and
-           the third argument being "undef":
-
-               open(my $tmp, "+>", undef) or die ...
-
-           opens a filehandle to a newly created empty anonymous temporary file.
-           (This happens under any mode, which makes "+>" the only useful and
-           sensible mode to use.)  You will need to "seek" to do the reading.
-
-           Perl is built using PerlIO by default.  Unless you've changed this
-           (such as building Perl with "Configure -Uuseperlio"), you can open
-           filehandles directly to Perl scalars via:
-
-               open(my $fh, ">", \$variable) || ..
-
-           To (re)open "STDOUT" or "STDERR" as an in-memory file, close it
-           first:
-
-               close STDOUT;
-               open(STDOUT, ">", \$variable)
-                   or die "Can't open STDOUT: $!";
-
-           The scalars for in-memory files are treated as octet strings: unless
-           the file is being opened with truncation the scalar may not contain
-           any code points over 0xFF.
-
-           Opening in-memory files can fail for a variety of reasons.  As with
-           any other "open", check the return value for success.
-
-           See perliol for detailed info on PerlIO.
-
-           General examples:
-
-            open(my $log, ">>", "/usr/spool/news/twitlog");
-            # if the open fails, output is discarded
-
-            open(my $dbase, "+<", "dbase.mine")      # open for update
-                or die "Can't open 'dbase.mine' for update: $!";
-
-            open(my $dbase, "+<dbase.mine")          # ditto
-                or die "Can't open 'dbase.mine' for update: $!";
-
-            open(my $article_fh, "-|", "caesar <$article")  # decrypt
-                                                            # article
-                or die "Can't start caesar: $!";
-
-            open(my $article_fh, "caesar <$article |")      # ditto
-                or die "Can't start caesar: $!";
-
-            open(my $out_fh, "|-", "sort >Tmp$$")    # $$ is our process id
-                or die "Can't start sort: $!";
-
-            # in-memory files
-            open(my $memory, ">", \$var)
-                or die "Can't open memory file: $!";
-            print $memory "foo!\n";              # output will appear in $var
-
-           You may also, in the Bourne shell tradition, specify an EXPR
-           beginning with ">&", in which case the rest of the string is
-           interpreted as the name of a filehandle (or file descriptor, if
-           numeric) to be duped (as in dup(2)) and opened.  You may use "&"
-           after ">", ">>", "<", "+>", "+>>", and "+<".  The mode you specify
-           should match the mode of the original filehandle.  (Duping a
-           filehandle does not take into account any existing contents of IO
-           buffers.)  If you use the three-argument form, then you can pass
-           either a number, the name of a filehandle, or the normal "reference
-           to a glob".
-
-           Here is a script that saves, redirects, and restores "STDOUT" and
-           "STDERR" using various methods:
-
-               #!/usr/bin/perl
-               open(my $oldout, ">&STDOUT")     or die "Can't dup STDOUT: $!";
-               open(OLDERR,     ">&", \*STDERR) or die "Can't dup STDERR: $!";
-
-               open(STDOUT, '>', "foo.out") or die "Can't redirect STDOUT: $!";
-               open(STDERR, ">&STDOUT")     or die "Can't dup STDOUT: $!";
-
-               select STDERR; $| = 1;  # make unbuffered
-               select STDOUT; $| = 1;  # make unbuffered
-
-               print STDOUT "stdout 1\n";  # this works for
-               print STDERR "stderr 1\n";  # subprocesses too
-
-               open(STDOUT, ">&", $oldout) or die "Can't dup \$oldout: $!";
-               open(STDERR, ">&OLDERR")    or die "Can't dup OLDERR: $!";
-
-               print STDOUT "stdout 2\n";
-               print STDERR "stderr 2\n";
-
-           If you specify '<&=X', where "X" is a file descriptor number or a
-           filehandle, then Perl will do an equivalent of C's fdopen(3) of that
-           file descriptor (and not call dup(2)); this is more parsimonious of
-           file descriptors.  For example:
-
-               # open for input, reusing the fileno of $fd
-               open(my $fh, "<&=", $fd)
-
-           or
-
-               open(my $fh, "<&=$fd")
-
-           or
-
-               # open for append, using the fileno of $oldfh
-               open(my $fh, ">>&=", $oldfh)
-
-           Being parsimonious on filehandles is also useful (besides being
-           parsimonious) for example when something is dependent on file
-           descriptors, like for example locking using "flock".  If you do just
-           "open(my $A, ">>&", $B)", the filehandle $A will not have the same
-           file descriptor as $B, and therefore "flock($A)" will not "flock($B)"
-           nor vice versa.  But with "open(my $A, ">>&=", $B)", the filehandles
-           will share the same underlying system file descriptor.
-
-           Note that under Perls older than 5.8.0, Perl uses the standard C
-           library's' fdopen(3) to implement the "=" functionality.  On many
-           Unix systems, fdopen(3) fails when file descriptors exceed a certain
-           value, typically 255.  For Perls 5.8.0 and later, PerlIO is (most
-           often) the default.
-
-           You can see whether your Perl was built with PerlIO by running "perl
-           -V:useperlio".  If it says 'define', you have PerlIO; otherwise you
-           don't.
-
-           If you open a pipe on the command "-" (that is, specify either "|-"
-           or "-|" with the one- or two-argument forms of "open"), an implicit
-           "fork" is done, so "open" returns twice: in the parent process it
-           returns the pid of the child process, and in the child process it
-           returns (a defined) 0.  Use "defined($pid)" or "//" to determine
-           whether the open was successful.
-
-           For example, use either
-
-              my $child_pid = open(my $from_kid, "-|") // die "Can't fork: $!";
-
-           or
-
-              my $child_pid = open(my $to_kid,   "|-") // die "Can't fork: $!";
-
-           followed by
-
-               if ($child_pid) {
-                   # am the parent:
-                   # either write $to_kid or else read $from_kid
-                   ...
-                  waitpid $child_pid, 0;
-               } else {
-                   # am the child; use STDIN/STDOUT normally
-                   ...
-                   exit;
-               }
-
-           The filehandle behaves normally for the parent, but I/O to that
-           filehandle is piped from/to the STDOUT/STDIN of the child process.
-           In the child process, the filehandle isn't opened--I/O happens
-           from/to the new STDOUT/STDIN.  Typically this is used like the normal
-           piped open when you want to exercise more control over just how the
-           pipe command gets executed, such as when running setuid and you don't
-           want to have to scan shell commands for metacharacters.
-
-           The following blocks are more or less equivalent:
-
-               open(my $fh, "|tr '[a-z]' '[A-Z]'");
-               open(my $fh, "|-", "tr '[a-z]' '[A-Z]'");
-               open(my $fh, "|-") || exec 'tr', '[a-z]', '[A-Z]';
-               open(my $fh, "|-", "tr", '[a-z]', '[A-Z]');
-
-               open(my $fh, "cat -n '$file'|");
-               open(my $fh, "-|", "cat -n '$file'");
-               open(my $fh, "-|") || exec "cat", "-n", $file;
-               open(my $fh, "-|", "cat", "-n", $file);
-
-           The last two examples in each block show the pipe as "list form",
-           which is not yet supported on all platforms.  A good rule of thumb is
-           that if your platform has a real "fork" (in other words, if your
-           platform is Unix, including Linux and MacOS X), you can use the list
-           form.  You would want to use the list form of the pipe so you can
-           pass literal arguments to the command without risk of the shell
-           interpreting any shell metacharacters in them.  However, this also
-           bars you from opening pipes to commands that intentionally contain
-           shell metacharacters, such as:
-
-               open(my $fh, "|cat -n | expand -4 | lpr")
-                   || die "Can't open pipeline to lpr: $!";
-
-           See "Safe Pipe Opens" in perlipc for more examples of this.
-
-           Perl will attempt to flush all files opened for output before any
-           operation that may do a fork, but this may not be supported on some
-           platforms (see perlport).  To be safe, you may need to set $|
-           ($AUTOFLUSH in English) or call the "autoflush" method of
-           "IO::Handle" on any open handles.
-
-           On systems that support a close-on-exec flag on files, the flag will
-           be set for the newly opened file descriptor as determined by the
-           value of $^F.  See "$^F" in perlvar.
-
-           Closing any piped filehandle causes the parent process to wait for
-           the child to finish, then returns the status value in $? and
-           "${^CHILD_ERROR_NATIVE}".
-
-           The filename passed to the one- and two-argument forms of "open" will
-           have leading and trailing whitespace deleted and normal redirection
-           characters honored.  This property, known as "magic open", can often
-           be used to good effect.  A user could specify a filename of "rsh cat
-           file |", or you could change certain filenames as needed:
-
-               $filename =~ s/(.*\.gz)\s*$/gzip -dc < $1|/;
-               open(my $fh, $filename) or die "Can't open $filename: $!";
-
-           Use the three-argument form to open a file with arbitrary weird
-           characters in it,
-
-               open(my $fh, "<", $file)
-                   || die "Can't open $file: $!";
-
-           otherwise it's necessary to protect any leading and trailing
-           whitespace:
-
-               $file =~ s#^(\s)#./$1#;
-               open(my $fh, "< $file\0")
-                   || die "Can't open $file: $!";
-
-           (this may not work on some bizarre filesystems).  One should
-           conscientiously choose between the magic and three-argument form of
-           "open":
-
-               open(my $in, $ARGV[0]) || die "Can't open $ARGV[0]: $!";
-
-           will allow the user to specify an argument of the form "rsh cat file
-           |", but will not work on a filename that happens to have a trailing
-           space, while
-
-               open(my $in, "<", $ARGV[0])
-                   || die "Can't open $ARGV[0]: $!";
-
-           will have exactly the opposite restrictions. (However, some shells
-           support the syntax "perl your_program.pl <( rsh cat file )", which
-           produces a filename that can be opened normally.)
-
-           If you want a "real" C open(2), then you should use the "sysopen"
-           function, which involves no such magic (but uses different filemodes
-           than Perl "open", which corresponds to C fopen(3)).  This is another
-           way to protect your filenames from interpretation.  For example:
-
-               use IO::Handle;
-               sysopen(my $fh, $path, O_RDWR|O_CREAT|O_EXCL)
-                   or die "Can't open $path: $!";
-               $fh->autoflush(1);
-               print $fh "stuff $$\n";
-               seek($fh, 0, 0);
-               print "File contains: ", readline($fh);
-
-           See "seek" for some details about mixing reading and writing.
-
-           Portability issues: "open" in perlport.
+           Associates an internal FILEHANDLE with the external file specified by
+           EXPR. That filehandle will subsequently allow you to perform I/O
+           operations on that file, such as reading from it or writing to it.
+
+           Instead of a filename, you may specify an external command (plus an
+           optional argument list) or a scalar reference, in order to open
+           filehandles on commands or in-memory scalars, respectively.
+
+           A thorough reference to "open" follows. For a gentler introduction to
+           the basics of "open", see also the perlopentut manual page.
+
+           Working with files
+               Most often, "open" gets invoked with three arguments: the
+               required FILEHANDLE (usually an empty scalar variable), followed
+               by MODE (usually a literal describing the I/O mode the filehandle
+               will use), and then the filename  that the new filehandle will
+               refer to.
+
+               Simple examples
+                   Reading from a file:
+
+                       open(my $fh, "<", "input.txt")
+                           or die "Can't open < input.txt: $!";
+
+                       # Process every line in input.txt
+                       while (my $line = <$fh>) {
+                           #
+                           # ... do something interesting with $line here ...
+                           #
+                       }
+
+                   or writing to one:
+
+                       open(my $fh, ">", "output.txt")
+                           or die "Can't open > output.txt: $!";
+
+                       print $fh "This line gets printed into output.txt.\n";
+
+                   For a summary of common filehandle operations such as these,
+                   see "Files and I/O" in perlintro.
+
+               About filehandles
+                   The first argument to "open", labeled FILEHANDLE in this
+                   reference, is usually a scalar variable. (Exceptions exist,
+                   described in "Other considerations", below.) If the call to
+                   "open" succeeds, then the expression provided as FILEHANDLE
+                   will get assigned an open filehandle. That filehandle
+                   provides an internal reference to the specified external
+                   file, conveniently stored in a Perl variable, and ready for
+                   I/O operations such as reading and writing.
+
+               About modes
+                   When calling "open" with three or more arguments, the second
+                   argument -- labeled MODE here -- defines the open mode. MODE
+                   is usually a literal string comprising special characters
+                   that define the intended I/O role of the filehandle being
+                   created: whether it's read-only, or read-and-write, and so
+                   on.
+
+                   If MODE is "<", the file is opened for input (read-only).  If
+                   MODE is ">", the file is opened for output, with existing
+                   files first being truncated ("clobbered") and nonexisting
+                   files newly created.  If MODE is ">>", the file is opened for
+                   appending, again being created if necessary.
+
+                   You can put a "+" in front of the ">" or "<" to indicate that
+                   you want both read and write access to the file; thus "+<" is
+                   almost always preferred for read/write updates--the "+>" mode
+                   would clobber the file first.  You can't usually use either
+                   read-write mode for updating textfiles, since they have
+                   variable-length records.  See the -i switch in perlrun for a
+                   better approach.  The file is created with permissions of
+                   0666 modified by the process's "umask" value.
+
+                   These various prefixes correspond to the fopen(3) modes of
+                   "r", "r+", "w", "w+", "a", and "a+".
+
+                   More examples of different modes in action:
+
+                    # Open a file for concatenation
+                    open(my $log, ">>", "/usr/spool/news/twitlog")
+                        or warn "Couldn't open log file; discarding input";
+
+                    # Open a file for reading and writing
+                    open(my $dbase, "+<", "dbase.mine")
+                        or die "Can't open 'dbase.mine' for update: $!";
+
+               Checking the return value
+                   Open returns nonzero on success, the undefined value
+                   otherwise.  If the "open" involved a pipe, the return value
+                   happens to be the pid of the subprocess.
+
+                   When opening a file, it's seldom a good idea to continue if
+                   the request failed, so "open" is frequently used with "die".
+                   Even if you want your code to do something other than "die"
+                   on a failed open, you should still always check the return
+                   value from opening a file.
+
+           Specifying I/O layers in MODE
+               You can use the three-argument form of open to specify I/O layers
+               (sometimes referred to as "disciplines") to apply to the new
+               filehandle. These affect how the input and output are processed
+               (see open and PerlIO for more details).  For example:
+
+                   open(my $fh, "<:encoding(UTF-8)", $filename)
+                       || die "Can't open UTF-8 encoded $filename: $!";
+
+               This opens the UTF8-encoded file containing Unicode characters;
+               see perluniintro.  Note that if layers are specified in the
+               three-argument form, then default layers stored in "${^OPEN}"
+               (usually set by the open pragma or the switch "-CioD") are
+               ignored.  Those layers will also be ignored if you specify a
+               colon with no name following it.  In that case the default layer
+               for the operating system (:raw on Unix, :crlf on Windows) is
+               used.
+
+               On some systems (in general, DOS- and Windows-based systems)
+               "binmode" is necessary when you're not working with a text file.
+               For the sake of portability it is a good idea always to use it
+               when appropriate, and never to use it when it isn't appropriate.
+               Also, people can set their I/O to be by default UTF8-encoded
+               Unicode, not bytes.
+
+           Using "undef" for temporary files
+               As a special case the three-argument form with a read/write mode
+               and the third argument being "undef":
+
+                   open(my $tmp, "+>", undef) or die ...
+
+               opens a filehandle to a newly created empty anonymous temporary
+               file.  (This happens under any mode, which makes "+>" the only
+               useful and sensible mode to use.)  You will need to "seek" to do
+               the reading.
+
+           Opening a filehandle into an in-memory scalar
+               You can open filehandles directly to Perl scalars instead of a
+               file or other resource external to the program. To do so, provide
+               a reference to that scalar as the third argument to "open", like
+               so:
+
+                open(my $memory, ">", \$var)
+                    or die "Can't open memory file: $!";
+                print $memory "foo!\n";    # output will appear in $var
+
+               To (re)open "STDOUT" or "STDERR" as an in-memory file, close it
+               first:
+
+                   close STDOUT;
+                   open(STDOUT, ">", \$variable)
+                       or die "Can't open STDOUT: $!";
+
+               The scalars for in-memory files are treated as octet strings:
+               unless the file is being opened with truncation the scalar may
+               not contain any code points over 0xFF.
+
+               Opening in-memory files can fail for a variety of reasons.  As
+               with any other "open", check the return value for success.
+
+               Technical note: This feature works only when Perl is built with
+               PerlIO -- the default, except with older (pre-5.16) Perl
+               installations that were configured to not include it (e.g. via
+               "Configure -Uuseperlio"). You can see whether your Perl was built
+               with PerlIO by running "perl -V:useperlio".  If it says 'define',
+               you have PerlIO; otherwise you don't.
+
+               See perliol for detailed info on PerlIO.
+
+           Opening a filehandle into a command
+               If MODE is "|-", then the filename is interpreted as a command to
+               which output is to be piped, and if MODE is "-|", the filename is
+               interpreted as a command that pipes output to us.  In the two-
+               argument (and one-argument) form, one should replace dash ("-")
+               with the command.  See "Using open() for IPC" in perlipc for more
+               examples of this.  (You are not allowed to "open" to a command
+               that pipes both in and out, but see IPC::Open2, IPC::Open3, and
+               "Bidirectional Communication with Another Process" in perlipc for
+               alternatives.)
+
+                open(my $article_fh, "-|", "caesar <$article")  # decrypt
+                                                                # article
+                    or die "Can't start caesar: $!";
+
+                open(my $article_fh, "caesar <$article |")      # ditto
+                    or die "Can't start caesar: $!";
+
+                open(my $out_fh, "|-", "sort >Tmp$$")    # $$ is our process id
+                    or die "Can't start sort: $!";
+
+               In the form of pipe opens taking three or more arguments, if LIST
+               is specified (extra arguments after the command name) then LIST
+               becomes arguments to the command invoked if the platform supports
+               it.  The meaning of "open" with more than three arguments for
+               non-pipe modes is not yet defined, but experimental "layers" may
+               give extra LIST arguments meaning.
+
+               If you open a pipe on the command "-" (that is, specify either
+               "|-" or "-|" with the one- or two-argument forms of "open"), an
+               implicit "fork" is done, so "open" returns twice: in the parent
+               process it returns the pid of the child process, and in the child
+               process it returns (a defined) 0.  Use "defined($pid)" or "//" to
+               determine whether the open was successful.
+
+               For example, use either
+
+                  my $child_pid = open(my $from_kid, "-|")
+                       // die "Can't fork: $!";
+
+               or
+
+                  my $child_pid = open(my $to_kid,   "|-")
+                       // die "Can't fork: $!";
+
+               followed by
+
+                   if ($child_pid) {
+                       # am the parent:
+                       # either write $to_kid or else read $from_kid
+                       ...
+                      waitpid $child_pid, 0;
+                   } else {
+                       # am the child; use STDIN/STDOUT normally
+                       ...
+                       exit;
+                   }
+
+               The filehandle behaves normally for the parent, but I/O to that
+               filehandle is piped from/to the STDOUT/STDIN of the child
+               process.  In the child process, the filehandle isn't opened--I/O
+               happens from/to the new STDOUT/STDIN.  Typically this is used
+               like the normal piped open when you want to exercise more control
+               over just how the pipe command gets executed, such as when
+               running setuid and you don't want to have to scan shell commands
+               for metacharacters.
+
+               The following blocks are more or less equivalent:
+
+                   open(my $fh, "|tr '[a-z]' '[A-Z]'");
+                   open(my $fh, "|-", "tr '[a-z]' '[A-Z]'");
+                   open(my $fh, "|-") || exec 'tr', '[a-z]', '[A-Z]';
+                   open(my $fh, "|-", "tr", '[a-z]', '[A-Z]');
+
+                   open(my $fh, "cat -n '$file'|");
+                   open(my $fh, "-|", "cat -n '$file'");
+                   open(my $fh, "-|") || exec "cat", "-n", $file;
+                   open(my $fh, "-|", "cat", "-n", $file);
+
+               The last two examples in each block show the pipe as "list form",
+               which is not yet supported on all platforms. (If your platform
+               has a real "fork", such as Linux and macOS, you can use the list
+               form; it also works on Windows with Perl 5.22 or later.) You
+               would want to use the list form of the pipe so you can pass
+               literal arguments to the command without risk of the shell
+               interpreting any shell metacharacters in them. However, this also
+               bars you from opening pipes to commands that intentionally
+               contain shell metacharacters, such as:
+
+                   open(my $fh, "|cat -n | expand -4 | lpr")
+                       || die "Can't open pipeline to lpr: $!";
+
+               See "Safe Pipe Opens" in perlipc for more examples of this.
+
+           Duping filehandles
+               You may also, in the Bourne shell tradition, specify an EXPR
+               beginning with ">&", in which case the rest of the string is
+               interpreted as the name of a filehandle (or file descriptor, if
+               numeric) to be duped (as in dup(2)) and opened.  You may use "&"
+               after ">", ">>", "<", "+>", "+>>", and "+<".  The mode you
+               specify should match the mode of the original filehandle.
+               (Duping a filehandle does not take into account any existing
+               contents of IO buffers.)  If you use the three-argument form,
+               then you can pass either a number, the name of a filehandle, or
+               the normal "reference to a glob".
+
+               Here is a script that saves, redirects, and restores "STDOUT" and
+               "STDERR" using various methods:
+
+                   #!/usr/bin/perl
+                   open(my $oldout, ">&STDOUT")
+                       or die "Can't dup STDOUT: $!";
+                   open(OLDERR,     ">&", \*STDERR)
+                       or die "Can't dup STDERR: $!";
+
+                   open(STDOUT, '>', "foo.out")
+                       or die "Can't redirect STDOUT: $!";
+                   open(STDERR, ">&STDOUT")
+                       or die "Can't dup STDOUT: $!";
+
+                   select STDERR; $| = 1;  # make unbuffered
+                   select STDOUT; $| = 1;  # make unbuffered
+
+                   print STDOUT "stdout 1\n";  # this works for
+                   print STDERR "stderr 1\n";  # subprocesses too
+
+                   open(STDOUT, ">&", $oldout)
+                       or die "Can't dup \$oldout: $!";
+                   open(STDERR, ">&OLDERR")
+                       or die "Can't dup OLDERR: $!";
+
+                   print STDOUT "stdout 2\n";
+                   print STDERR "stderr 2\n";
+
+               If you specify '<&=X', where "X" is a file descriptor number or a
+               filehandle, then Perl will do an equivalent of C's fdopen(3) of
+               that file descriptor (and not call dup(2)); this is more
+               parsimonious of file descriptors.  For example:
+
+                   # open for input, reusing the fileno of $fd
+                   open(my $fh, "<&=", $fd)
+
+               or
+
+                   open(my $fh, "<&=$fd")
+
+               or
+
+                   # open for append, using the fileno of $oldfh
+                   open(my $fh, ">>&=", $oldfh)
+
+               Being parsimonious on filehandles is also useful (besides being
+               parsimonious) for example when something is dependent on file
+               descriptors, like for example locking using "flock".  If you do
+               just "open(my $A, ">>&", $B)", the filehandle $A will not have
+               the same file descriptor as $B, and therefore "flock($A)" will
+               not "flock($B)" nor vice versa.  But with "open(my $A, ">>&=",
+               $B)", the filehandles will share the same underlying system file
+               descriptor.
+
+               Note that under Perls older than 5.8.0, Perl uses the standard C
+               library's' fdopen(3) to implement the "=" functionality.  On many
+               Unix systems, fdopen(3) fails when file descriptors exceed a
+               certain value, typically 255.  For Perls 5.8.0 and later, PerlIO
+               is (most often) the default.
+
+           Legacy usage
+               This section describes ways to call "open" outside of best
+               practices; you may encounter these uses in older code. Perl does
+               not consider their use deprecated, exactly, but neither is it
+               recommended in new code, for the sake of clarity and readability.
+
+               Specifying mode and filename as a single argument
+                   In the one- and two-argument forms of the call, the mode and
+                   filename should be concatenated (in that order), preferably
+                   separated by white space.  You can--but shouldn't--omit the
+                   mode in these forms when that mode is "<".  It is safe to use
+                   the two-argument form of "open" if the filename argument is a
+                   known literal.
+
+                    open(my $dbase, "+<dbase.mine")          # ditto
+                        or die "Can't open 'dbase.mine' for update: $!";
+
+                   In the two-argument (and one-argument) form, opening "<-" or
+                   "-" opens STDIN and opening ">-" opens STDOUT.
+
+                   New code should favor the three-argument form of "open" over
+                   this older form. Declaring the mode and the filename as two
+                   distinct arguments avoids any confusion between the two.
+
+               Calling "open" with one argument via global variables
+                   As a shortcut, a one-argument call takes the filename from
+                   the global scalar variable of the same name as the
+                   filehandle:
+
+                       $ARTICLE = 100;
+                       open(ARTICLE)
+                           or die "Can't find article $ARTICLE: $!\n";
+
+                   Here $ARTICLE must be a global (package) scalar variable -
+                   not one declared with "my" or "state".
+
+               Assigning a filehandle to a bareword
+                   An older style is to use a bareword as the filehandle, as
+
+                       open(FH, "<", "input.txt")
+                          or die "Can't open < input.txt: $!";
+
+                   Then you can use "FH" as the filehandle, in "close FH" and
+                   "<FH>" and so on.  Note that it's a global variable, so this
+                   form is not recommended when dealing with filehandles other
+                   than Perl's built-in ones (e.g. STDOUT and STDIN).
+
+           Other considerations
+               Automatic filehandle closure
+                   The filehandle will be closed when its reference count
+                   reaches zero. If it is a lexically scoped variable declared
+                   with "my", that usually means the end of the enclosing scope.
+                   However, this automatic close does not check for errors, so
+                   it is better to explicitly close filehandles, especially
+                   those used for writing:
+
+                       close($handle)
+                          || warn "close failed: $!";
+
+               Automatic pipe flushing
+                   Perl will attempt to flush all files opened for output before
+                   any operation that may do a fork, but this may not be
+                   supported on some platforms (see perlport).  To be safe, you
+                   may need to set $| ($AUTOFLUSH in English) or call the
+                   "autoflush" method of "IO::Handle" on any open handles.
+
+                   On systems that support a close-on-exec flag on files, the
+                   flag will be set for the newly opened file descriptor as
+                   determined by the value of $^F.  See "$^F" in perlvar.
+
+                   Closing any piped filehandle causes the parent process to
+                   wait for the child to finish, then returns the status value
+                   in $? and "${^CHILD_ERROR_NATIVE}".
+
+               Direct versus by-reference assignment of filehandles
+                   If FILEHANDLE -- the first argument in a call to "open" -- is
+                   an undefined scalar variable (or array or hash element), a
+                   new filehandle is autovivified, meaning that the variable is
+                   assigned a reference to a newly allocated anonymous
+                   filehandle.  Otherwise if FILEHANDLE is an expression, its
+                   value is the real filehandle.  (This is considered a symbolic
+                   reference, so "use strict "refs"" should not be in effect.)
+
+               Whitespace and special characters in the filename argument
+                   The filename passed to the one- and two-argument forms of
+                   "open" will have leading and trailing whitespace deleted and
+                   normal redirection characters honored.  This property, known
+                   as "magic open", can often be used to good effect.  A user
+                   could specify a filename of "rsh cat file |", or you could
+                   change certain filenames as needed:
+
+                       $filename =~ s/(.*\.gz)\s*$/gzip -dc < $1|/;
+                       open(my $fh, $filename)
+                           or die "Can't open $filename: $!";
+
+                   Use the three-argument form to open a file with arbitrary
+                   weird characters in it,
+
+                       open(my $fh, "<", $file)
+                           || die "Can't open $file: $!";
+
+                   otherwise it's necessary to protect any leading and trailing
+                   whitespace:
+
+                       $file =~ s#^(\s)#./$1#;
+                       open(my $fh, "< $file\0")
+                           || die "Can't open $file: $!";
+
+                   (this may not work on some bizarre filesystems).  One should
+                   conscientiously choose between the magic and three-argument
+                   form of "open":
+
+                       open(my $in, $ARGV[0]) || die "Can't open $ARGV[0]: $!";
+
+                   will allow the user to specify an argument of the form "rsh
+                   cat file |", but will not work on a filename that happens to
+                   have a trailing space, while
+
+                       open(my $in, "<", $ARGV[0])
+                           || die "Can't open $ARGV[0]: $!";
+
+                   will have exactly the opposite restrictions. (However, some
+                   shells support the syntax "perl your_program.pl <( rsh cat
+                   file )", which produces a filename that can be opened
+                   normally.)
+
+               Invoking C-style "open"
+                   If you want a "real" C open(2), then you should use the
+                   "sysopen" function, which involves no such magic (but uses
+                   different filemodes than Perl "open", which corresponds to C
+                   fopen(3)).  This is another way to protect your filenames
+                   from interpretation.  For example:
+
+                       use IO::Handle;
+                       sysopen(my $fh, $path, O_RDWR|O_CREAT|O_EXCL)
+                           or die "Can't open $path: $!";
+                       $fh->autoflush(1);
+                       print $fh "stuff $$\n";
+                       seek($fh, 0, 0);
+                       print "File contains: ", readline($fh);
+
+                   See "seek" for some details about mixing reading and writing.
+
+               Portability issues
+                   See "open" in perlport.
 
        opendir DIRHANDLE,EXPR
            Opens a directory named EXPR for processing by "readdir", "telldir",
@@ -4029,8 +4160,7 @@ DESCRIPTION
                F  A Perl internal floating-point value (NV) in native format
                D  A float of long-double precision in native format.
                     (Long doubles are available only if your system supports
-                     long double values _and_ if Perl has been compiled to
-                     support those.  Raises an exception otherwise.
+                     long double values. Raises an exception otherwise.
                      Note that there are different long double formats.)
 
                p  A pointer to a null-terminated string.
@@ -4599,7 +4729,7 @@ DESCRIPTION
            of that block.  You can refer to identifiers in other packages than
            the current one by prefixing the identifier with the package name and
            a double colon, as in $SomePack::var or "ThatPack::INPUT_HANDLE".  If
-           package name is omitted, the "main" package as assumed.  That is,
+           package name is omitted, the "main" package is assumed.  That is,
            $::sail is equivalent to $main::sail (as well as to "$main'sail",
            still seen in ancient code, mostly from Perl 4).
 
@@ -4812,6 +4942,17 @@ DESCRIPTION
            Will both leave the sentence as is.  Normally, when accepting literal
            string input from the user, "quotemeta" or "\Q" must be used.
 
+           Beware that if you put literal backslashes (those not inside
+           interpolated variables) between "\Q" and "\E", double-quotish
+           backslash interpolation may lead to confusing results.  If you need
+           to use literal backslashes within "\Q...\E", consult "Gory details of
+           parsing quoted constructs" in perlop.
+
+           Because the result of "\Q STRING \E" has all metacharacters quoted,
+           there is no way to insert a literal "$" or "@" inside a "\Q\E" pair.
+           If protected by "\", "$" will be quoted to become "\\\$"; if not, it
+           is interpreted as the start of an interpolated scalar.
+
            In Perl v5.14, all non-ASCII characters are quoted in
            non-UTF-8-encoded strings, but not quoted in UTF-8 strings.
 
@@ -4833,7 +4974,7 @@ DESCRIPTION
            such as "|" are considered to be word characters.
 
            Otherwise, Perl quotes non-ASCII characters using an adaptation from
-           Unicode (see <http://www.unicode.org/reports/tr31/>).  The only code
+           Unicode (see <https://www.unicode.org/reports/tr31/>).  The only code
            points that are quoted are those that have any of the Unicode
            properties:  Pattern_Syntax, Pattern_White_Space, White_Space,
            Default_Ignorable_Code_Point, or General_Category=Control.
@@ -4913,8 +5054,8 @@ DESCRIPTION
            bytes before the result of the read is appended.
 
            The call is implemented in terms of either Perl's or your system's
-           native fread(3) library function.  To get a true read(2) system call,
-           see sysread.
+           native fread(3) library function, via the PerlIO layers applied to
+           the handle.  To get a true read(2) system call, see sysread.
 
            Note the characters: depending on the status of the filehandle,
            either (8-bit) bytes or characters are read.  By default, all
@@ -5030,8 +5171,8 @@ DESCRIPTION
            list of lines (however you've defined lines with $/ (or
            $INPUT_RECORD_SEPARATOR in English)).  This is the internal function
            implementing the "qx/EXPR/" operator, but you can use it directly.
-           The "qx/EXPR/" operator is discussed in more detail in "I/O
-           Operators" in perlop.  If EXPR is omitted, uses $_.
+           The "qx/EXPR/" operator is discussed in more detail in ""qx/STRING/""
+           in perlop.  If EXPR is omitted, uses $_.
 
        recv SOCKET,SCALAR,LENGTH,FLAGS
            Receives a message on a socket.  Attempts to receive LENGTH
@@ -5141,7 +5282,8 @@ DESCRIPTION
 
        rename OLDNAME,NEWNAME
            Changes the name of a file; an existing file NEWNAME will be
-           clobbered.  Returns true for success, false otherwise.
+           clobbered.  Returns true for success; on failure returns false and
+           sets $!.
 
            Behavior of this function varies wildly depending on your system
            implementation.  For example, it will usually not work across file
@@ -5389,12 +5531,13 @@ DESCRIPTION
        return EXPR
        return
            Returns from a subroutine, "eval", "do FILE", "sort" block or regex
-           eval block (but not a "grep" or "map" block) with the value given in
-           EXPR.  Evaluation of EXPR may be in list, scalar, or void context,
-           depending on how the return value will be used, and the context may
-           vary from one execution to the next (see "wantarray").  If no EXPR is
-           given, returns an empty list in list context, the undefined value in
-           scalar context, and (of course) nothing at all in void context.
+           eval block (but not a "grep", "map", or "do BLOCK" block) with the
+           value given in EXPR.  Evaluation of EXPR may be in list, scalar, or
+           void context, depending on how the return value will be used, and the
+           context may vary from one execution to the next (see "wantarray").
+           If no EXPR is given, returns an empty list in list context, the
+           undefined value in scalar context, and (of course) nothing at all in
+           void context.
 
            (In the absence of an explicit "return", a subroutine, "eval", or "do
            FILE" automatically returns the value of the last expression
@@ -5460,10 +5603,10 @@ DESCRIPTION
        say FILEHANDLE LIST
        say FILEHANDLE
        say LIST
-       say Just like "print", but implicitly appends a newline.  "say LIST" is
-           simply an abbreviation for "{ local $\ = "\n"; print LIST }".  To use
-           FILEHANDLE without a LIST to print the contents of $_ to it, you must
-           use a bareword filehandle like "FH", not an indirect one like $fh.
+       say Just like "print", but implicitly appends a newline at the end of the
+           LIST instead of any value "$\" might have.  To use FILEHANDLE without
+           a LIST to print the contents of $_ to it, you must use a bareword
+           filehandle like "FH", not an indirect one like $fh.
 
            "say" is available only if the "say" feature is enabled or if it is
            prefixed with "CORE::".  The "say" feature is enabled automatically
@@ -5498,7 +5641,7 @@ DESCRIPTION
 
            See perlop for more details on unary operators and the comma
            operator, and perldata for details on evaluating a hash in scalar
-           contex.
+           context.
 
        seek FILEHANDLE,POSITION,WHENCE
            Sets FILEHANDLE's position, just like the fseek(3) call of C "stdio".
@@ -5825,6 +5968,15 @@ DESCRIPTION
            no argument is given.  Returns the integer number of seconds actually
            slept.
 
+           EXPR should be a positive integer. If called with a negative integer,
+           "sleep" does not sleep but instead emits a warning, sets $!
+           ("errno"), and returns zero.
+
+           "sleep 0" is permitted, but a function call to the underlying
+           platform implementation still occurs, with any side effects that may
+           have.  "sleep 0" is therefore not exactly identical to not sleeping
+           at all.
+
            May be interrupted if the process receives a signal such as
            "SIGALRM".
 
@@ -6108,6 +6260,9 @@ DESCRIPTION
 
                my @result = sort { $a <=> $b } grep { $_ == $_ } @input;
 
+           In this version of perl, the "sort" function is implemented via the
+           mergesort algorithm.
+
        splice ARRAY,OFFSET,LENGTH,LIST
        splice ARRAY,OFFSET,LENGTH
        splice ARRAY,OFFSET
@@ -6176,16 +6331,15 @@ DESCRIPTION
            If PATTERN matches the empty string, the EXPR is split at the match
            position (between characters).  As an example, the following:
 
-               print join(':', split(/b/, 'abc')), "\n";
+               my @x = split(/b/, "abc"); # ("a", "c")
 
-           uses the "b" in 'abc' as a separator to produce the output "a:c".
+           uses the "b" in 'abc' as a separator to produce the list ("a", "c").
            However, this:
 
-               print join(':', split(//, 'abc')), "\n";
+               my @x = split(//, "abc"); # ("a", "b", "c")
 
-           uses empty string matches as separators to produce the output
-           "a:b:c"; thus, the empty string may be used to split EXPR into a list
-           of its component characters.
+           uses empty string matches as separators; thus, the empty string may
+           be used to split EXPR into a list of its component characters.
 
            As a special case for "split", the empty pattern given in match
            operator syntax ("//") specifically matches the empty string, which
@@ -6205,16 +6359,25 @@ DESCRIPTION
            before splitting occurs, and the PATTERN is instead treated as if it
            were "/\s+/"; in particular, this means that any contiguous
            whitespace (not just a single space character) is used as a
-           separator.  However, this special treatment can be avoided by
-           specifying the pattern "/ /" instead of the string " ", thereby
-           allowing only a single space character to be a separator.  In earlier
-           Perls this special case was restricted to the use of a plain " " as
-           the pattern argument to split; in Perl 5.18.0 and later this special
-           case is triggered by any expression which evaluates to the simple
-           string " ".
+           separator.
+
+               my @x = split(" ", "  Quick brown fox\n");
+               # ("Quick", "brown", "fox")
+
+               my @x = split(" ", "RED\tGREEN\tBLUE");
+               # ("RED", "GREEN", "BLUE")
+
+           Using split in this fashion is very similar to how "qw//" works.
+
+           However, this special treatment can be avoided by specifying the
+           pattern "/ /" instead of the string " ", thereby allowing only a
+           single space character to be a separator.  In earlier Perls this
+           special case was restricted to the use of a plain " " as the pattern
+           argument to split; in Perl 5.18.0 and later this special case is
+           triggered by any expression which evaluates to the simple string " ".
 
            As of Perl 5.28, this special-cased whitespace splitting works as
-           expected in the scope of "use feature 'unicode_strings". In previous
+           expected in the scope of "use feature 'unicode_strings'". In previous
            versions, and outside the scope of that feature, it exhibits "The
            "Unicode Bug"" in perlunicode: characters that are whitespace
            according to Unicode rules but not according to ASCII rules can be
@@ -6231,18 +6394,10 @@ DESCRIPTION
            zero times, producing a maximum of one field (namely, the entire
            value of EXPR).  For instance:
 
-               print join(':', split(//, 'abc', 1)), "\n";
-
-           produces the output "abc", and this:
-
-               print join(':', split(//, 'abc', 2)), "\n";
-
-           produces the output "a:bc", and each of these:
-
-               print join(':', split(//, 'abc', 3)), "\n";
-               print join(':', split(//, 'abc', 4)), "\n";
-
-           produces the output "a:b:c".
+               my @x = split(//, "abc", 1); # ("abc")
+               my @x = split(//, "abc", 2); # ("a", "bc")
+               my @x = split(//, "abc", 3); # ("a", "b", "c")
+               my @x = split(//, "abc", 4); # ("a", "b", "c")
 
            If LIMIT is negative, it is treated as if it were instead arbitrarily
            large; as many fields as possible are produced.
@@ -6254,13 +6409,13 @@ DESCRIPTION
            to be trailing (and are thus stripped in this case).  Thus, the
            following:
 
-               print join(':', split(/,/, 'a,b,c,,,')), "\n";
+               my @x = split(/,/, "a,b,c,,,"); # ("a", "b", "c")
 
-           produces the output "a:b:c", but the following:
+           produces only a three element list.
 
-               print join(':', split(/,/, 'a,b,c,,,', -1)), "\n";
+               my @x = split(/,/, "a,b,c,,,", -1); # ("a", "b", "c", "", "", "")
 
-           produces the output "a:b:c:::".
+           produces a six element list.
 
            In time-critical applications, it is worthwhile to avoid splitting
            into more fields than necessary.  Thus, when assigning to a list, if
@@ -6276,23 +6431,21 @@ DESCRIPTION
            An empty leading field is produced when there is a positive-width
            match at the beginning of EXPR.  For instance:
 
-               print join(':', split(/ /, ' abc')), "\n";
+               my @x = split(/ /, " abc"); # ("", "abc")
 
-           produces the output ":abc".  However, a zero-width match at the
+           splits into two elements.  However, a zero-width match at the
            beginning of EXPR never produces an empty field, so that:
 
-               print join(':', split(//, ' abc'));
+               my @x = split(//, " abc"); # (" ", "a", "b", "c")
 
-           produces the output " :a:b:c" (rather than ": :a:b:c").
+           splits into four elements instead of five.
 
            An empty trailing field, on the other hand, is produced when there is
            a match at the end of EXPR, regardless of the length of the match (of
            course, unless a non-zero LIMIT is given explicitly, such fields are
            removed, as in the last example).  Thus:
 
-               print join(':', split(//, ' abc', -1)), "\n";
-
-           produces the output " :a:b:c:".
+               my @x = split(//, " abc", -1); # (" ", "a", "b", "c", "")
 
            If the PATTERN contains capturing groups, then for each separator, an
            additional field is produced for each substring captured by a group
@@ -6305,20 +6458,20 @@ DESCRIPTION
            list context (each returned list is provided in the associated
            comment):
 
-               split(/-|,/, "1-10,20", 3)
-               # ('1', '10', '20')
+               my @x = split(/-|,/    , "1-10,20", 3);
+               # ("1", "10", "20")
 
-               split(/(-|,)/, "1-10,20", 3)
-               # ('1', '-', '10', ',', '20')
+               my @x = split(/(-|,)/  , "1-10,20", 3);
+               # ("1", "-", "10", ",", "20")
 
-               split(/-|(,)/, "1-10,20", 3)
-               # ('1', undef, '10', ',', '20')
+               my @x = split(/-|(,)/  , "1-10,20", 3);
+               # ("1", undef, "10", ",", "20")
 
-               split(/(-)|,/, "1-10,20", 3)
-               # ('1', '-', '10', undef, '20')
+               my @x = split(/(-)|,/  , "1-10,20", 3);
+               # ("1", "-", "10", undef, "20")
 
-               split(/(-)|(,)/, "1-10,20", 3)
-               # ('1', '-', undef, '10', undef, ',', '20')
+               my @x = split(/(-)|(,)/, "1-10,20", 3);
+               # ("1", "-", undef, "10", undef, ",", "20")
 
        sprintf FORMAT, LIST
            Returns a string formatted by the usual "printf" conventions of the C
@@ -6579,8 +6732,13 @@ DESCRIPTION
                               64-bit integers)
                   t           interpret integer as C type "ptrdiff_t" on Perl
                               5.14 or later
-                  z           interpret integer as C type "size_t" on Perl 5.14
-                              or later
+                  z           interpret integer as C types "size_t" or
+                              "ssize_t" on Perl 5.14 or later
+
+               Note that, in general, using the "l" modifier (for example, when
+               writing "%ld" or "%lu" instead of "%d" and "%u") is unnecessary
+               when used from Perl code.  Moreover, it may be harmful, for
+               example on Windows 64-bit where a long is 32-bits.
 
                As of 5.14, none of these raises an exception if they are not
                supported on your platform.  However, if warnings are enabled, a
@@ -6884,6 +7042,12 @@ DESCRIPTION
            dummy placeholder.  However, since initialization of state variables
            in such lists is currently not possible this would serve no purpose.
 
+           Redeclaring a variable in the same scope or statement will "shadow"
+           the previous declaration, creating a new instance and preventing
+           access to the previous one. This is usually undesired and, if
+           warnings are enabled, will result in a warning in the "shadow"
+           category.
+
            "state" is available only if the "state" feature is enabled or if it
            is prefixed with "CORE::".  The "state" feature is enabled
            automatically with a "use v5.10" (or higher) declaration in the
@@ -7049,6 +7213,15 @@ DESCRIPTION
 
            Returns true on success and "undef" otherwise.
 
+           PerlIO layers will be applied to the handle the same way they would
+           in an "open" call that does not specify layers. That is, the current
+           value of "${^OPEN}" as set by the open pragma in a lexical scope, or
+           the "-C" commandline option or "PERL_UNICODE" environment variable in
+           the main program scope, falling back to the platform defaults as
+           described in "Defaults and how to override them" in PerlIO. If you
+           want to remove any layers that may transform the byte stream, use
+           "binmode" after opening it.
+
            The possible values and flag bits of the MODE parameter are system-
            dependent; they are available via the standard module "Fcntl".  See
            the documentation of your operating system's open(2) syscall to see
@@ -7087,6 +7260,11 @@ DESCRIPTION
            that takes away the user's option to have a more permissive umask.
            Better to omit it.  See "umask" for more on this.
 
+           This function has no direct relation to the usage of "sysread",
+           "syswrite", or "sysseek".  A handle opened with this function can be
+           used with buffered IO just as one opened with "open" can be used with
+           unbuffered IO.
+
            Note that under Perls older than 5.8.0, "sysopen" depends on the
            fdopen(3) C library function.  On many Unix systems, fdopen(3) is
            known to fail when file descriptors exceed a certain value, typically
@@ -7101,14 +7279,15 @@ DESCRIPTION
        sysread FILEHANDLE,SCALAR,LENGTH,OFFSET
        sysread FILEHANDLE,SCALAR,LENGTH
            Attempts to read LENGTH bytes of data into variable SCALAR from the
-           specified FILEHANDLE, using read(2).  It bypasses buffered IO, so
-           mixing this with other kinds of reads, "print", "write", "seek",
-           "tell", or "eof" can cause confusion because the perlio or stdio
-           layers usually buffer data.  Returns the number of bytes actually
-           read, 0 at end of file, or undef if there was an error (in the latter
-           case $! is also set).  SCALAR will be grown or shrunk so that the
-           last byte actually read is the last byte of the scalar after the
-           read.
+           specified FILEHANDLE, using read(2).  It bypasses any PerlIO layers
+           including buffered IO (but is affected by the presence of the ":utf8"
+           layer as described later), so mixing this with other kinds of reads,
+           "print", "write", "seek", "tell", or "eof" can cause confusion
+           because the ":perlio" or ":crlf" layers usually buffer data.  Returns
+           the number of bytes actually read, 0 at end of file, or undef if
+           there was an error (in the latter case $! is also set).  SCALAR will
+           be grown or shrunk so that the last byte actually read is the last
+           byte of the scalar after the read.
 
            An OFFSET may be specified to place the read data at some place in
            the string other than the beginning.  A negative OFFSET specifies
@@ -7235,14 +7414,15 @@ DESCRIPTION
        syswrite FILEHANDLE,SCALAR
            Attempts to write LENGTH bytes of data from variable SCALAR to the
            specified FILEHANDLE, using write(2).  If LENGTH is not specified,
-           writes whole SCALAR.  It bypasses buffered IO, so mixing this with
-           reads (other than "sysread)"), "print", "write", "seek", "tell", or
-           "eof" may cause confusion because the perlio and stdio layers usually
-           buffer data.  Returns the number of bytes actually written, or
-           "undef" if there was an error (in this case the errno variable $! is
-           also set).  If the LENGTH is greater than the data available in the
-           SCALAR after the OFFSET, only as much data as is available will be
-           written.
+           writes whole SCALAR.  It bypasses any PerlIO layers including
+           buffered IO (but is affected by the presence of the ":utf8" layer as
+           described later), so mixing this with reads (other than "sysread)"),
+           "print", "write", "seek", "tell", or "eof" may cause confusion
+           because the ":perlio" and ":crlf" layers usually buffer data.
+           Returns the number of bytes actually written, or "undef" if there was
+           an error (in this case the errno variable $! is also set).  If the
+           LENGTH is greater than the data available in the SCALAR after the
+           OFFSET, only as much data as is available will be written.
 
            An OFFSET may be specified to write the data from some part of the
            string other than the beginning.  A negative OFFSET specifies writing
@@ -7888,10 +8068,7 @@ DESCRIPTION
            If the string happens to be encoded as UTF-8 internally (and thus has
            the UTF8 flag set), "vec" tries to convert it to use a one-byte-per-
            character internal representation. However, if the string contains
-           characters with values of 256 or higher, that conversion will fail,
-           and a deprecation message will be raised.  In that situation, "vec"
-           will operate on the underlying buffer regardless, in its internal
-           UTF-8 representation.  In Perl 5.32, this will be a fatal error.
+           characters with values of 256 or higher, a fatal error will occur.
 
            Strings created with "vec" can also be manipulated with the logical
            operators "|", "&", "^", and "~".  These operators will assume a bit

@@ -69,8 +69,8 @@ OPTIONS
          The -w option normally assumes the input attribute value is a string.
          Specifying the -x option causes xattr to expect the input in
          hexadecimal (whitespace is ignored).  The xxd(1) command can be used to
-         create hexadecimal representations from exising binary data, to pass to
-         xattr.
+         create hexadecimal representations from existing binary data, to pass
+         to xattr.
 
 EXIT STATUS
      The xattr command exits with zero status on success.  On error, non-zero is

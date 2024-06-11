@@ -2,7 +2,7 @@ PERLINTRO(1)            Perl Programmers Reference Guide            PERLINTRO(1)
 
 
 NAME
-       perlintro -- a brief introduction and overview of Perl
+       perlintro - a brief introduction and overview of Perl
 
 DESCRIPTION
        This document is intended to give you a quick overview of the Perl
@@ -238,8 +238,8 @@ DESCRIPTION
 
            You can get at lists of keys and values with "keys()" and "values()".
 
-            my @fruits = keys %fruit_colors;
-            my @colors = values %fruit_colors;
+            my @fruits = keys %fruit_color;
+            my @colors = values %fruit_color;
 
            Hashes have no particular internal order, though you can sort the
            keys and loop through them.
@@ -442,7 +442,7 @@ DESCRIPTION
        Miscellaneous
             =   assignment
             .   string concatenation
-            x   string multiplication
+            x   string multiplication (repeats strings)
             ..  range operator (creates a list of numbers or strings)
 
        Many operators can be combined with a "=" as follows:

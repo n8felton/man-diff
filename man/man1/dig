@@ -13,12 +13,12 @@ SYNOPSIS
        dig [global-queryopt...] [query...]
 
 DESCRIPTION
-       dig (domain information groper) is a flexible tool for interrogating DNS
-       name servers. It performs DNS lookups and displays the answers that are
-       returned from the name server(s) that were queried. Most DNS
-       administrators use dig to troubleshoot DNS problems because of its
-       flexibility, ease of use and clarity of output. Other lookup tools tend
-       to have less functionality than dig.
+       dig is a flexible tool for interrogating DNS name servers. It performs
+       DNS lookups and displays the answers that are returned from the name
+       server(s) that were queried. Most DNS administrators use dig to
+       troubleshoot DNS problems because of its flexibility, ease of use and
+       clarity of output. Other lookup tools tend to have less functionality
+       than dig.
 
        Although dig is normally used with command-line arguments, it also has a
        batch mode of operation for reading lookup requests from a file. A brief

@@ -41,8 +41,12 @@ DESCRIPTION
        implementation.  However, for earlier releases or for better control, use
        Unicode::Collate.  There are actually two slightly different types of
        UTF-8 locales: one for Turkic languages and one for everything else.
-       Starting in Perl v5.30, Perl seamlessly handles both types; previously
-       only the non-Turkic one was supported.
+
+       Starting in Perl v5.30, Perl detects Turkic locales by their behaviour,
+       and seamlessly handles both types; previously only the non-Turkic one was
+       supported.  The name of the locale is ignored, if your system has a
+       "tr_TR.UTF-8" locale and it doesn't behave like a Turkic locale, perl
+       will treat it like a non-Turkic locale.
 
        Perl continues to support the old non UTF-8 locales as well.  There are
        currently no UTF-8 locales for EBCDIC platforms.
@@ -287,7 +291,7 @@ USING LOCALES
         use locale ':!ctype';
         use locale ':not_ctype';
 
-       both of which mean to enable locale awarness of all categories but
+       both of which mean to enable locale awareness of all categories but
        "LC_CTYPE".  Only one category argument may be specified in a
        "use locale" if it is of the negated form.
 
@@ -320,7 +324,9 @@ USING LOCALES
        get paused by the operating system, and another started, that thread will
        not have the locale it is expecting.  On some platforms, there can be a
        race leading to segfaults if two threads call this function nearly
-       simultaneously.
+       simultaneously.  This warning does not apply on unthreaded builds, or on
+       perls where "${^SAFE_LOCALES}" exists and is non-zero; namely Perl 5.28
+       and later unthreaded or compiled to be locale-thread-safe.
 
        You can switch locales as often as you wish at run time with the
        "POSIX::setlocale()" function:
@@ -387,8 +393,8 @@ USING LOCALES
        Note that when a form of "use locale" that doesn't include all categories
        is specified, Perl ignores the excluded categories.
 
-       If "set_locale()" fails for some reason (for example, an attempt to set
-       to a locale unknown to the system), the locale for the category is not
+       If "setlocale()" fails for some reason (for example, an attempt to set to
+       a locale unknown to the system), the locale for the category is not
        changed, and the function returns "undef".
 
        Starting in Perl 5.28, on multi-threaded perls compiled on systems that
@@ -443,7 +449,7 @@ USING LOCALES
 
        The initial program is started up using the locale specified from the
        environment, as currently, described in "ENVIRONMENT".   All newly
-       created threads start with "LC_ALL" set to "C">.  Each thread may use
+       created threads start with "LC_ALL" set to "C".  Each thread may use
        "POSIX::setlocale()" to query or switch its locale at any time, without
        affecting any other thread.  All locale-dependent operations
        automatically use their thread's locale.
@@ -898,14 +904,14 @@ LOCALE CATEGORIES
        use "\w" with the "/a" regular expression modifier.  See "SECURITY".
 
    Category "LC_NUMERIC": Numeric Formatting
-       After a proper "POSIX::setlocale()" call, and within the scope of of a
-       "use locale" form that includes numerics, Perl obeys the "LC_NUMERIC"
-       locale information, which controls an application's idea of how numbers
-       should be formatted for human readability.  In most implementations the
-       only effect is to change the character used for the decimal
-       point--perhaps from "."  to ",".  The functions aren't aware of such
-       niceties as thousands separation and so on. (See "The localeconv
-       function" if you care about these things.)
+       After a proper "POSIX::setlocale()" call, and within the scope of a "use
+       locale" form that includes numerics, Perl obeys the "LC_NUMERIC" locale
+       information, which controls an application's idea of how numbers should
+       be formatted for human readability.  In most implementations the only
+       effect is to change the character used for the decimal point--perhaps
+       from "."  to ",".  The functions aren't aware of such niceties as
+       thousands separation and so on. (See "The localeconv function" if you
+       care about these things.)
 
         use POSIX qw(strtod setlocale LC_NUMERIC);
         use locale;
@@ -1278,7 +1284,7 @@ NOTES
        The Unicode CLDR project extracts the POSIX portion of many of its
        locales, available at
 
-         http://unicode.org/Public/cldr/2.0.1/
+         https://unicode.org/Public/cldr/2.0.1/
 
        (Newer versions of CLDR require you to compute the POSIX data yourself.
        See <http://unicode.org/Public/cldr/latest/>.)
@@ -1355,10 +1361,10 @@ Unicode and UTF-8
        The only multi-byte (or wide character) locale that Perl is ever likely
        to support is UTF-8.  This is due to the difficulty of implementation,
        the fact that high quality UTF-8 locales are now published for every area
-       of the world (<http://unicode.org/Public/cldr/2.0.1/> for ones that are
+       of the world (<https://unicode.org/Public/cldr/2.0.1/> for ones that are
        already set-up, but from an earlier version;
-       <http://unicode.org/Public/cldr/latest/> for the most up-to-date, but you
-       have to extract the POSIX information yourself), and that failing all
+       <https://unicode.org/Public/cldr/latest/> for the most up-to-date, but
+       you have to extract the POSIX information yourself), and that failing all
        that you can use the Encode module to translate to/from your locale.  So,
        you'll have to do one of those things if you're using one of these
        locales, such as Big5 or Shift JIS.  For UTF-8 locales, in Perls (pre

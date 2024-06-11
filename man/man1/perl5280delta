@@ -17,8 +17,8 @@ Core Enhancements
 
    "delete" on key/value hash slices
        "delete" can now be used on key/value hash slices, returning the keys
-       along with the deleted values.  [perl #131328]
-       <https://rt.perl.org/Ticket/Display.html?id=131328>
+       along with the deleted values.  [GH #15982]
+       <https://github.com/Perl/perl5/issues/15982>
 
    Experimentally, there are now alphabetic synonyms for some regular expression
        assertions
@@ -94,7 +94,7 @@ Core Enhancements
            system doesn't provide the "unlinkat()", "renameat()" and
            "fchmodat()" functions, the final rename step may fail.
 
-       [perl #127663] <https://rt.perl.org/Public/Bug/Display.html?id=127663>
+       [GH #15216] <https://github.com/Perl/perl5/issues/15216>
 
    Initialisation of aggregate state variables
        A persistent lexical array or hash variable can now be initialized, by an
@@ -176,19 +176,18 @@ Security
    [CVE-2017-12837] Heap buffer overflow in regular expression compiler
        Compiling certain regular expression patterns with the case-insensitive
        modifier could cause a heap buffer overflow and crash perl.  This has now
-       been fixed.  [perl #131582]
-       <https://rt.perl.org/Public/Bug/Display.html?id=131582>
+       been fixed.  [GH #16021] <https://github.com/Perl/perl5/issues/16021>
 
    [CVE-2017-12883] Buffer over-read in regular expression parser
        For certain types of syntax error in a regular expression pattern, the
        error message could either contain the contents of a random, possibly
        large, chunk of memory, or could crash perl.  This has now been fixed.
-       [perl #131598] <https://rt.perl.org/Public/Bug/Display.html?id=131598>
+       [GH #16025] <https://github.com/Perl/perl5/issues/16025>
 
    [CVE-2017-12814] $ENV{$key} stack buffer overflow on Windows
        A possible stack buffer overflow in the %ENV code on Windows has been
        fixed by removing the buffer completely since it was superfluous anyway.
-       [perl #131665] <https://rt.perl.org/Public/Bug/Display.html?id=131665>
+       [GH #16051] <https://github.com/Perl/perl5/issues/16051>
 
    Default Hash Function Change
        Perl 5.28.0 retires various older hash functions which are not viewed as
@@ -280,8 +279,8 @@ Incompatible Changes
 
    Backslash no longer escapes colon in PATH for the "-S" switch
        Previously the "-S" switch incorrectly treated backslash ("\") as an
-       escape for colon when traversing the "PATH" environment variable.  [perl
-       #129183] <https://rt.perl.org/Ticket/Display.html?id=129183>
+       escape for colon when traversing the "PATH" environment variable.  [GH
+       #15584] <https://github.com/Perl/perl5/issues/15584>
 
    the -DH (DEBUG_H) misfeature has been removed
        On a perl built with debugging support, the "H" flag to the "-D"
@@ -311,8 +310,8 @@ Incompatible Changes
        spellings, and they were documented as not being portable beyond Perl
        5.8.  These subpragmata have now been deleted, and any attempt to use
        them is an error.  The sort pragma otherwise remains, and the algorithm-
-       neutral "stable" subpragma can be used to control sorting behaviour.
-       [perl #119635] <https://rt.perl.org/Ticket/Display.html?id=119635>
+       neutral "stable" subpragma can be used to control sorting behaviour.  [GH
+       #13234] <https://github.com/Perl/perl5/issues/13234>
 
    Over-radix digits in floating point literals
        Octal and binary floating point literals used to permit any hexadecimal
@@ -363,7 +362,7 @@ Deprecations
    hostname() won't accept arguments in Perl 5.32
        Passing arguments to "Sys::Hostname::hostname()" was already deprecated,
        but didn't have a removal date.  This has now been scheduled for Perl
-       5.32.  [perl #124349] <https://rt.perl.org/Ticket/Display.html?id=124349>
+       5.32.  [GH #14662] <https://github.com/Perl/perl5/issues/14662>
 
    Module removals
        The following modules will be removed from the core distribution in a
@@ -443,12 +442,11 @@ Performance Enhancements
        •   Various integer-returning ops are now more efficient in
            scalar/boolean context.
 
-       •   Slightly improved performance when parsing stash names.  [perl
-           #129990] <https://rt.perl.org/Public/Bug/Display.html?id=129990>
+       •   Slightly improved performance when parsing stash names.  [GH #15689]
+           <https://github.com/Perl/perl5/issues/15689>
 
        •   Calls to "require" for an already loaded module are now slightly
-           faster.  [perl #132171]
-           <https://rt.perl.org/Public/Bug/Display.html?id=132171>
+           faster.  [GH #16175] <https://github.com/Perl/perl5/issues/16175>
 
        •   The performance of pattern matching "[[:ascii:]]" and "[[:^ascii:]]"
            has been improved significantly except on EBCDIC platforms.
@@ -524,13 +522,13 @@ Modules and Pragmata
 
            Carp, when generating stack traces, now attempts to work around
            longstanding bugs resulting from Perl's non-reference-counted stack.
-           [perl #52610] <https://rt.perl.org/Ticket/Display.html?id=52610>
+           [GH #9282] <https://github.com/Perl/perl5/issues/9282>
 
            Carp has been modified to avoid assuming that objects cannot be
            overloaded without the overload module loaded (this can happen with
            objects created by XS modules).  Previously, infinite recursion would
-           result if an XS-defined overload method itself called Carp.  [perl
-           #132828] <https://rt.perl.org/Ticket/Display.html?id=132828>
+           result if an XS-defined overload method itself called Carp.  [GH
+           #16407] <https://github.com/Perl/perl5/issues/16407>
 
            Carp now avoids using "overload::StrVal", partly because older
            versions of overload (included with perl 5.14 and earlier) load
@@ -552,12 +550,12 @@ Modules and Pragmata
 
        •   Data::Dumper has been upgraded from version 2.167 to 2.170.
 
-           Quoting of glob names now obeys the Useqq option [perl #119831]
-           <https://rt.perl.org/Ticket/Display.html?id=119831>.
+           Quoting of glob names now obeys the Useqq option [GH #13274]
+           <https://github.com/Perl/perl5/issues/13274>.
 
            Attempts to set an option to "undef" through a combined getter/setter
-           method are no longer mistaken for getter calls [perl #113090]
-           <https://rt.perl.org/Ticket/Display.html?id=113090>.
+           method are no longer mistaken for getter calls [GH #12135]
+           <https://github.com/Perl/perl5/issues/12135>.
 
        •   Devel::Peek has been upgraded from version 1.26 to 1.27.
 
@@ -577,8 +575,8 @@ Modules and Pragmata
        •   DynaLoader has been upgraded from version 1.42 to 1.45.
 
            Its documentation now shows the use of "__PACKAGE__" and direct
-           object syntax [perl #132247]
-           <https://rt.perl.org/Ticket/Display.html?id=132247>.
+           object syntax [GH #16190]
+           <https://github.com/Perl/perl5/issues/16190>.
 
        •   Encode has been upgraded from version 2.88 to 2.97.
 
@@ -616,8 +614,8 @@ Modules and Pragmata
        •   File::Copy has been upgraded from version 2.32 to 2.33.
 
            It will now use the sub-second precision variant of utime() supplied
-           by Time::HiRes where available.  [perl #132401]
-           <https://rt.perl.org/Ticket/Display.html?id=132401>.
+           by Time::HiRes where available.  [GH #16225]
+           <https://github.com/Perl/perl5/issues/16225>.
 
        •   File::Fetch has been upgraded from version 0.52 to 0.56.
 
@@ -638,12 +636,12 @@ Modules and Pragmata
        •   GDBM_File has been upgraded from version 1.15 to 1.17.
 
            Its documentation now explains that "each" and "delete" don't mix in
-           hashes tied to this module [perl #117449]
-           <https://rt.perl.org/Ticket/Display.html?id=117449>.
+           hashes tied to this module [GH #12894]
+           <https://github.com/Perl/perl5/issues/12894>.
 
            It will now retry opening with an acceptable block size if asking
-           gdbm to default the block size failed [perl #119623]
-           <https://rt.perl.org/Ticket/Display.html?id=119623>.
+           gdbm to default the block size failed [GH #13232]
+           <https://github.com/Perl/perl5/issues/13232>.
 
        •   Getopt::Long has been upgraded from version 2.49 to 2.5.
 
@@ -658,8 +656,8 @@ Modules and Pragmata
            always returning "".
 
            It now sets the UTF-8 flag in its returned scalar if the string
-           contains legal non-ASCII UTF-8, and the locale is UTF-8 [perl
-           #127288] <https://rt.perl.org/Ticket/Display.html?id=127288>.
+           contains legal non-ASCII UTF-8, and the locale is UTF-8 [GH #15131]
+           <https://github.com/Perl/perl5/issues/15131>.
 
            This update also fixes a bug in which the underlying locale was
            ignored for the "RADIXCHAR" (always was returned as a dot) and the
@@ -724,8 +722,8 @@ Modules and Pragmata
            A title for the HTML document will now be automatically generated by
            default from a "NAME" section in the POD document, as it used to be
            before the module was rewritten to use Pod::Simple::XHTML to do the
-           core of its job [perl #110520]
-           <https://rt.perl.org/Ticket/Display.html?id=110520>.
+           core of its job [GH #11954]
+           <https://github.com/Perl/perl5/issues/11954>.
 
        •   Pod::Perldoc has been upgraded from version 3.28 to 3.2801.
 
@@ -770,8 +768,8 @@ Modules and Pragmata
 
            The documentation now better describes the problems that arise when
            returning values from threads, and no longer warns about creating
-           threads in "BEGIN" blocks.  [perl #96538]
-           <https://rt.perl.org/Ticket/Display.html?id=96538>
+           threads in "BEGIN" blocks.  [GH #11563]
+           <https://github.com/Perl/perl5/issues/11563>
 
        •   threads::shared has been upgraded from version 1.56 to 1.58.
 
@@ -813,16 +811,16 @@ Modules and Pragmata
        •   warnings has been upgraded from version 1.37 to 1.42.
 
            It now includes new functions with names ending in "_at_level",
-           allowing callers to specify the exact call frame.  [perl #132468]
-           <https://rt.perl.org/Ticket/Display.html?id=132468>
+           allowing callers to specify the exact call frame.  [GH #16257]
+           <https://github.com/Perl/perl5/issues/16257>
 
        •   XS::Typemap has been upgraded from version 0.15 to 0.16.
 
        •   XSLoader has been upgraded from version 0.27 to 0.30.
 
            Its documentation now shows the use of "__PACKAGE__", and direct
-           object syntax for example "DynaLoader" usage [perl #132247]
-           <https://rt.perl.org/Ticket/Display.html?id=132247>.
+           object syntax for example "DynaLoader" usage [GH #16190]
+           <https://github.com/Perl/perl5/issues/16190>.
 
            Platforms that use "mod2fname" to edit the names of loadable
            libraries now look for bootstrap (.bs) files under the correct, non-
@@ -859,8 +857,8 @@ Documentation
        perldebguts
 
        •   The description of the conditions under which "DB::sub()" will be
-           called has been clarified.  [perl #131672]
-           <https://rt.perl.org/Ticket/Display.html?id=131672>
+           called has been clarified.  [GH #16055]
+           <https://github.com/Perl/perl5/issues/16055>
 
        perldiag
 
@@ -911,22 +909,21 @@ Documentation
        perlfunc
 
        •   There is now a note that warnings generated by built-in functions are
-           documented in perldiag and warnings.  [perl #116080]
-           <https://rt.perl.org/Ticket/Display.html?id=116080>
+           documented in perldiag and warnings.  [GH #12642]
+           <https://github.com/Perl/perl5/issues/12642>
 
        •   The documentation for the "exists" operator no longer says that
            autovivification behaviour "may be fixed in a future release".  We've
-           determined that we're not going to change the default behaviour.
-           [perl #127712] <https://rt.perl.org/Ticket/Display.html?id=127712>
+           determined that we're not going to change the default behaviour.  [GH
+           #15231] <https://github.com/Perl/perl5/issues/15231>
 
        •   A couple of small details in the documentation for the "bless"
-           operator have been clarified.  [perl #124428]
-           <https://rt.perl.org/Ticket/Display.html?id=124428>
+           operator have been clarified.  [GH #14684]
+           <https://github.com/Perl/perl5/issues/14684>
 
        •   The description of @INC hooks in the documentation for "require" has
            been corrected to say that filter subroutines receive a useless first
-           argument.  [perl #115754]
-           <https://rt.perl.org/Ticket/Display.html?id=115754>
+           argument.  [GH #12569] <https://github.com/Perl/perl5/issues/12569>
 
        •   The documentation of "ref" has been rewritten for clarity.
 
@@ -935,15 +932,15 @@ Documentation
 
        •   The documentation of "warn" has been updated to reflect that since
            Perl 5.14 it has treated complex exception objects in a manner
-           equivalent to "die".  [perl #121372]
-           <https://rt.perl.org/Ticket/Display.html?id=121372>
+           equivalent to "die".  [GH #13641]
+           <https://github.com/Perl/perl5/issues/13641>
 
        •   The documentation of "die" and "warn" has been revised for clarity.
 
        •   The documentation of "each" has been improved, with a slightly more
            explicit description of the sharing of iterator state, and with
-           caveats regarding the fragility of while-each loops.  [perl #132644]
-           <https://rt.perl.org/Ticket/Display.html?id=132644>
+           caveats regarding the fragility of while-each loops.  [GH #16334]
+           <https://github.com/Perl/perl5/issues/16334>
 
        •   Clarification to "require" was added to explain the differences
            between
@@ -973,24 +970,23 @@ Documentation
 
        •   The documentation about "DESTROY" methods has been corrected,
            updated, and revised, especially in regard to how they interact with
-           exceptions.  [perl #122753]
-           <https://rt.perl.org/Ticket/Display.html?id=122753>
+           exceptions.  [GH #14083] <https://github.com/Perl/perl5/issues/14083>
 
        perlop
 
        •   The description of the "x" operator in perlop has been clarified.
-           [perl #132460] <https://rt.perl.org/Ticket/Display.html?id=132460>
+           [GH #16253] <https://github.com/Perl/perl5/issues/16253>
 
        •   perlop has been updated to note that "qw"'s whitespace rules differ
            from that of "split"'s in that only ASCII whitespace is used.
 
        •   The general explanation of operator precedence and associativity has
-           been corrected and clarified.  [perl #127391]
-           <https://rt.perl.org/Ticket/Display.html?id=127391>
+           been corrected and clarified.  [GH #15153]
+           <https://github.com/Perl/perl5/issues/15153>
 
        •   The documentation for the "\" referencing operator now explains the
-           unusual context that it supplies to its operand.  [perl #131061]
-           <https://rt.perl.org/Ticket/Display.html?id=131061>
+           unusual context that it supplies to its operand.  [GH #15932]
+           <https://github.com/Perl/perl5/issues/15932>
 
        perlrequick
 
@@ -1002,13 +998,13 @@ Documentation
 
        perlrun
 
-       •   Clarify the differences between -M and -m.  [perl #131518]
-           <https://rt.perl.org/Ticket/Display.html?id=131518>
+       •   Clarify the differences between -M and -m.  [GH #15998]
+           <https://github.com/Perl/perl5/issues/15998>
 
        perlsec
 
        •   The documentation about set-id scripts has been updated and revised.
-           [perl #74142] <https://rt.perl.org/Ticket/Display.html?id=74142>
+           [GH #10289] <https://github.com/Perl/perl5/issues/10289>
 
        •   A section about using "sudo" to run Perl scripts has been added.
 
@@ -1020,7 +1016,7 @@ Documentation
 
        •   The means to disambiguate between code blocks and hash constructors,
            already documented in perlref, are now documented in perlsyn too.
-           [perl #130958] <https://rt.perl.org/Ticket/Display.html?id=130958>
+           [GH #15918] <https://github.com/Perl/perl5/issues/15918>
 
        perluniprops
 
@@ -1043,8 +1039,8 @@ Documentation
 
        •   In various places, improve the documentation of the special cases in
            the condition expression of a while loop, such as implicit "defined"
-           and assignment to $_.  [perl #132644]
-           <https://rt.perl.org/Ticket/Display.html?id=132644>
+           and assignment to $_.  [GH #16334]
+           <https://github.com/Perl/perl5/issues/16334>
 
 Diagnostics
        The following additions or changes have been made to diagnostic output,
@@ -1063,13 +1059,13 @@ Diagnostics
        •   Can't "goto" into a binary or list expression
 
            Use of "goto" to jump into the parameter of a binary or list operator
-           has been prohibited, to prevent crashes and stack corruption.  [perl
-           #130936] <https://rt.perl.org/Ticket/Display.html?id=130936>
+           has been prohibited, to prevent crashes and stack corruption.  [GH
+           #15914] <https://github.com/Perl/perl5/issues/15914>
 
            You may only enter the first argument of an operator that takes a
            fixed number of arguments, since this is a case that will not cause
-           stack corruption.  [perl #132854]
-           <https://rt.perl.org/Ticket/Display.html?id=132854>
+           stack corruption.  [GH #16415]
+           <https://github.com/Perl/perl5/issues/16415>
 
        New Warnings
 
@@ -1086,13 +1082,13 @@ Diagnostics
 
    Changes to Existing Diagnostics
        •   A false-positive warning that was issued when using a numerically-
-           quantified sub-pattern in a recursive regex has been silenced. [perl
-           #131868] <https://rt.perl.org/Public/Bug/Display.html?id=131868>
+           quantified sub-pattern in a recursive regex has been silenced. [GH
+           #16106] <https://github.com/Perl/perl5/issues/16106>
 
        •   The warning about useless use of a concatenation operator in void
            context is now generated for expressions with multiple
            concatenations, such as "$a.$b.$c", which used to mistakenly not
-           warn.  [perl #6997] <https://rt.perl.org/Ticket/Display.html?id=6997>
+           warn.  [GH #3990] <https://github.com/Perl/perl5/issues/3990>
 
        •   Warnings that a variable or subroutine "masks earlier declaration in
            same ...", or that an "our" variable has been redeclared, have been
@@ -1101,8 +1097,8 @@ Diagnostics
 
        •   The deprecation warning from "Sys::Hostname::hostname()" saying that
            it doesn't accept arguments now states the Perl version in which the
-           warning will be upgraded to an error.  [perl #124349]
-           <https://rt.perl.org/Ticket/Display.html?id=124349>
+           warning will be upgraded to an error.  [GH #14662]
+           <https://github.com/Perl/perl5/issues/14662>
 
        •   The perldiag entry for the error regarding a set-id script has been
            expanded to make clear that the error is reporting a specific
@@ -1131,8 +1127,7 @@ Configuration and Compilation
        •   Where an HTML version of the documentation is installed, the HTML
            documents now use relative links to refer to each other.  Links from
            the index page of perlipc to the individual section documents are now
-           correct.  [perl #110056]
-           <https://rt.perl.org/Ticket/Display.html?id=110056>
+           correct.  [GH #11941] <https://github.com/Perl/perl5/issues/11941>
 
        •   lib/unicore/mktables now correctly canonicalizes the names of the
            dependencies stored in the files it generates.
@@ -1143,8 +1138,8 @@ Configuration and Compilation
            doesn't depend on how regen/mk_invlists.pl is invoked.
 
            This lack of canonical names could cause test failures in
-           t/porting/regen.t.  [perl #132925]
-           <https://rt.perl.org/Ticket/Display.html?id=132925>
+           t/porting/regen.t.  [GH #16446]
+           <https://github.com/Perl/perl5/issues/16446>
 
        •   New probes
 
@@ -1166,8 +1161,8 @@ Testing
            applicable.
 
        •   Perl now includes a default .travis.yml file for Travis CI testing on
-           github mirrors.  [perl #123981]
-           <https://rt.perl.org/Ticket/Display.html?id=123981>
+           github mirrors.  [GH #14558]
+           <https://github.com/Perl/perl5/issues/14558>
 
        •   The watchdog timer count in re/pat_psycho.t can now be overridden.
 
@@ -1177,8 +1172,8 @@ Testing
            out setting is multiplied by its value.
 
        •   harness no longer waits for 30 seconds when running t/io/openpid.t.
-           [perl #121028] <https://rt.perl.org/Ticket/Display.html?id=121028>
-           [perl #132867] <https://rt.perl.org/Ticket/Display.html?id=132867>
+           [GH #13535] <https://github.com/Perl/perl5/issues/13535> [GH #16420]
+           <https://github.com/Perl/perl5/issues/16420>
 
 Packaging
        For the past few years we have released perl using three different
@@ -1324,14 +1319,14 @@ Internal Changes
            is within the array.
 
            It partially fixes the rare bug of deferred elements getting out of
-           synch with their arrays when the array is shifted or unshifted.
-           [perl #132729] <https://rt.perl.org/Ticket/Display.html?id=132729>
+           synch with their arrays when the array is shifted or unshifted.  [GH
+           #16364] <https://github.com/Perl/perl5/issues/16364>
 
 Selected Bug Fixes
        •   List assignment ("aassign") could in some rare cases allocate an
            entry on the mortals stack and leave the entry uninitialized, leading
-           to possible crashes.  [perl #131570]
-           <https://rt.perl.org/Ticket/Display.html?id=131570>
+           to possible crashes.  [GH #16017]
+           <https://github.com/Perl/perl5/issues/16017>
 
        •   Attempting to apply an attribute to an "our" variable where a
            function of that name already exists could result in a NULL pointer
@@ -1343,8 +1338,7 @@ Selected Bug Fixes
            using the single-byte internal representation contained characters
            that are whitespace by Unicode rules but not by ASCII rules, it
            treated those characters as part of fields rather than as field
-           separators.  [perl #130907]
-           <https://rt.perl.org/Ticket/Display.html?id=130907>
+           separators.  [GH #15904] <https://github.com/Perl/perl5/issues/15904>
 
        •   Several built-in functions previously had bugs that could cause them
            to write to the internal stack without allocating room for the item
@@ -1355,21 +1349,21 @@ Selected Bug Fixes
 
            These internal stack usage checks introduced are also done by the
            "entersub" operator when calling XSUBs.  This means we can report
-           which XSUB failed to allocate enough stack space.  [perl #131975]
-           <https://rt.perl.org/Public/Bug/Display.html?id=131975>
+           which XSUB failed to allocate enough stack space.  [GH #16126]
+           <https://github.com/Perl/perl5/issues/16126>
 
        •   Using a symbolic ref with postderef syntax as the key in a hash
-           lookup was yielding an assertion failure on debugging builds.  [perl
-           #131627] <https://rt.perl.org/Ticket/Display.html?id=131627>
+           lookup was yielding an assertion failure on debugging builds.  [GH
+           #16029] <https://github.com/Perl/perl5/issues/16029>
 
        •   Array and hash variables whose names begin with a caret now admit
            indexing inside their curlies when interpolated into strings, as in
-           "${^CAPTURE[0]}" to index "@{^CAPTURE}".  [perl #131664]
-           <https://rt.perl.org/Ticket/Display.html?id=131664>
+           "${^CAPTURE[0]}" to index "@{^CAPTURE}".  [GH #16050]
+           <https://github.com/Perl/perl5/issues/16050>
 
        •   Fetching the name of a glob that was previously UTF-8 but wasn't any
-           longer would return that name flagged as UTF-8. [perl #131263]
-           <https://rt.perl.org/Ticket/Display.html?id=131263>
+           longer would return that name flagged as UTF-8. [GH #15971]
+           <https://github.com/Perl/perl5/issues/15971>
 
        •   The perl "sprintf()" function (via the underlying C function
            "Perl_sv_vcatpvfn_flags()") has been heavily reworked to fix many
@@ -1386,46 +1380,45 @@ Selected Bug Fixes
                # $@ used to be equal to "died in DESTROY" here; it's now "".
 
        •   Fixed a duplicate symbol failure with "-flto -mieee-fp" builds.  pp.c
-           defined "_LIB_VERSION" which "-lieee" already defines.  [perl
-           #131786] <https://rt.perl.org/Ticket/Display.html?id=131786>
+           defined "_LIB_VERSION" which "-lieee" already defines.  [GH #16086]
+           <https://github.com/Perl/perl5/issues/16086>
 
        •   The tokenizer no longer consumes the exponent part of a floating
-           point number if it's incomplete.  [perl #131725]
-           <https://rt.perl.org/Ticket/Display.html?id=131725>
+           point number if it's incomplete.  [GH #16073]
+           <https://github.com/Perl/perl5/issues/16073>
 
        •   On non-threaded builds, for "m/$null/" where $null is an empty string
            is no longer treated as if the "/o" flag was present when the
            previous matching match operator included the "/o" flag.  The
            rewriting used to implement this behavior could confuse the
-           interpreter.  This matches the behaviour of threaded builds.  [perl
-           #124368] <https://rt.perl.org/Ticket/Display.html?id=124368>
+           interpreter.  This matches the behaviour of threaded builds.  [GH
+           #14668] <https://github.com/Perl/perl5/issues/14668>
 
        •   Parsing a "sub" definition could cause a use after free if the "sub"
            keyword was followed by whitespace including newlines (and comments.)
-           [perl #131836]
-           <https://rt.perl.org/Public/Bug/Display.html?id=131836>
+           [GH #16097] <https://github.com/Perl/perl5/issues/16097>
 
        •   The tokenizer now correctly adjusts a parse pointer when skipping
            whitespace in a "${identifier}" construct.  [perl #131949]
            <https://rt.perl.org/Public/Bug/Display.html?id=131949>
 
        •   Accesses to "${^LAST_FH}" no longer assert after using any of a
-           variety of I/O operations on a non-glob.  [perl #128263]
-           <https://rt.perl.org/Public/Bug/Display.html?id=128263>
+           variety of I/O operations on a non-glob.  [GH #15372]
+           <https://github.com/Perl/perl5/issues/15372>
 
        •   The XS-level "Copy()", "Move()", "Zero()" macros and their variants
            now assert if the pointers supplied are "NULL".  ISO C considers
            supplying NULL pointers to the functions these macros are built upon
            as undefined behaviour even when their count parameters are zero.
            Based on these assertions and the original bug report three macro
-           calls were made conditional.  [perl #131746]
-           <https://rt.perl.org/Public/Bug/Display.html?id=131746> [perl
-           #131892] <https://rt.perl.org/Public/Bug/Display.html?id=131892>
+           calls were made conditional.  [GH #16079]
+           <https://github.com/Perl/perl5/issues/16079> [GH #16112]
+           <https://github.com/Perl/perl5/issues/16112>
 
        •   Only the "=" operator is permitted for defining defaults for
            parameters in subroutine signatures.  Previously other assignment
-           operators, e.g. "+=", were also accidentally permitted.  [perl
-           #131777] <https://rt.perl.org/Public/Bug/Display.html?id=131777>
+           operators, e.g. "+=", were also accidentally permitted.  [GH #16084]
+           <https://github.com/Perl/perl5/issues/16084>
 
        •   Package names are now always included in ":prototype" warnings [perl
            #131833] <https://rt.perl.org/Public/Bug/Display.html?id=131833>
@@ -1434,8 +1427,7 @@ Selected Bug Fixes
            structure on debugging builds, has been added to non-debug builds as
            well. This fixes an issue with some CPAN modules caused by the size
            of this structure varying between debugging and non-debugging builds.
-           [perl #131942]
-           <https://rt.perl.org/Public/Bug/Display.html?id=131942>
+           [GH #16122] <https://github.com/Perl/perl5/issues/16122>
 
        •   The arguments to the "ninstr()" macro are now correctly
            parenthesized.
@@ -1447,8 +1439,8 @@ Selected Bug Fixes
        •   Calling exec PROGRAM LIST with an empty "LIST" has been fixed.  This
            should call "execvp()" with an empty "argv" array (containing only
            the terminating "NULL" pointer), but was instead just returning false
-           (and not setting $!).  [perl #131730]
-           <https://rt.perl.org/Public/Bug/Display.html?id=131730>
+           (and not setting $!).  [GH #16075]
+           <https://github.com/Perl/perl5/issues/16075>
 
        •   The "gv_fetchmeth_sv" C function stopped working properly in Perl
            5.22 when fetching a constant with a UTF-8 name if that constant
@@ -1458,14 +1450,13 @@ Selected Bug Fixes
        •   Single-letter debugger commands followed by an argument which starts
            with punctuation  (e.g. "p$^V" and "x@ARGV") now work again.  They
            had been wrongly requiring a space between the command and the
-           argument.  [perl #120174]
-           <https://rt.perl.org/Public/Bug/Display.html?id=120174>
+           argument.  [GH #13342] <https://github.com/Perl/perl5/issues/13342>
 
        •   splice now throws an exception ("Modification of a read-only value
            attempted") when modifying a read-only array.  Until now it had been
            silently modifying the array.  The new behaviour is consistent with
-           the behaviour of push and unshift.  [perl #131000]
-           <https://rt.perl.org/Public/Bug/Display.html?id=131000>
+           the behaviour of push and unshift.  [GH #15923]
+           <https://github.com/Perl/perl5/issues/15923>
 
        •   "stat()", "lstat()", and file test operators now fail if given a
            filename containing a nul character, in the same way that "open()"
@@ -1483,29 +1474,28 @@ Selected Bug Fixes
 
        •   Fixed a 'read before buffer' overrun when parsing a range starting
            with "\N{}" at the beginning of the character set for the
-           transliteration operator.  [perl #132245]
-           <https://rt.perl.org/Ticket/Display.html?id=132245>
+           transliteration operator.  [GH #16189]
+           <https://github.com/Perl/perl5/issues/16189>
 
        •   Fixed a leaked scalar when parsing an empty "\N{}" at compile-time.
-           [perl #132245] <https://rt.perl.org/Ticket/Display.html?id=132245>
+           [GH #16189] <https://github.com/Perl/perl5/issues/16189>
 
        •   Calling "do $path" on a directory or block device now yields a
-           meaningful error code in $!.  [perl #125774]
-           <https://rt.perl.org/Ticket/Display.html?id=125774>
+           meaningful error code in $!.  [GH #14841]
+           <https://github.com/Perl/perl5/issues/14841>
 
        •   Regexp substitution using an overloaded replacement value that
            provides a tainted stringification now correctly taints the resulting
-           string.  [perl #115266]
-           <https://rt.perl.org/Ticket/Display.html?id=115266>
+           string.  [GH #12495] <https://github.com/Perl/perl5/issues/12495>
 
        •   Lexical sub declarations in "do" blocks such as "do { my sub lex; 123
            }" could corrupt the stack, erasing items already on the stack in the
-           enclosing statement.  This has been fixed.  [perl #132442]
-           <https://rt.perl.org/Ticket/Display.html?id=132442>
+           enclosing statement.  This has been fixed.  [GH #16243]
+           <https://github.com/Perl/perl5/issues/16243>
 
        •   "pack" and "unpack" can now handle repeat counts and lengths that
-           exceed two billion.  [perl #119367]
-           <https://rt.perl.org/Ticket/Display.html?id=119367>
+           exceed two billion.  [GH #13179]
+           <https://github.com/Perl/perl5/issues/13179>
 
        •   Digits past the radix point in octal and binary floating point
            literals now have the correct weight on platforms where a floating
@@ -1514,87 +1504,85 @@ Selected Bug Fixes
        •   The canonical truth value no longer has a spurious special meaning as
            a callable subroutine.  It used to be a magic placeholder for a
            missing "import" or "unimport" method, but is now treated like any
-           other string 1.  [perl #126042]
-           <https://rt.perl.org/Ticket/Display.html?id=126042>
+           other string 1.  [GH #14902]
+           <https://github.com/Perl/perl5/issues/14902>
 
        •   "system" now reduces its arguments to strings in the parent process,
            so any effects of stringifying them (such as overload methods being
            called or warnings being emitted) are visible in the way the program
-           expects.  [perl #121105]
-           <https://rt.perl.org/Ticket/Display.html?id=121105>
+           expects.  [GH #13561] <https://github.com/Perl/perl5/issues/13561>
 
        •   The "readpipe()" built-in function now checks at compile time that it
            has only one parameter expression, and puts it in scalar context,
-           thus ensuring that it doesn't corrupt the stack at runtime.  [perl
-           #4574] <https://rt.perl.org/Ticket/Display.html?id=4574>
+           thus ensuring that it doesn't corrupt the stack at runtime.  [GH
+           #2793] <https://github.com/Perl/perl5/issues/2793>
 
        •   "sort" now performs correct reference counting when aliasing $a and
            $b, thus avoiding premature destruction and leakage of scalars if
-           they are re-aliased during execution of the sort comparator.  [perl
-           #92264] <https://rt.perl.org/Ticket/Display.html?id=92264>
+           they are re-aliased during execution of the sort comparator.  [GH
+           #11422] <https://github.com/Perl/perl5/issues/11422>
 
        •   "reverse" with no operand, reversing $_ by default, is no longer in
-           danger of corrupting the stack.  [perl #132544]
-           <https://rt.perl.org/Ticket/Display.html?id=132544>
+           danger of corrupting the stack.  [GH #16291]
+           <https://github.com/Perl/perl5/issues/16291>
 
        •   "exec", "system", et al are no longer liable to have their argument
            lists corrupted by reentrant calls and by magic such as tied scalars.
-           [perl #129888] <https://rt.perl.org/Ticket/Display.html?id=129888>
+           [GH #15660] <https://github.com/Perl/perl5/issues/15660>
 
        •   Perl's own "malloc" no longer gets confused by attempts to allocate
-           more than a gigabyte on a 64-bit platform.  [perl #119829]
-           <https://rt.perl.org/Ticket/Display.html?id=119829>
+           more than a gigabyte on a 64-bit platform.  [GH #13273]
+           <https://github.com/Perl/perl5/issues/13273>
 
        •   Stacked file test operators in a sort comparator expression no longer
-           cause a crash.  [perl #129347]
-           <https://rt.perl.org/Ticket/Display.html?id=129347>
+           cause a crash.  [GH #15626]
+           <https://github.com/Perl/perl5/issues/15626>
 
        •   An identity "tr///" transformation on a reference is no longer
            mistaken for that reference for the purposes of deciding whether it
-           can be assigned to.  [perl #130578]
-           <https://rt.perl.org/Ticket/Display.html?id=130578>
+           can be assigned to.  [GH #15812]
+           <https://github.com/Perl/perl5/issues/15812>
 
        •   Lengthy hexadecimal, octal, or binary floating point literals no
            longer cause undefined behaviour when parsing digits that are of such
            low significance that they can't affect the floating point value.
-           [perl #131894] <https://rt.perl.org/Ticket/Display.html?id=131894>
+           [GH #16114] <https://github.com/Perl/perl5/issues/16114>
 
        •   "open $$scalarref..." and similar invocations no longer leak the file
-           handle.  [perl #115814]
-           <https://rt.perl.org/Ticket/Display.html?id=115814>
+           handle.  [GH #12593] <https://github.com/Perl/perl5/issues/12593>
 
        •   Some convoluted kinds of regexp no longer cause an arithmetic
-           overflow when compiled.  [perl #131893]
-           <https://rt.perl.org/Ticket/Display.html?id=131893>
+           overflow when compiled.  [GH #16113]
+           <https://github.com/Perl/perl5/issues/16113>
 
        •   The default typemap, by avoiding "newGVgen", now no longer leaks when
-           XSUBs return file handles ("PerlIO *" or "FILE *").  [perl #115814]
-           <https://rt.perl.org/Ticket/Display.html?id=115814>
+           XSUBs return file handles ("PerlIO *" or "FILE *").  [GH #12593]
+           <https://github.com/Perl/perl5/issues/12593>
 
        •   Creating a "BEGIN" block as an XS subroutine with a prototype no
            longer crashes because of the early freeing of the subroutine.
 
-       •   The "printf" format specifier "%.0f" no longer rounds incorrectly
-           [perl #47602] <https://rt.perl.org/Ticket/Display.html?id=47602>, and
-           now shows the correct sign for a negative zero.
+       •   The "printf" format specifier "%.0f" no longer rounds incorrectly [GH
+           #9125] <https://github.com/Perl/perl5/issues/9125>, and now shows the
+           correct sign for a negative zero.
 
        •   Fixed an issue where the error "Scalar value @arrayname[0] better
            written as $arrayname" would give an error "Cannot printf Inf with
-           'c'" when arrayname starts with "Inf".  [perl #132645]
-           <https://rt.perl.org/Ticket/Display.html?id=132645>
+           'c'" when arrayname starts with "Inf".  [GH #16335]
+           <https://github.com/Perl/perl5/issues/16335>
 
        •   The Perl implementation of "getcwd()" in "Cwd" in the PathTools
            distribution now behaves the same as XS implementation on errors: it
-           returns an error, and sets $!.  [perl #132648]
-           <https://rt.perl.org/Ticket/Display.html?id=132648>
+           returns an error, and sets $!.  [GH #16338]
+           <https://github.com/Perl/perl5/issues/16338>
 
-       •   Vivify array elements when putting them on the stack.  Fixes [perl
-           #8910] <https://rt.perl.org/Ticket/Display.html?id=8910> (reported in
-           April 2002).
+       •   Vivify array elements when putting them on the stack.  Fixes [GH
+           #5310] <https://github.com/Perl/perl5/issues/5310> (reported in April
+           2002).
 
-       •   Fixed parsing of braced subscript after parens. Fixes [perl #8045]
-           <https://rt.perl.org/Ticket/Display.html?id=8045> (reported in
-           December 2001).
+       •   Fixed parsing of braced subscript after parens. Fixes [GH #4688]
+           <https://github.com/Perl/perl5/issues/4688> (reported in December
+           2001).
 
        •   "tr/non_utf8/long_non_utf8/c" could give the wrong results when the
            length of the replacement character list was greater than 0x7fff.
@@ -1609,8 +1597,8 @@ Selected Bug Fixes
            Previously compilation could continue in order to report other
            errors, but the failed sub-parse could leave partly parsed constructs
            on the parser shift-reduce stack, confusing the parser, leading to
-           perl crashes.  [perl #125351]
-           <https://rt.perl.org/Ticket/Display.html?id=125351>
+           perl crashes.  [GH #14739]
+           <https://github.com/Perl/perl5/issues/14739>
 
        •   On threaded perls where the decimal point (radix) character is not a
            dot, it has been possible for a race to occur between threads when
@@ -1620,8 +1608,8 @@ Selected Bug Fixes
            thread-safe locales.
 
        •   Errors while compiling a regex character class could sometime trigger
-           an assertion failure.  [perl #132163]
-           <https://rt.perl.org/Ticket/Display.html?id=132163>
+           an assertion failure.  [GH #16172]
+           <https://github.com/Perl/perl5/issues/16172>
 
 Acknowledgements
        Perl 5.28.0 represents approximately 13 months of development since Perl

@@ -11,6 +11,7 @@ SYNOPSIS
                  ktrace-filter-descriptor (add:|remove:)filter-desc
                  oncore-sampling-period period-in-ns|disabled
                  full-system-sampling-period period-in-ns|disabled
+                 sampling-option (add:|remove:)options
      tailspin reset
                  [buffer-size-mb|ktrace-filter-descriptor|oncore-sampling-period|full-system-sampling-period]
      tailspin save [-r reason-string] [-l num-seconds] [-n] path-to-file
@@ -71,6 +72,12 @@ SUBCOMMANDS
                         "disabled" may be used to disable the full sampling
                         timer.
 
+                sampling-option (add:|remove:)options
+                        Apply the sampling options specified by options to the
+                        tailspin configuration, thereby controlling what
+                        sampling is enabled by tailspin. See SAMPLING OPTIONS on
+                        the syntax of a sampling options.
+
      reset
                 [buffer-size-mb|ktrace-filter-descriptor|oncore-sampling-period|full-system-sampling-period]
                 Remove all custom configuration of tailspin and reset to system
@@ -117,6 +124,11 @@ FILTER DESCRIPTIONS
      For example, this filter description would enable classes 0x1 and 0x25 and
      the subclasses 0x21 and 0x23 of class 0x5: ‘C1,C0x25,S0x0521,S0x0523’.  The
      ‘ALL’ filter description enables events from all classes.
+
+SAMPLING OPTIONS
+     Sampling options are specified via a comma-separated list of recognized
+     names that indicate what sampling should be enabled/disabled.  The names
+     that are recognized are: ‘cswitch-sampling’ and ‘syscall-sampling’
 
 VIEWING TAILSPIN DATA
      tailspin data can be viewed by ktrace(1), spindump(8) and fs_usage(1).

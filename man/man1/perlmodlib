@@ -396,7 +396,7 @@ THE PERL MODULE LIBRARY
                    Encode Implementation Base Class
 
        Encode::GSM0338
-                   ESTI GSM 03.38 Encoding
+                   ETSI GSM 03.38 Encoding
 
        Encode::Guess
                    Guesses encoding from data
@@ -516,6 +516,9 @@ THE PERL MODULE LIBRARY
        ExtUtils::MM_OS2
                    Methods to override UN*X behaviour in ExtUtils::MakeMaker
 
+       ExtUtils::MM_OS390
+                   OS390 specific subclass of ExtUtils::MM_Unix
+
        ExtUtils::MM_QNX
                    QNX specific subclass of ExtUtils::MM_Unix
 
@@ -566,6 +569,9 @@ THE PERL MODULE LIBRARY
 
        ExtUtils::Mksymlists
                    Write linker options files for dynamic extension
+
+       ExtUtils::PL2Bat
+                   Batch file creation to run perl scripts on Windows
 
        ExtUtils::Packlist
                    Manage .packlist files
@@ -753,7 +759,8 @@ THE PERL MODULE LIBRARY
                    Uncompress zlib-based (zip, gzip) file/buffer
 
        IO::Uncompress::AnyUncompress
-                   Uncompress gzip, zip, bzip2 or lzop file/buffer
+                   Uncompress gzip, zip, bzip2, zstd, xz, lzma, lzip, lzf or
+                   lzop file/buffer
 
        IO::Uncompress::Base
                    Base Class for IO::Uncompress modules
@@ -975,25 +982,15 @@ THE PERL MODULE LIBRARY
        Pod::Escapes
                    For resolving Pod E<...> sequences
 
-       Pod::Find   Find POD documents in directory trees
-
        Pod::Functions
                    Group Perl's functions a la perlfunc.pod
 
        Pod::Html   Module to convert pod files to HTML
 
-       Pod::InputObjects
-                   Objects representing POD input paragraphs, commands, etc.
-
        Pod::Man    Convert POD data to formatted *roff input
 
        Pod::ParseLink
                    Parse an L<> formatting code in POD text
-
-       Pod::ParseUtils
-                   Helpers for POD parsing and conversion
-
-       Pod::Parser Base class for creating POD filters and translators
 
        Pod::Perldoc
                    Look up Perl documentation in Pod format.
@@ -1034,11 +1031,6 @@ THE PERL MODULE LIBRARY
        Pod::Perldoc::ToXml
                    Let Perldoc render Pod as XML
 
-       Pod::PlainText
-                   Convert POD data to formatted ASCII text
-
-       Pod::Select Extract selected sections of POD from input
-
        Pod::Simple Framework for parsing Pod
 
        Pod::Simple::Checker
@@ -1058,6 +1050,9 @@ THE PERL MODULE LIBRARY
 
        Pod::Simple::HTMLBatch
                    Convert several Pod files to several HTML files
+
+       Pod::Simple::JustPod
+                   Just the Pod, the whole Pod, and nothing but the Pod
 
        Pod::Simple::LinkSection
                    Represent "section" attributes of L codes
@@ -1115,7 +1110,7 @@ THE PERL MODULE LIBRARY
        Pod::Text::Termcap
                    Convert POD data to ASCII text with format escapes
 
-       Pod::Usage  Print a usage message from embedded pod documentation
+       Pod::Usage  Extracts POD documentation and shows usage information
 
        SDBM_File   Tied access to sdbm files
 
@@ -1300,6 +1295,18 @@ THE PERL MODULE LIBRARY
 
        Test2::API::Instance
                    Object used by Test2::API under the hood
+
+       Test2::API::InterceptResult
+                   Representation of a list of events.
+
+       Test2::API::InterceptResult::Event
+                   Representation of an event for use in
+
+       Test2::API::InterceptResult::Hub
+                   Hub used by InterceptResult.
+
+       Test2::API::InterceptResult::Squasher
+                   Encapsulation of the algorithm that
 
        Test2::API::Stack
                    Object to manage a stack of Test2::Hub
@@ -1659,7 +1666,7 @@ CPAN
        replicated trove of Perl materials, including documentation, style
        guides, tricks and traps, alternate ports to non-Unix systems and
        occasional binary distributions for these.   Search engines for CPAN can
-       be found at http://www.cpan.org/
+       be found at https://www.cpan.org/
 
        Most importantly, CPAN includes around a thousand unbundled modules, some
        of which require a C compiler to build.  Major categories of modules are:
@@ -2351,7 +2358,7 @@ CPAN
                        rsync://cpan.lagoon.nc/cpan/
                        rsync://mirrors.mmgdesigns.com.ar/CPAN/
 
-       For an up-to-date listing of CPAN sites, see <http://www.cpan.org/SITES>
+       For an up-to-date listing of CPAN sites, see <https://www.cpan.org/SITES>
        or <ftp://www.cpan.org/SITES>.
 
 Modules: Creation, Use, and Abuse
@@ -2545,7 +2552,7 @@ Modules: Creation, Use, and Abuse
 
            For additional guidance on the naming of modules, please consult:
 
-               http://pause.perl.org/pause/query?ACTION=pause_namingmodules
+               https://pause.perl.org/pause/query?ACTION=pause_namingmodules
 
            or send mail to the <module-authors@perl.org> mailing list.
 
@@ -2636,11 +2643,11 @@ Modules: Creation, Use, and Abuse
                If possible, register the module with CPAN. Follow the
                instructions and links on:
 
-                  http://www.cpan.org/modules/04pause.html
+                  https://www.cpan.org/modules/04pause.html
 
                and upload to:
 
-                  http://pause.perl.org/
+                  https://pause.perl.org/
 
                and notify <modules@perl.org>. This will allow anyone to install
                your module using the "cpan" tool distributed with Perl.

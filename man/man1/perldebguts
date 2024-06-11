@@ -43,8 +43,8 @@ Debugger Internals
            which are currently being executed.  The $filename for "eval"ed
            strings looks like "(eval 34)".
 
-       •   Each scalar "${"_<$filename"}" contains "_<$filename".  This is also
-           the case for evaluated strings that contain subroutines, or which are
+       •   Each scalar "${"_<$filename"}" contains $filename.  This is also the
+           case for evaluated strings that contain subroutines, or which are
            currently being executed.  The $filename for "eval"ed strings looks
            like "(eval 34)".
 
@@ -477,7 +477,7 @@ Debugging Regular Expressions
    Types of Nodes
        Here are the current possible types, with short descriptions:
 
-        # TYPE arg-description [num-args] [longjump-len] DESCRIPTION
+        # TYPE arg-description [regnode-struct-suffix] [longjump-len] DESCRIPTION
 
         # Exit points
 
@@ -497,16 +497,16 @@ Debugging Regular Expressions
         GPOS             no         Matches where last m//g left off.
 
         # Word Boundary Opcodes:
-        BOUND            no         Like BOUNDA for non-utf8, otherwise match
-                                    "" between any Unicode \w\W or \W\w
+        BOUND            no         Like BOUNDA for non-utf8, otherwise like
+                                    BOUNDU
         BOUNDL           no         Like BOUND/BOUNDU, but \w and \W are
                                     defined by current locale
         BOUNDU           no         Match "" at any boundary of a given type
                                     using /u rules.
         BOUNDA           no         Match "" at any boundary between \w\W or
                                     \W\w, where \w is [_a-zA-Z0-9]
-        NBOUND           no         Like NBOUNDA for non-utf8, otherwise match
-                                    "" between any Unicode \w\w or \W\W
+        NBOUND           no         Like NBOUNDA for non-utf8, otherwise like
+                                    BOUNDU
         NBOUNDL          no         Like NBOUND/NBOUNDU, but \w and \W are
                                     defined by current locale
         NBOUNDU          no         Match "" at any non-boundary of a given
@@ -526,10 +526,27 @@ Debugging Regular Expressions
         ANYOFPOSIXL      sv         Like ANYOFL, but matches [[:posix:]]
                          charclass_ classes
                          posixl
+
         ANYOFH           sv 1       Like ANYOF, but only has "High" matches,
-                                    none in the bitmap; non-zero flags "f"
-                                    means "f" is the first UTF-8 byte shared in
-                                    common by all code points matched
+                                    none in the bitmap; the flags field
+                                    contains the lowest matchable UTF-8 start
+                                    byte
+        ANYOFHb          sv 1       Like ANYOFH, but all matches share the same
+                                    UTF-8 start byte, given in the flags field
+        ANYOFHr          sv 1       Like ANYOFH, but the flags field contains
+                                    packed bounds for all matchable UTF-8 start
+                                    bytes.
+        ANYOFHs          sv 1       Like ANYOFHb, but has a string field that
+                                    gives the leading matchable UTF-8 bytes;
+                                    flags field is len
+        ANYOFR           packed 1   Matches any character in the range given by
+                                    its packed args: upper 12 bits is the max
+                                    delta from the base lower 20; the flags
+                                    field contains the lowest matchable UTF-8
+                                    start byte
+        ANYOFRb          packed 1   Like ANYOFR, but all matches share the same
+                                    UTF-8 start byte, given in the flags field
+
         ANYOFM           byte 1     Like ANYOF, but matches an invariant byte
                                     as determined by the mask and arg
         NANYOFM          byte 1     complement of ANYOFM
@@ -566,40 +583,66 @@ Debugging Regular Expressions
 
         # Literals
 
-        EXACT            str        Match this string (preceded by length).
+        EXACT            str        Match this string (flags field is the
+                                    length).
+
+        # In a long string node, the U32 argument is the length, and is
+        # immediately followed by the string.
+        LEXACT           len:str 1  Match this long string (preceded by length;
+                                    flags unused).
         EXACTL           str        Like EXACT, but /l is in effect (used so
-                                    locale-related warnings can be checked
-                                    for).
-        EXACTF           str        Match this string using /id rules (w/len);
-                                    (string not UTF-8, not guaranteed to be
-                                    folded).
-        EXACTFL          str        Match this string using /il rules (w/len);
-                                    (string not guaranteed to be folded).
-        EXACTFU          str        Match this string using /iu rules (w/len);
-                                    (string folded iff in UTF-8; non-UTF8
-                                    folded length <= unfolded).
-        EXACTFAA         str        Match this string using /iaa rules (w/len)
-                                    (string folded iff in UTF-8; non-UTF8
-                                    folded length <= unfolded).
+                                    locale-related warnings can be checked for)
+        EXACTF           str        Like EXACT, but match using /id rules;
+                                    (string not UTF-8, ASCII folded; non-ASCII
+                                    not)
+        EXACTFL          str        Like EXACT, but match using /il rules;
+                                    (string not likely to be folded)
+        EXACTFU          str        Like EXACT, but match using /iu rules;
+                                    (string folded)
 
-        EXACTFUP         str        Match this string using /iu rules (w/len);
-                                    (string not UTF-8, not guaranteed to be
-                                    folded; and its Problematic).
+        EXACTFAA         str        Like EXACT, but match using /iaa rules;
+                                    (string folded except MICRO in non-UTF8
+                                    patterns; doesn't contain SHARP S unless
+                                    UTF-8; folded length <= unfolded)
+        EXACTFAA_NO_TRIE str        Like EXACTFAA, (string not UTF-8, folded
+                                    except: MICRO, SHARP S; folded length <=
+                                    unfolded, not currently trie-able)
 
-        EXACTFLU8        str        Like EXACTFU, but use /il, UTF-8, folded,
-                                    and everything in it is above 255.
-        EXACTFAA_NO_TRIE str        Match this string using /iaa rules (w/len)
-                                    (string not UTF-8, not guaranteed to be
-                                    folded, not currently trie-able).
+        EXACTFUP         str        Like EXACT, but match using /iu rules;
+                                    (string not UTF-8, folded except MICRO:
+                                    hence Problematic)
 
-        EXACT_ONLY8      str        Like EXACT, but only UTF-8 encoded targets
+        EXACTFLU8        str        Like EXACTFU, but use /il, UTF-8, (string
+                                    is folded, and everything in it is above
+                                    255
+        EXACT_REQ8       str        Like EXACT, but only UTF-8 encoded targets
                                     can match
-        EXACTFU_ONLY8    str        Like EXACTFU, but only UTF-8 encoded
+        LEXACT_REQ8      len:str 1  Like LEXACT, but only UTF-8 encoded targets
+                                    can match
+        EXACTFU_REQ8     str        Like EXACTFU, but only UTF-8 encoded
                                     targets can match
 
         EXACTFU_S_EDGE   str        /di rules, but nothing in it precludes /ui,
                                     except begins and/or ends with [Ss];
-                                    (string not UTF-8; compile-time only).
+                                    (string not UTF-8; compile-time only)
+
+        # New charclass like patterns
+        LNBREAK          none       generic newline pattern
+
+        # Trie Related
+
+        # Behave the same as A|LIST|OF|WORDS would. The '..C' variants
+        # have inline charclass data (ascii only), the 'C' store it in the
+        # structure.
+
+        TRIE             trie 1     Match many EXACT(F[ALU]?)? at once.
+                                    flags==type
+        TRIEC            trie       Same as TRIE, but with embedded charclass
+                         charclass  data
+
+        AHOCORASICK      trie 1     Aho Corasick stclass. flags==type
+        AHOCORASICKC     trie       Same as AHOCORASICK, but with embedded
+                         charclass  charclass data
 
         # Do nothing types
 
@@ -647,14 +690,14 @@ Debugging Regular Expressions
 
         # Named references.  Code in regcomp.c assumes that these all are after
         # the numbered references
-        NREF             no-sv 1    Match some already matched string
-        NREFF            no-sv 1    Match already matched string, using /di
+        REFN             no-sv 1    Match some already matched string
+        REFFN            no-sv 1    Match already matched string, using /di
                                     rules.
-        NREFFL           no-sv 1    Match already matched string, using /li
+        REFFLN           no-sv 1    Match already matched string, using /li
                                     rules.
-        NREFFU           num 1      Match already matched string, using /ui
+        REFFUN           num 1      Match already matched string, using /ui
                                     rules.
-        NREFFA           num 1      Match already matched string, using /aai
+        REFFAN           num 1      Match already matched string, using /aai
                                     rules.
 
         # Support for long RE
@@ -687,26 +730,11 @@ Debugging Regular Expressions
         # This is not used yet
         RENUM            off 1 1    Group with independently numbered parens.
 
-        # Trie Related
-
-        # Behave the same as A|LIST|OF|WORDS would. The '..C' variants
-        # have inline charclass data (ascii only), the 'C' store it in the
-        # structure.
-
-        TRIE             trie 1     Match many EXACT(F[ALU]?)? at once.
-                                    flags==type
-        TRIEC            trie       Same as TRIE, but with embedded charclass
-                         charclass  data
-
-        AHOCORASICK      trie 1     Aho Corasick stclass. flags==type
-        AHOCORASICKC     trie       Same as AHOCORASICK, but with embedded
-                         charclass  charclass data
-
         # Regex Subroutines
         GOSUB            num/ofs 2L recurse to paren arg1 at (signed) ofs arg2
 
         # Special conditionals
-        NGROUPP          no-sv 1    Whether the group matched.
+        GROUPPN          no-sv 1    Whether the group matched.
         INSUBP           num 1      Whether we are in a specific recurse.
         DEFINEP          none 1     Never execute directly.
 
@@ -732,9 +760,6 @@ Debugging Regular Expressions
         # Control what to keep in $&.
         KEEPS            no         $& begins here.
 
-        # New charclass like patterns
-        LNBREAK          none       generic newline pattern
-
         # SPECIAL  REGOPS
 
         # This is not really a node, but an optimized away piece of a "long"
@@ -747,6 +772,9 @@ Debugging Regular Expressions
         # node cant be optimized. So END implies "unoptimizable" and PSEUDO
         # mean "not seen anything to optimize yet".
         PSEUDO           off        Pseudo opcode for internal use.
+
+        REGEX_SET        depth p    Regex set, temporary node used in pre-
+                                    optimization compilation
 
        Following the optimizer information is a dump of the offset/length table,
        here split across several lines:
@@ -948,5 +976,5 @@ Debugging Perl Memory Usage
            but never touched.
 
 SEE ALSO
-       perldebug, perlguts, perlrun re, and Devel::DProf.
+       perldebug, perl5db.pl, perlguts, perlrun, re, and Devel::DProf.
 

@@ -106,8 +106,8 @@ THE CALL_ FUNCTIONS
        from doing something unexpected--don't say you haven't been warned.
 
 FLAG VALUES
-       The "flags" parameter in all the call_* functions is one of G_VOID,
-       G_SCALAR, or G_ARRAY, which indicate the call context, OR'ed together
+       The "flags" parameter in all the call_* functions is one of "G_VOID",
+       "G_SCALAR", or "G_ARRAY", which indicate the call context, OR'ed together
        with a bit mask of any combination of the other G_* symbols defined
        below.
 

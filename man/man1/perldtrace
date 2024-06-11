@@ -178,7 +178,7 @@ REFERENCES
            <http://dtrace.org/guide/preface.html>
 
        DTrace: Dynamic Tracing in Oracle Solaris, Mac OS X and FreeBSD
-           <http://www.amazon.com/DTrace-Dynamic-Tracing-Solaris-FreeBSD/dp/0132091518/>
+           <https://www.amazon.com/DTrace-Dynamic-Tracing-Solaris-FreeBSD/dp/0132091518/>
 
 SEE ALSO
        Devel::DTrace::Provider

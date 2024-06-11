@@ -5,7 +5,7 @@ NAME
        perlfaq9 - Web, Email and Networking
 
 VERSION
-       version 5.20190126
+       version 5.20210411
 
 DESCRIPTION
        This section deals with questions related to running web sites, sending
@@ -70,7 +70,7 @@ DESCRIPTION
 
        You could build a web site using Plack and your own code, but for
        anything other than a very basic web site, using a web framework (that
-       uses Plack) is a better option.
+       uses <https://plackperl.org>) is a better option.
 
    How do I remove HTML from a string?
        Use HTML::Strip, or HTML::FormatText which not only removes HTML but also
@@ -83,28 +83,29 @@ DESCRIPTION
        HTML::LinkExtor or HTML::Parser. You might even use HTML::SimpleLinkExtor
        as an example for something specifically suited to your needs.
 
-       You can use URI::Find to extract URLs from an arbitrary text document.
+       You can use URI::Find or URL::Search to extract URLs from an arbitrary
+       text document.
 
    How do I fetch an HTML file?
        (contributed by brian d foy)
 
-       Use the libwww-perl distribution. The LWP::Simple module can fetch web
-       resources and give their content back to you as a string:
+       The core HTTP::Tiny module can fetch web resources and give their content
+       back to you as a string:
 
-           use LWP::Simple qw(get);
+           use HTTP::Tiny;
 
-           my $html = get( "http://www.example.com/index.html" );
+           my $ua = HTTP::Tiny->new;
+           my $html = $ua->get( "http://www.example.com/index.html" )->{content};
 
        It can also store the resource directly in a file:
 
-           use LWP::Simple qw(getstore);
+           $ua->mirror( "http://www.example.com/index.html", "foo.html" );
 
-           getstore( "http://www.example.com/index.html", "foo.html" );
-
-       If you need to do something more complicated, you can use LWP::UserAgent
-       module to create your own user-agent (e.g. browser) to get the job done.
-       If you want to simulate an interactive web browser, you can use the
-       WWW::Mechanize module.
+       If you need to do something more complicated, the HTTP::Tiny object can
+       be customized by setting attributes, or you can use LWP::UserAgent from
+       the libwww-perl distribution or Mojo::UserAgent from the Mojolicious
+       distribution to make common tasks easier. If you want to simulate an
+       interactive web browser, you can use the WWW::Mechanize module.
 
    How do I automate an HTML form submission?
        If you are doing something complex, such as moving through many pages and
@@ -112,25 +113,26 @@ DESCRIPTION
        for all the details.
 
        If you're submitting values using the GET method, create a URL and encode
-       the form using the "query_form" method:
+       the form using the "www_form_urlencode" method from HTTP::Tiny:
 
-           use LWP::Simple;
-           use URI::URL;
+           use HTTP::Tiny;
 
-           my $url = url('L<http://www.perl.com/cgi-bin/cpan_mod')>;
-           $url->query_form(module => 'DB_File', readme => 1);
-           $content = get($url);
+           my $ua = HTTP::Tiny->new;
 
-       If you're using the POST method, create your own user agent and encode
-       the content appropriately.
+           my $query = $ua->www_form_urlencode([ q => 'DB_File', lucky => 1 ]);
+           my $url = "https://metacpan.org/search?$query";
+           my $content = $ua->get($url)->{content};
 
-           use HTTP::Request::Common qw(POST);
-           use LWP::UserAgent;
+       If you're using the POST method, the "post_form" method will encode the
+       content appropriately.
 
-           my $ua = LWP::UserAgent->new();
-           my $req = POST 'L<http://www.perl.com/cgi-bin/cpan_mod'>,
-                          [ module => 'DB_File', readme => 1 ];
-           my $content = $ua->request($req)->as_string;
+           use HTTP::Tiny;
+
+           my $ua = HTTP::Tiny->new;
+
+           my $url = 'https://metacpan.org/search';
+           my $form = [ q => 'DB_File', lucky => 1 ];
+           my $content = $ua->post_form($url, $form)->{content};
 
    How do I decode or create those %-encodings on the web?
        Most of the time you should not need to do this as your web framework, or
@@ -263,29 +265,21 @@ DESCRIPTION
        unless your policy says it is. You really are best off asking the user.
 
    How do I send email?
-       Use the Email::MIME and Email::Sender::Simple modules, like so:
+       Use the Email::Stuffer module, like so:
 
          # first, create your message
-         my $message = Email::MIME->create(
-           header_str => [
-             From    => 'you@example.com',
-             To      => 'friend@example.com',
-             Subject => 'Happy birthday!',
-           ],
-           attributes => {
-             encoding => 'quoted-printable',
-             charset  => 'utf-8',
-           },
-           body_str => "Happy birthday to you!\n",
-         );
+         my $message = Email::Stuffer->from('you@example.com')
+                                     ->to('friend@example.com')
+                                     ->subject('Happy birthday!')
+                                     ->text_body("Happy birthday to you!\n");
 
-         use Email::Sender::Simple qw(sendmail);
-         sendmail($message);
+         $message->send_or_die;
 
-       By default, Email::Sender::Simple will try `sendmail` first, if it exists
-       in your $PATH. This generally isn't the case. If there's a remote mail
-       server you use to send mail, consider investigating one of the Transport
-       classes. At time of writing, the available transports include:
+       By default, Email::Sender::Simple (the "send" and "send_or_die" methods
+       use this under the hood) will try "sendmail" first, if it exists in your
+       $PATH. This generally isn't the case. If there's a remote mail server you
+       use to send mail, consider investigating one of the Transport classes. At
+       time of writing, the available transports include:
 
        Email::Sender::Transport::Sendmail
            This is the default. If you can use the mail(1) or mailx(1) program
@@ -296,20 +290,24 @@ DESCRIPTION
            This transport contacts a remote SMTP server over TCP. It optionally
            uses TLS or SSL and can authenticate to the server via SASL.
 
-       Telling Email::Sender::Simple to use your transport is straightforward.
+       Telling Email::Stuffer to use your transport is straightforward.
 
-         sendmail(
-           $message,
-           {
-             transport => $email_sender_transport_object,
-           }
-         );
+         $message->transport($email_sender_transport_object)->send_or_die;
 
    How do I use MIME to make an attachment to a mail message?
        Email::MIME directly supports multipart messages. Email::MIME objects
        themselves are parts and can be attached to other Email::MIME objects.
        Consult the Email::MIME documentation for more information, including all
        of the supported methods and examples of their use.
+
+       Email::Stuffer uses Email::MIME under the hood to construct messages, and
+       wraps the most common attachment tasks with the simple "attach" and
+       "attach_file" methods.
+
+         Email::Stuffer->to('friend@example.com')
+                       ->subject('The file')
+                       ->attach_file('stuff.csv')
+                       ->send_or_die;
 
    How do I read email?
        Use the Email::Folder module, like so:

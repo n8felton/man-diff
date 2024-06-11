@@ -8,10 +8,10 @@ DESCRIPTION
        You can think of a module as the fundamental unit of reusable Perl code;
        see perlmod for details.  Whenever anyone creates a chunk of Perl code
        that they think will be useful to the world, they register as a Perl
-       developer at <http://www.cpan.org/modules/04pause.html> so that they can
+       developer at <https://www.cpan.org/modules/04pause.html> so that they can
        then upload their code to the CPAN.  The CPAN is the Comprehensive Perl
-       Archive Network and can be accessed at <http://www.cpan.org/> , and
-       searched at <http://search.cpan.org/> .
+       Archive Network and can be accessed at <https://www.cpan.org/> , and
+       searched at <https://metacpan.org/> .
 
        This documentation is for people who want to download CPAN modules and
        install them on their own computer.
@@ -56,8 +56,8 @@ DESCRIPTION
        •   If you're on a Unix or Unix-like system,
 
            You can use Andreas Koenig's CPAN module (
-           <http://www.cpan.org/modules/by-module/CPAN> ) to automate the
-           following steps, from DECOMPRESS through INSTALL.
+           <https://metacpan.org/release/CPAN> ) to automate the following
+           steps, from DECOMPRESS through INSTALL.
 
            A. DECOMPRESS
 
@@ -114,8 +114,9 @@ DESCRIPTION
 
               A. DECOMPRESS
 
-           You can use the shareware Winzip ( <http://www.winzip.com> ) to
-           decompress and unpack modules.
+           You can use the open source 7-zip ( <https://www.7-zip.org/> ) or the
+           shareware Winzip ( <https://www.winzip.com> ) to decompress and
+           unpack modules.
 
               B. UNPACK
 
@@ -123,9 +124,7 @@ DESCRIPTION
 
               C. BUILD
 
-           You'll need the "nmake" utility, available at
-           <http://download.microsoft.com/download/vc15/Patch/1.52/W95/EN-US/nmake15.exe>
-           or dmake, available on CPAN. <https://metacpan.org/release/dmake>
+           You'll need either "nmake" or "gmake".
 
            Does the module require compilation (i.e. does it have files that end
            in .xs, .c, .h, .y, .cc, .cxx, or .C)?  If it does, life is now
@@ -179,9 +178,9 @@ DESCRIPTION
 
        •   If you're on OS/2,
 
-           Get the EMX development suite and gzip/tar, from either Hobbes (
-           <http://hobbes.nmsu.edu> ) or Leo ( <http://www.leo.org> ), and then
-           follow the instructions for Unix.
+           Get the EMX development suite and gzip/tar from Hobbes (
+           <http://hobbes.nmsu.edu/h-browse.php?dir=/pub/os2/dev/emx/v0.9d> ),
+           and then follow the instructions for Unix.
 
        •   If you're on VMS,
 
@@ -293,7 +292,7 @@ PORTABILITY
        listed there, you can test it yourself and let CPAN Testers know, you can
        join CPAN Testers, or you can request it be tested.
 
-           http://testers.cpan.org/
+           https://cpantesters.org/
 
 HEY
        If you have any suggested changes for this page, let me know.  Please
@@ -301,7 +300,7 @@ HEY
        are too many modules, and too few Orwants, for me to be able to answer or
        even acknowledge all your questions.  Contact the module author instead,
        ask someone familiar with Perl on your operating system, or if all else
-       fails, file a ticket at <http://rt.cpan.org/>.
+       fails, file a ticket at <https://rt.cpan.org/>.
 
 AUTHOR
        Jon Orwant

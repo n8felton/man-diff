@@ -2,7 +2,7 @@ PERL5303DELTA(1)        Perl Programmers Reference Guide        PERL5303DELTA(1)
 
 
 NAME
-       perldelta - what is new for perl v5.30.3
+       perl5303delta - what is new for perl v5.30.3
 
 DESCRIPTION
        This document describes differences between the 5.30.2 release and the

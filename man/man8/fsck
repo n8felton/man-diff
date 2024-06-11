@@ -80,6 +80,6 @@ DESCRIPTION
      the raw device should always be used.
 
 SEE ALSO
-     fs(5), fsck_hfs(8), fsck_apfs(8), fsck_msdos(8), getfsent(3), fstab(5,)
+     fs(5), fsck_hfs(8), fsck_apfs(8), fsck_msdos(8), getfsent(3), fstab(5),
      reboot(8)
 

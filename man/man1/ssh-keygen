@@ -44,7 +44,7 @@ DESCRIPTION
      ssh-keygen can create keys for use by SSH protocol version 2.
 
      The type of key to be generated is specified with the -t option.  If
-     invoked without any arguments, ssh-keygen will generate an RSA key.
+     invoked without any arguments, ssh-keygen will generate an Ed25519 key.
 
      ssh-keygen is also used to generate groups for use in Diffie-Hellman group
      exchange (DH-GEX).  See the MODULI GENERATION section for details.

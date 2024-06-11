@@ -4,7 +4,7 @@ NAME
      traceroute6 – print the route IPv6 packets will take to a network node
 
 SYNOPSIS
-     traceroute6 [-adEIlnNrTUv] [-f firsthop] [-g gateway] [-m hoplimit]
+     traceroute6 [-adeEIlnNrTUv] [-f firsthop] [-g gateway] [-m hoplimit]
                  [-p port] [-q probes] [-s src] [-t tclass] [-w waittime] target
                  [datalen]
 
@@ -27,6 +27,10 @@ DESCRIPTION
              default.
 
      -d      Debug mode.
+
+     -e      Firewall evasion mode.  Use fixed destination ports for UDP and TCP
+             probes.  The destination port does NOT increment with each packet
+             sent.
 
      -E      Detect ECN bleaching.  Set the IPTOS_ECN_ECT1 bit and report if
              that value has been bleached or mangled.

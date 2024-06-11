@@ -13,9 +13,9 @@ DESCRIPTION
        XXXXXXXX. Unicode XXXXXXX, XXXXXXXXXXXX: XXXX, XXXX, XXXXXXXX (XXX, XXXX,
        XXXX, XXXX, XXX, XXXX, XX). XXXXXXXXXXXXXX (X PC XXXX).
 
-       Perl XXX Unicode XXXX. XXX Perl XXXXXXXXXX Unicode XX; Perl XXXXXX
+       Perl XXX Unicode XXXX. XXX Perl XXXXXXXXXX Unicode XX; Perl XXXXXXX
        (XXXXXXXXX) XXX Unicode XXXX.  XXXXXXX, XXXXX Unicode XXXXXXXXXXXX, Perl
-       XXX Encode XXXX, XXXXXXXXXXXXXXXXXXX.
+       XXX Encode XXXX, XXXXXXXXXXXXXXXXXXXXX.
 
        Encode XXXXXXXXXXXXXXXXX ('gb2312' XX 'euc-cn'):
 
@@ -35,7 +35,7 @@ DESCRIPTION
            piconv -f euc-cn -t utf8 < file.euc-cn > file.utf8
            piconv -f utf8 -t euc-cn < file.utf8 > file.euc-cn
 
-       XX, XX encoding XX, XXXXXXXXXXXXXXXXX, XXXX:
+       XX, XX encoding XX, XXXXXXXXXXXXXXXX, XXXX:
 
            #!/usr/bin/env perl
            # XX euc-cn XXXX; XXXXXXXXXXXXX euc-cn XX
@@ -49,7 +49,7 @@ DESCRIPTION
        XXXXXXXXX "X".  XXXXXX EUC-CN XXXXXXXXXXX.
 
    XXXXXXX
-       XXXXXXXXXXX, XXX CPAN (<http://www.cpan.org/>) XX Encode::HanExtra XX.
+       XXXXXXXXXXX, XXX CPAN (<https://www.cpan.org/>) XX Encode::HanExtra XX.
        XXXXXXXXXXX:
 
            gb18030     XXXXXXX, XXXXXX
@@ -70,13 +70,17 @@ DESCRIPTION
        XXXXXXXXX:
 
    XX Perl XXXXX
-       <http://www.perl.com/>
-           Perl XXX (XXXXXXXX)
+       <https://www.perl.org/>
 
-       <http://www.cpan.org/>
+       Perl XXX
+
+       <https://www.perl.com/>
+           X Perl XXXXXXXXXX
+
+       <https://www.cpan.org/>
            Perl XXXXX (Comprehensive Perl Archive Network)
 
-       <http://lists.perl.org/>
+       <https://lists.perl.org/>
            Perl XXXXXX
 
    XX Perl XXX
@@ -84,15 +88,15 @@ DESCRIPTION
            XXXXXXXXX Perl XX
 
    Perl XXXXX
-       <http://www.pm.org/groups/asia.html>
+       <https://www.pm.org/groups/asia.html>
            XX Perl XXXXX
 
    Unicode XXXX
-       <http://www.unicode.org/>
+       <https://www.unicode.org/>
            Unicode XXXX (Unicode XXXXXX)
 
-       <http://www.cl.cam.ac.uk/%7Emgk25/unicode.html>
-           Unix/Linux XX UTF-8 X Unicode XXX
+       <https://www.cl.cam.ac.uk/%7Emgk25/unicode.html>
+           Unix/Linux XX UTF-8 X Unicode XXXXXX
 
 SEE ALSO
        Encode, Encode::CN, encoding, perluniintro, perlunicode
@@ -101,4 +105,6 @@ AUTHORS
        Jarkko Hietaniemi <jhi@iki.fi>
 
        Audrey Tang (XX) <audreyt@audreyt.org>
+
+       Sizhe Zhao <prc.zhao@outlook.com>
 

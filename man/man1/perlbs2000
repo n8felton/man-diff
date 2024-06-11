@@ -111,7 +111,7 @@ DESCRIPTION
 
        : # use perl
            eval 'exec /usr/local/bin/perl -S $0 ${1+"$@"}'
-               if $running_under_some_shell;
+               if 0; # ^ Run only under a shell
 
    Using Perl in "native" BS2000
        We don't have much experience with this yet, but try the following:
@@ -195,12 +195,11 @@ SEE ALSO
 
        See also:
 
-           http://lists.perl.org/list/perl-mvs.html
+           https://lists.perl.org/list/perl-mvs.html
 
        There are web archives of the mailing list at:
 
-           http://www.xray.mpe.mpg.de/mailing-lists/perl-mvs/
-           http://archive.develooper.com/perl-mvs@perl.org/
+           https://www.nntp.perl.org/group/perl.mvs/
 
 HISTORY
        This document was originally written by Thomas Dorner for the 5.005

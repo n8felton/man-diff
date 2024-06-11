@@ -16,32 +16,36 @@ DESCRIPTION
        one way to get involved in the community.
 
    Where to Find the Community
-       There is a central directory for the Perl community: <http://perl.org>
-       maintained by the Perl Foundation (<http://www.perlfoundation.org/>),
+       There is a central directory for the Perl community: <https://perl.org>
+       maintained by the Perl Foundation (<https://www.perlfoundation.org/>),
        which tracks and provides services for a variety of other community
        sites.
+
+       Raku
+
+       Perl's sister language, Raku (formerly known as Perl 6), maintains its
+       own directory of community resources at <https://raku.org/community/>.
 
    Mailing Lists and Newsgroups
        Perl runs on e-mail; there is no doubt about it. The Camel book was
        originally written mostly over e-mail and today Perl's development is co-
        ordinated through mailing lists. The largest repository of Perl mailing
-       lists is located at <http://lists.perl.org>.
+       lists is located at <https://lists.perl.org>.
 
        Most Perl-related projects set up mailing lists for both users and
        contributors. If you don't see a certain project listed at
-       <http://lists.perl.org>, check the particular website for that project.
-       Most mailing lists are archived at <http://nntp.perl.org/>.
+       <https://lists.perl.org>, check the particular website for that project.
+       Most mailing lists are archived at <https://www.nntp.perl.org/>.
 
    IRC
        The Perl community has a rather large IRC presence. For starters, it has
        its own IRC network, <irc://irc.perl.org>. General (not help-oriented)
        chat can be found at <irc://irc.perl.org/#perl>. Many other more specific
        chats are also hosted on the network. Information about irc.perl.org is
-       located on the network's website: <http://www.irc.perl.org>. For a more
-       help-oriented #perl, check out <irc://irc.freenode.net/#perl>. Perl 6
-       development also has a presence in <irc://irc.freenode.net/#perl6>. Most
-       Perl-related channels will be kind enough to point you in the right
-       direction if you ask nicely.
+       located on the network's website: <https://www.irc.perl.org>. For a more
+       help-oriented #perl, check out <irc://irc.libera.chat/#perl>. Most Perl-
+       related channels will be kind enough to point you in the right direction
+       if you ask nicely.
 
        Any large IRC network (Dalnet, EFnet) is also likely to have a #perl
        channel, with varying activity levels.
@@ -53,7 +57,7 @@ DESCRIPTION
 
        News sites
 
-       <http://perl.com/>
+       <https://perl.com/>
            Originally run by O'Reilly Media (the publisher of the Camel Book,
            this site provides quality articles mostly about technical details of
            Perl.
@@ -69,22 +73,15 @@ DESCRIPTION
            Perl Weekly is a weekly mailing list that keeps you up to date on
            conferences, releases and notable blog posts.
 
-       <http://use.perl.org/>
-           use Perl; used to provide a slashdot-style news/blog website covering
-           all things Perl, from minutes of the meetings of the Perl 6 Design
-           team to conference announcements with (ir)relevant discussion. It no
-           longer accepts updates, but you can still use the site to read old
-           entries and comments.
-
        Forums
 
-       <http://www.perlmonks.org/>
+       <https://www.perlmonks.org/>
            PerlMonks is one of the largest Perl forums, and describes itself as
            "A place for individuals to polish, improve, and showcase their Perl
            skills." and "A community which allows everyone to grow and learn
            from each other."
 
-       <http://stackoverflow.com/>
+       <https://stackoverflow.com/>
            Stack Overflow is a free question-and-answer site for programmers.
            It's not focussed solely on Perl, but it does have an active group of
            users who do their best to help people with their Perl programming
@@ -104,7 +101,7 @@ DESCRIPTION
 
        To find your local Perl Mongers (or PM as they're commonly abbreviated)
        group check the international Perl Mongers directory at
-       <http://www.pm.org/>.
+       <https://www.pm.org/>.
 
    Workshops
        Perl workshops are, as the name might suggest, workshops where Perl is
@@ -131,26 +128,39 @@ DESCRIPTION
        additional power strips, etc.)  because someone will forget.
 
    Conventions
-       Perl has two major annual conventions: The Perl Conference (now part of
+       Perl had two major annual conventions: The Perl Conference (now part of
        OSCON), put on by O'Reilly, and Yet Another Perl Conference or YAPC
        (pronounced yap-see), which is localized into several regional YAPCs
        (North America, Europe, Asia) in a stunning grassroots display by the
-       Perl community. For more information about either conference, check out
-       their respective web pages: OSCON <http://conferences.oreillynet.com/>;
-       YAPC <http://www.yapc.org>.
+       Perl community.
 
-       A relatively new conference franchise with a large Perl portion is the
-       Open Source Developers Conference or OSDC. First held in Australia it has
-       recently also spread to Israel and France. More information can be found
-       at: <http://www.osdc.com.au/> for Australia, <http://www.osdc.org.il> for
-       Israel, and <http://www.osdc.fr/> for France.
+       In 2016, YAPC was rebranded as The Perl Conference again. It is now
+       referred to as The Perl and Raku Conference.
+
+       OSCON had been discontinued.
+
+       For more information about either conference, check out their respective
+       web pages:
+
+       •   The Perl Conference
+
+           <http://perlconference.us/>.
+
+       •   OSCON
+
+           <https://www.oreilly.com/conferences/>
+
+       An additional conference franchise with a large Perl portion was the Open
+       Source Developers Conference or OSDC. First held in Australia, it also
+       spread to Israel and France. More information can be found at:
+       <http://www.osdc.org.il> for Israel, and <http://www.osdc.fr/> for
+       France.
 
    Calendar of Perl Events
        The Perl Review, <http://www.theperlreview.com> maintains a website and
-       Google calendar (<http://www.theperlreview.com/community_calendar>) for
-       tracking workshops, hackathons, Perl Mongers meetings, and other events.
-       Views of this calendar are at <http://www.perl.org/events.html> and
-       <http://www.yapc.org>.
+       Google calendar for tracking workshops, hackathons, Perl Mongers
+       meetings, and other events. A view of this calendar is available at
+       <https://www.perl.org/events.html>.
 
        Not every event or Perl Mongers group is on that calendar, so don't lose
        heart if you don't see yours posted. To have your event or group listed,

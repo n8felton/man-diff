@@ -214,15 +214,20 @@ DESCRIPTION
      acregmax=⟨seconds⟩
      acdirmin=⟨seconds⟩
      acdirmax=⟨seconds⟩
+     acrootdirmin=⟨seconds⟩
+     acrootdirmax=⟨seconds⟩
              These options set the minimum and maximum attribute cache timeouts
-             for directories and "regular" (non-directory) files.  The default
-             minimum is 5 seconds and the default maximum is 60 seconds.
-             Setting both the minimum and maximum to zero will disable attribute
-             caching.  The algorithm to calculate the timeout is based on the
-             age of the file or directory.  The older it is, the longer the
-             attribute cache is considered valid, subject to the limits above.
-             Note that the effectiveness of this algorithm depends on how well
-             the clocks on the client and server are synchronized.
+             for directories, the root directory and "regular" (non-directory)
+             files.  The default minimum is 5 seconds and the default maximum is
+             60 seconds. If not specified, the values of acrootdirmin and
+             acrootdirmax will be assigned to those of acdirmin and acdirmax
+             respectively, to maintain backward compatibility.  Setting all the
+             minimum and maximum to zero will disable attribute caching.  The
+             algorithm to calculate the timeout is based on the age of the file
+             or directory.  The older it is, the longer the attribute cache is
+             considered valid, subject to the limits above.  Note that the
+             effectiveness of this algorithm depends on how well the clocks on
+             the client and server are synchronized.
 
      actimeo=⟨seconds⟩
              Set all attribute cache timeouts to the same value.

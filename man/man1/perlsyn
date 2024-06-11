@@ -125,13 +125,16 @@ DESCRIPTION
 
        "if" executes the statement once if and only if the condition is true.
        "unless" is the opposite, it executes the statement unless the condition
-       is true (that is, if the condition is false).
+       is true (that is, if the condition is false).  See "Scalar values" in
+       perldata for definitions of true and false.
 
            print "Basset hounds got long ears" if length $ear >= 10;
            go_outside() and play() unless $is_raining;
 
        The "for(each)" modifier is an iterator: it executes the statement once
-       for each item in the LIST (with $_ aliased to each item in turn).
+       for each item in the LIST (with $_ aliased to each item in turn).  There
+       is no syntax to specify a C-style for loop or a lexically scoped
+       iteration variable in this form.
 
            print "Hello $_!\n" for qw(world Dolly nurse);
 
@@ -260,6 +263,11 @@ DESCRIPTION
 
            PHASE BLOCK
 
+       If enabled by the experimental "try" feature, the following may also be
+       used
+
+           try BLOCK catch (VAR) BLOCK
+
        The experimental "given" statement is not automatically enabled; see
        "Switch Statements" below for how to do so, and the attendant caveats.
 
@@ -290,9 +298,9 @@ DESCRIPTION
        identifier followed by a colon.  The LABEL identifies the loop for the
        loop control statements "next", "last", and "redo".  If the LABEL is
        omitted, the loop control statement refers to the innermost enclosing
-       loop.  This may include dynamically looking back your call-stack at run
-       time to find the LABEL.  Such desperate behavior triggers a warning if
-       you use the "use warnings" pragma or the -w flag.
+       loop.  This may include dynamically searching through your call-stack at
+       run time to find the LABEL.  Such desperate behavior triggers a warning
+       if you use the "use warnings" pragma or the -w flag.
 
        If the condition expression of a "while" statement is based on any of a
        group of iterative expression types then it gets some magic treatment.
@@ -424,7 +432,21 @@ DESCRIPTION
        There is one minor difference: if variables are declared with "my" in the
        initialization section of the "for", the lexical scope of those variables
        is exactly the "for" loop (the body of the loop and the control
-       sections).
+       sections).  To illustrate:
+
+           my $i = 'samba';
+           for (my $i = 1; $i <= 4; $i++) {
+               print "$i\n";
+           }
+           print "$i\n";
+
+       when executed, gives:
+
+           1
+           2
+           3
+           4
+           samba
 
        As a special case, if the test in the "for" loop (or the corresponding
        "while" loop) is empty, it is treated as true.  That is, both
@@ -551,6 +573,70 @@ DESCRIPTION
        return value of a "for" loop is unspecified and may change without
        notice.  Do not rely on it.
 
+   Try Catch Exception Handling
+       The "try"/"catch" syntax provides control flow relating to exception
+       handling. The "try" keyword introduces a block which will be executed
+       when it is encountered, and the "catch" block provides code to handle any
+       exception that may be thrown by the first.
+
+           try {
+               my $x = call_a_function();
+               $x < 100 or die "Too big";
+               send_output($x);
+           }
+           catch ($e) {
+               warn "Unable to output a value; $e";
+           }
+           print "Finished\n";
+
+       Here, the body of the "catch" block (i.e. the "warn" statement) will be
+       executed if the initial block invokes the conditional "die", or if either
+       of the functions it invokes throws an uncaught exception. The "catch"
+       block can inspect the $e lexical variable in this case to see what the
+       exception was.  If no exception was thrown then the "catch" block does
+       not happen. In either case, execution will then continue from the
+       following statement - in this example the "print".
+
+       The "catch" keyword must be immediately followed by a variable
+       declaration in parentheses, which introduces a new variable visible to
+       the body of the subsequent block. Inside the block this variable will
+       contain the exception value that was thrown by the code in the "try"
+       block. It is not necessary to use the "my" keyword to declare this
+       variable; this is implied (similar as it is for subroutine signatures).
+
+       Both the "try" and the "catch" blocks are permitted to contain control-
+       flow expressions, such as "return", "goto", or "next"/"last"/"redo". In
+       all cases they behave as expected without warnings. In particular, a
+       "return" expression inside the "try" block will make its entire
+       containing function return - this is in contrast to its behaviour inside
+       an "eval" block, where it would only make that block return.
+
+       Like other control-flow syntax, "try" and "catch" will yield the last
+       evaluated value when placed as the final statement in a function or a
+       "do" block. This permits the syntax to be used to create a value. In this
+       case remember not to use the "return" expression, or that will cause the
+       containing function to return.
+
+           my $value = do {
+               try {
+                   get_thing(@args);
+               }
+               catch ($e) {
+                   warn "Unable to get thing - $e";
+                   $DEFAULT_THING;
+               }
+           };
+
+       As with other control-flow syntax, "try" blocks are not visible to
+       "caller()" (just as for example, "while" or "foreach" loops are not).
+       Successive levels of the "caller" result can see subroutine calls and
+       "eval" blocks, because those affect the way that "return" would work.
+       Since "try" blocks do not intercept "return", they are not of interest to
+       "caller".
+
+       This syntax is currently experimental and must be enabled with "use
+       feature 'try'". It emits a warning in the "experimental::try" category.
+
    Basic BLOCKs
        A BLOCK by itself (labeled or not) is semantically equivalent to a loop
        that executes once.  Thus you can use any of the loop control statements
@@ -590,7 +676,7 @@ DESCRIPTION
            use feature "switch";
 
        to enable an experimental switch feature.  This is loosely based on an
-       old version of a Perl 6 proposal, but it no longer resembles the Perl 6
+       old version of a Raku proposal, but it no longer resembles the Raku
        construct.   You also get the switch feature whenever you declare that
        your code prefers to run under a version of Perl that is 5.10 or later.
        For example:
@@ -659,7 +745,7 @@ DESCRIPTION
        5.10 and 5.16, under those implementations the version of $_ governed by
        "given" is merely a lexically scoped copy of the original, not a
        dynamically scoped alias to the original, as it would be if it were a
-       "foreach" or under both the original and the current Perl 6 language
+       "foreach" or under both the original and the current Raku language
        specification.  This bug was fixed in Perl 5.18 (and lexicalized $_
        itself was removed in Perl 5.24).
 
@@ -1091,13 +1177,13 @@ DESCRIPTION
        This doesn't work if you explicitly specify a loop variable, as in "for
        $item (@array)".  You have to use the default variable $_.
 
-       Differences from Perl 6
+       Differences from Raku
 
        The Perl 5 smartmatch and "given"/"when" constructs are not compatible
-       with their Perl 6 analogues.  The most visible difference and least
+       with their Raku analogues.  The most visible difference and least
        important difference is that, in Perl 5, parentheses are required around
        the argument to "given()" and "when()" (except when this last one is used
-       as a statement modifier).  Parentheses in Perl 6 are always optional in a
+       as a statement modifier).  Parentheses in Raku are always optional in a
        control construct such as "if()", "while()", or "when()"; they can't be
        made optional in Perl 5 without a great deal of potential confusion,
        because Perl 5 would parse the expression
@@ -1125,7 +1211,7 @@ DESCRIPTION
 
            say "that's all, folks!";
 
-       But it doesn't work at all in Perl 6.  Instead, you should use the
+       But it doesn't work at all in Raku.  Instead, you should use the
        (parallelizable) "any" operator:
 
           if any(@primary) eq "red" {
@@ -1137,11 +1223,11 @@ DESCRIPTION
           }
 
        The table of smartmatches in "Smartmatch Operator" in perlop is not
-       identical to that proposed by the Perl 6 specification, mainly due to
-       differences between Perl 6's and Perl 5's data models, but also because
-       the Perl 6 spec has changed since Perl 5 rushed into early adoption.
+       identical to that proposed by the Raku specification, mainly due to
+       differences between Raku's and Perl 5's data models, but also because the
+       Raku spec has changed since Perl 5 rushed into early adoption.
 
-       In Perl 6, "when()" will always do an implicit smartmatch with its
+       In Raku, "when()" will always do an implicit smartmatch with its
        argument, while in Perl 5 it is convenient (albeit potentially confusing)
        to suppress this implicit smartmatch in various rather loosely-defined
        situations, as roughly outlined above.  (The difference is largely

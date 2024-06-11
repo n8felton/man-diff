@@ -938,7 +938,7 @@ DESCRIPTION
 
          sub epoch {
              my $self = shift;
-             return ${ $self };
+             return $$self;
          }
 
          my $time = Time->new();

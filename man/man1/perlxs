@@ -76,6 +76,11 @@ DESCRIPTION
        significantly more convenient mechanism for creating the extension glue
        code.  See <http://www.swig.org/> for more information.
 
+       For simple bindings to C libraries as well as other machine code
+       libraries, consider instead using the much simpler libffi
+       <http://sourceware.org/libffi/> interface via CPAN modules like
+       FFI::Platypus or FFI::Raw.
+
    On The Road
        Many of the examples which follow will concentrate on creating an
        interface between Perl and the ONC+ RPC bind library functions.  The
@@ -566,7 +571,7 @@ DESCRIPTION
 
             bool_t
             rpcb_gettime(host,timep)
-                 char *host = (char *)SvPV_nolen($arg);
+                 char *host = (char *)SvPVbyte_nolen($arg);
                  time_t &timep = 0;
                OUTPUT:
                  timep
@@ -591,7 +596,7 @@ DESCRIPTION
             bool_t
             rpcb_gettime(host,timep)
                  time_t &timep; /* \$v{timep}=@{[$v{timep}=$arg]} */
-                 char *host + SvOK($v{timep}) ? SvPV_nolen($arg) : NULL;
+                 char *host + SvOK($v{timep}) ? SvPVbyte_nolen($arg) : NULL;
                OUTPUT:
                  timep
 
@@ -947,7 +952,7 @@ DESCRIPTION
                  char *host = "localhost";
                CODE:
                  if( items > 1 )
-                      host = (char *)SvPV_nolen(ST(1));
+                      host = (char *)SvPVbyte_nolen(ST(1));
                  RETVAL = rpcb_gettime( host, &timep );
                OUTPUT:
                  timep
@@ -1234,7 +1239,7 @@ DESCRIPTION
                  char *host = "localhost";
                CODE:
                          if( items > 1 )
-                              host = (char *)SvPV_nolen(ST(1));
+                              host = (char *)SvPVbyte_nolen(ST(1));
                          RETVAL = rpcb_gettime( host, &timep );
                OUTPUT:
                  timep
@@ -1674,8 +1679,8 @@ DESCRIPTION
                if( sv_isobject($arg) && (SvTYPE(SvRV($arg)) == SVt_PVMG) )
                    $var = ($type)SvIV((SV*)SvRV( $arg ));
                else{
-                   warn("${Package}::$func_name() -- " .
-                       "$var is not a blessed SV reference");
+                   warn(\"${Package}::$func_name() -- \"
+                       \"$var is not a blessed SV reference\");
                    XSRETURN_UNDEF;
                }
 
@@ -1993,7 +1998,8 @@ EXAMPLES
             #include "perl.h"
             #include "XSUB.h"
 
-            #include <rpc/rpc.h>
+            /* Note: On glibc 2.13 and earlier, this needs be <rpc/rpc.h> */
+            #include <tirpc/rpc.h>
 
             typedef struct netconfig Netconfig;
 
@@ -2052,6 +2058,8 @@ EXAMPLES
             $a = rpcb_gettime("poplar");
             print "time = $a\n";
             print "netconf = $netconf\n";
+
+       In Makefile.PL add -ltirpc and -I/usr/include/tirpc.
 
 CAVEATS
        XS code has full access to system calls including C library functions.
@@ -2154,7 +2162,7 @@ CAVEATS
            continues to use "POSIX::setlocale()", and the interpreter translates
            that into the per-thread functions.
 
-           All other locale-senstive functions automatically use the per-thread
+           All other locale-sensitive functions automatically use the per-thread
            locale, if that is turned on, and failing that, the global locale.
            Thus calls to "setlocale" are ineffective on POSIX systems for the
            current thread if that thread is using a per-thread locale.  If perl

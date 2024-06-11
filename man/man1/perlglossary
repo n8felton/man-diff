@@ -5,7 +5,7 @@ NAME
        perlglossary - Perl Glossary
 
 VERSION
-       version 5.20190126
+       version 5.20210411
 
 DESCRIPTION
        A glossary of terms (technical and otherwise) used in the Perl
@@ -2066,7 +2066,7 @@ DESCRIPTION
            Formerly, a reference to an array whose initial element happens to
            hold a reference to a hash. You used to be able to treat a pseudohash
            reference as either an array reference or a hash reference.
-           Pseduohashes are no longer supported.
+           Pseudohashes are no longer supported.
 
        pseudoliteral
            An operator X"that looks something like a literal, such as the

@@ -5,7 +5,7 @@ NAME
        perlfaq - Frequently asked questions about Perl
 
 VERSION
-       version 5.20190126
+       version 5.20210411
 
 DESCRIPTION
        The perlfaq comprises several documents that answer the most commonly
@@ -14,8 +14,8 @@ DESCRIPTION
 
    Where to find the perlfaq
        The perlfaq is an evolving document.  Read the latest version at
-       <http://learn.perl.org/faq/>.  It is also included in the standard Perl
-       distribution.
+       <https://perldoc.perl.org/perlfaq>.  It is also included in the standard
+       Perl distribution.
 
    How to use the perlfaq
        The "perldoc" command line tool is part of the standard Perl
@@ -32,9 +32,8 @@ DESCRIPTION
        find your suggestion create an issue or pull request against
        <https://github.com/perl-doc-cats/perlfaq>.
 
-       Once approved, changes are merged into <https://github.com/tpf/perlfaq>,
-       the repository which drives <http://learn.perl.org/faq/>, and they are
-       distributed with the next Perl 5 release.
+       Once approved, changes will be distributed with the next Perl release and
+       subsequently appear at <https://perldoc.perl.org/perlfaq>.
 
    What if my question isn't answered in the FAQ?
        Try the resources in perlfaq2.
@@ -61,9 +60,9 @@ THE QUESTIONS
 
        •   Which version of Perl should I use?
 
-       •   What are Perl 4, Perl 5, or Perl 6?
+       •   What are Perl 4, Perl 5, or Raku (Perl 6)?
 
-       •   What is Perl 6?
+       •   What is Raku (Perl 6)?
 
        •   How stable is Perl?
 
@@ -260,6 +259,8 @@ THE QUESTIONS
        •   How do I find the soundex value of a string?
 
        •   How can I expand variables in text strings?
+
+       •   Does Perl have anything like Ruby's #{} or Python's f string?
 
        •   What's wrong with always quoting "$vars"?
 

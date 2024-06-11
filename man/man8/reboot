@@ -4,8 +4,8 @@ NAME
      halt, reboot – stopping and restarting the system
 
 SYNOPSIS
-     halt [-lNnqu]
-     reboot [-lNnqu]
+     halt [-lNnq]
+     reboot [-lNnq]
 
 DESCRIPTION
      The halt and reboot utilities flush the file system cache to disk, send all
@@ -33,13 +33,6 @@ DESCRIPTION
      -q      The system is halted or restarted quickly and ungracefully, and
              only the flushing of the file system cache is performed (if the -n
              option is not specified).  This option should probably not be used.
-
-     -u      The system is halted up until the point of removing system power,
-             but waits before removing power for 5 minutes so that an external
-             UPS (uninterruptible power supply) can forcibly remove power.  This
-             simulates a dirty shutdown to permit a later automatic power on.
-             macOS uses this mode automatically with supported UPSs in emergency
-             shutdowns.
 
      Normally, the shutdown(8) utility is used when the system needs to be
      halted or restarted, giving users advance warning of their impending doom

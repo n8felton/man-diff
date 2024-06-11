@@ -1024,17 +1024,17 @@ Conclusion
 
 SEE ALSO
        Annotated POD for threads:
-       <http://annocpan.org/?mode=search&field=Module&name=threads>
+       <https://web.archive.org/web/20171028020148/http://annocpan.org/?mode=search&field=Module&name=threads>
 
        Latest version of threads on CPAN: <https://metacpan.org/pod/threads>
 
        Annotated POD for threads::shared:
-       <http://annocpan.org/?mode=search&field=Module&name=threads%3A%3Ashared>
+       <https://web.archive.org/web/20171028020148/http://annocpan.org/?mode=search&field=Module&name=threads%3A%3Ashared>
 
        Latest version of threads::shared on CPAN:
        <https://metacpan.org/pod/threads::shared>
 
-       Perl threads mailing list: <http://lists.perl.org/list/ithreads.html>
+       Perl threads mailing list: <https://lists.perl.org/list/ithreads.html>
 
 Bibliography
        Here's a short bibliography courtesy of Juergen Christoffel:
@@ -1042,7 +1042,7 @@ Bibliography
    Introductory Texts
        Birrell, Andrew D. An Introduction to Programming with Threads. Digital
        Equipment Corporation, 1989, DEC-SRC Research Report #35 online as
-       <ftp://ftp.dec.com/pub/DEC/SRC/research-reports/SRC-035.pdf> (highly
+       <https://www.hpl.hp.com/techreports/Compaq-DEC/SRC-RR-35.pdf> (highly
        recommended)
 
        Robbins, Kay. A., and Steven Robbins. Practical Unix Programming: A Guide

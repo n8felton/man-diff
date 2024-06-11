@@ -12,11 +12,12 @@ SYNOPSIS
 
 
 DESCRIPTION
-       To run your tests, point the tool at the xctestrun file sitting alongside
-       your built tests. The tool will execute the tests and generate an Xcode
-       result bundle containing the test results (pass/fail/skipped/xfail
-       status, activities, attachments, crash reports, etc.). Note that the
-       tests must be built for the platform you are running them on.
+       To run your tests, point the tool at the xctestproducts file or the
+       xctestrun file sitting alongside your built tests. The tool will execute
+       the tests and generate an Xcode result bundle containing the test results
+       (pass/fail/skipped/xfail status, activities, attachments, crash reports,
+       etc.). Note that the tests must be built for the platform you are running
+       them on.
 
        If this tool is interrupted via SIGINT while tests are still executing,
        it will still generate a result bundle containing the test results that
@@ -58,6 +59,9 @@ OPTIONS
               `TestTargetName[/TestClassName][/TestMethodName]`, e.g.
               `MyTestTarget/MyTestClass/testFoo` (ObjC) or
               `MyTestTarget/MyTestClass/testFoo()` (Swift).
+
+       --test-plan
+              Specifies which test plan in the xctestproducts to run.
 
        --parallel-testing-enabled YES | NO
               Overrides the per-target setting in the scheme/test plan.
@@ -119,6 +123,10 @@ OPTIONS
               from the build products if there is already a copy of the app
               installed on the system. If there isn't a copy on the system, the
               app will still be installed.
+
+       --disable-code-coverage
+              If the tests were built with code coverage enabled, this option
+              will skip the generation of a coverage report.
 
        --arg value
               A command-line argument to supply to any test runner process that

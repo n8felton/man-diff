@@ -412,7 +412,7 @@ PERL OO SYSTEMS
        "Moose" provides a complete, modern OO system. Its biggest influence is
        the Common Lisp Object System, but it also borrows ideas from Smalltalk
        and several other languages. "Moose" was created by Stevan Little, and
-       draws heavily from his work on the Perl 6 OO design.
+       draws heavily from his work on the Raku OO design.
 
        Here is our "File" class using "Moose":
 

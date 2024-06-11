@@ -9,7 +9,7 @@ DESCRIPTION
        5.12.2 release.
 
        If you are upgrading from an earlier major version, such as 5.10.1, first
-       read perl5120delta, which describes differences between 5.10.1 and
+       read perl5120delta, which describes differences between 5.10.0 and
        5.12.0, as well as perl5121delta, which describes earlier changes in the
        5.12 stable release series.
 
@@ -133,8 +133,8 @@ Selected Bug Fixes
            fixing a potential crash.  "split()" would crash because the third
            item on the stack wasn't the regular expression it expected.
            "unpack("%2H", ...)" would return both the unpacked result and the
-           checksum on the stack, as would "unpack("%2u", ...)".  [perl #73814]
-           <http://rt.perl.org/rt3/Ticket/Display.html?id=73814>
+           checksum on the stack, as would "unpack("%2u", ...)".  [GH #10257]
+           <https://github.com/Perl/perl5/issues/10257>
 
        •   Perl now avoids using memory after calling "free()" in pp_require
            when there are CODEREFs in @INC.
@@ -152,8 +152,8 @@ Selected Bug Fixes
 
        •   When matching unicode strings under some conditions inappropriate
            backtracking would result in a "Malformed UTF-8 character (fatal)"
-           error. This should no longer occur.  See  [perl #75680]
-           <http://rt.perl.org/rt3/Public/Bug/Display.html?id=75680>
+           error. This should no longer occur.  See  [GH #10434]
+           <https://github.com/Perl/perl5/issues/10434>
 
 Platform Specific Notes
    AIX

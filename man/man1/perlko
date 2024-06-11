@@ -164,16 +164,16 @@ XXX
 
        •   encoding
 
-       •   <http://www.unicode.org/>
+       •   <https://www.unicode.org/>
 
            XXXX XXXX
 
-       •   <http://std.dkuug.dk/JTC1/SC2/WG2>
+       •   <https://std.dkuug.dk/JTC1/SC2/WG2>
 
            XXXXX UnicodeX XX ISO XXX  ISO/IEC 10646 UCS(Universal Character
            Set)X XXX ISO/IEC JTC1/SC2/WG2X X XXX
 
-       •   <http://www.cl.cam.ac.uk/~mgk25/unicode.html>
+       •   <https://www.cl.cam.ac.uk/~mgk25/unicode.html>
 
            XXX/XXX XXXX XX UTF-8 X XXXX XX FAQ
 
@@ -184,35 +184,35 @@ XXX
 Perl XX XX
        XXX XXXX Perl XX XXX XXXXX.
 
-       •   <http://www.perl.org/>
+       •   <https://www.perl.org/>
 
            Perl XX XXXX
 
-       •   <http://www.perl.com/>
+       •   <https://www.perl.com/>
 
            O'ReillyX Perl X XXX
 
-       •   <http://www.cpan.org/>
+       •   <https://www.cpan.org/>
 
            CPAN - Comprehensive Perl Archive Network, XXX Perl XX XX XXXX
 
-       •   <http://metacpan.org>
+       •   <https://metacpan.org>
 
            XX CPAN
 
-       •   <http://lists.perl.org/>
+       •   <https://lists.perl.org/>
 
            Perl XXX XXX
 
-       •   <http://blogs.perl.org/>
+       •   <https://blogs.perl.org/>
 
            Perl XX XXX
 
-       •   <http://www.perlmonks.org/>
+       •   <https://www.perlmonks.org/>
 
            Perl XXXXX XX XXX
 
-       •   <http://www.pm.org/groups/asia.html>
+       •   <https://www.pm.org/groups/asia.html>
 
            XXX XX Perl XXX XX
 
@@ -222,15 +222,15 @@ Perl XX XX
 
        XXX PerlX X XX XXXXX XXX X X XX XXX XX XXXXXX.
 
-       •   <http://perl.kr/>
+       •   <https://perl.kr/>
 
            XX Perl XXXX XX XX
 
-       •   <http://doc.perl.kr/>
+       •   <https://doc.perl.kr/>
 
            Perl XX XXX XXXX
 
-       •   <http://cafe.naver.com/perlstudy.cafe>
+       •   <https://cafe.naver.com/perlstudy.cafe>
 
            XXX Perl XX
 
@@ -238,17 +238,13 @@ Perl XX XX
 
            XX Perl XXX XX
 
-       •   <http://advent.perl.kr>
+       •   <https://advent.perl.kr>
 
            Seoul.pm Perl XXXXX XX (2010 ~ 2012)
 
        •   <http://gypark.pe.kr/wiki/Perl>
 
            GYPARK(Geunyoung Park)X Perl XX XX XX XXX
-
-       •   <http://seoul.pm.org>
-
-           Seoul.pm - XX Perl XXX
 
 XXXX
        README XXX 'LICENSING' XXX XXXXX.

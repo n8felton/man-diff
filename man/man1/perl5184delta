@@ -25,14 +25,14 @@ Modules and Pragmata
 Platform Support
    Platform-Specific Notes
        Win32
-           •   Introduced by perl #113536
-               <https://rt.perl.org/Public/Bug/Display.html?id=113536>, a memory
-               leak on every call to "system" and backticks (" `` "), on most
-               Win32 Perls starting from 5.18.0 has been fixed.  The memory leak
-               only occurred if you enabled pseudo-fork in your build of Win32
-               Perl, and were running that build on Server 2003 R2 or newer OS.
-               The leak does not appear on WinXP SP3. [perl #121676
-               <https://rt.perl.org/Public/Bug/Display.html?id=121676>]
+           •   Introduced by [GH #12161]
+               <https://github.com/Perl/perl5/issues/12161>, a memory leak on
+               every call to "system" and backticks (" `` "), on most Win32
+               Perls starting from 5.18.0 has been fixed.  The memory leak only
+               occurred if you enabled pseudo-fork in your build of Win32 Perl,
+               and were running that build on Server 2003 R2 or newer OS.  The
+               leak does not appear on WinXP SP3. [GH #13741]
+               <https://github.com/Perl/perl5/issues/13741>
 
 Selected Bug Fixes
        •   The debugger now properly resets filehandles as needed. [perl

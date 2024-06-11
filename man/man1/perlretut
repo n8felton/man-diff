@@ -21,26 +21,29 @@ DESCRIPTION
        What is a regular expression?  At its most basic, a regular expression is
        a template that is used to determine if a string has certain
        characteristics.  The string is most often some text, such as a line,
-       sentence, web page, or even a whole book, but less commonly it could be
-       some binary data as well.  Suppose we want to determine if the text in
-       variable, $var contains the sequence of characters "m u s h r o o m"
-       (blanks added for legibility).  We can write in Perl
+       sentence, web page, or even a whole book, but it doesn't have to be.  It
+       could be binary data, for example.  Biologists often use Perl to look for
+       patterns in long DNA sequences.
+
+       Suppose we want to determine if the text in variable, $var contains the
+       sequence of characters "m u s h r o o m" (blanks added for legibility).
+       We can write in Perl
 
         $var =~ m/mushroom/
 
        The value of this expression will be TRUE if $var contains that sequence
-       of characters, and FALSE otherwise.  The portion enclosed in '/'
-       characters denotes the characteristic we are looking for.  We use the
-       term pattern for it.  The process of looking to see if the pattern occurs
-       in the string is called matching, and the "=~" operator along with the
-       "m//" tell Perl to try to match the pattern against the string.  Note
-       that the pattern is also a string, but a very special kind of one, as we
-       will see.  Patterns are in common use these days; examples are the
-       patterns typed into a search engine to find web pages and the patterns
-       used to list files in a directory, e.g., ""ls *.txt"" or ""dir *.*"".  In
-       Perl, the patterns described by regular expressions are used not only to
-       search strings, but to also extract desired parts of strings, and to do
-       search and replace operations.
+       of characters anywhere within it, and FALSE otherwise.  The portion
+       enclosed in '/' characters denotes the characteristic we are looking for.
+       We use the term pattern for it.  The process of looking to see if the
+       pattern occurs in the string is called matching, and the "=~" operator
+       along with the "m//" tell Perl to try to match the pattern against the
+       string.  Note that the pattern is also a string, but a very special kind
+       of one, as we will see.  Patterns are in common use these days; examples
+       are the patterns typed into a search engine to find web pages and the
+       patterns used to list files in a directory, e.g., ""ls *.txt"" or ""dir
+       *.*"".  In Perl, the patterns described by regular expressions are used
+       not only to search strings, but to also extract desired parts of strings,
+       and to do search and replace operations.
 
        Regular expressions have the undeserved reputation of being abstract and
        difficult to understand.  This really stems simply because the notation
@@ -130,7 +133,7 @@ Part 1: The basics
        arbitrary delimiters by putting an 'm' out front:
 
            "Hello World" =~ m!World!;   # matches, delimited by '!'
-           "Hello World" =~ m{World};   # matches, note the matching '{}'
+           "Hello World" =~ m{World};   # matches, note the paired '{}'
            "/usr/bin/perl" =~ m"/perl"; # matches after '/usr/bin',
                                         # '/' becomes an ordinary char
 
@@ -146,11 +149,11 @@ Part 1: The basics
            "Hello World" =~ /oW/;     # doesn't match
            "Hello World" =~ /World /; # doesn't match
 
-       The first regexp "world" doesn't match because regexps are case-
-       sensitive.  The second regexp matches because the substring 'o W' occurs
-       in the string "Hello World".  The space character ' ' is treated like any
-       other character in a regexp and is needed to match in this case.  The
-       lack of a space character is the reason the third regexp 'oW' doesn't
+       The first regexp "world" doesn't match because regexps are by default
+       case-sensitive.  The second regexp matches because the substring 'o W'
+       occurs in the string "Hello World".  The space character ' ' is treated
+       like any other character in a regexp and is needed to match in this case.
+       The lack of a space character is the reason the third regexp 'oW' doesn't
        match.  The fourth regexp ""World "" doesn't match because there is a
        space at the end of the regexp, but not at the end of the string.  The
        lesson here is that regexps must match a part of the string exactly in
@@ -163,7 +166,7 @@ Part 1: The basics
            "That hat is red" =~ /hat/; # matches 'hat' in 'That'
 
        With respect to character matching, there are a few more points you need
-       to know about.   First of all, not all characters can be used "as is" in
+       to know about.   First of all, not all characters can be used "as-is" in
        a match.  Some characters, called metacharacters, are generally reserved
        for use in regexp notation.  The metacharacters are
 
@@ -764,8 +767,8 @@ Part 1: The basics
        backreference is error-prone as soon as there is more than one capturing
        group.  A more convenient technique became available with Perl 5.10:
        relative backreferences. To refer to the immediately preceding capture
-       group one now may write "\g{-1}", the next but last is available via
-       "\g{-2}", and so on.
+       group one now may write "\g-1" or "\g{-1}", the next but last is
+       available via "\g-2" or "\g{-2}", and so on.
 
        Another good reason in addition to readability and maintainability for
        using relative backreferences is illustrated by the following example,
@@ -853,7 +856,8 @@ Part 1: The basics
            $x = "Mmm...donut, thought Homer";
            $x =~ /^(Mmm|Yech)\.\.\.(donut|peas)/; # matches
            foreach $exp (1..$#-) {
-               print "Match $exp: '${$exp}' at position ($-[$exp],$+[$exp])\n";
+               no strict 'refs';
+               print "Match $exp: '$$exp' at position ($-[$exp],$+[$exp])\n";
            }
 
        prints
@@ -864,7 +868,7 @@ Part 1: The basics
        Even if there are no groupings in a regexp, it is still possible to find
        out what exactly matched in a string.  If you use them, Perl will set
        "$`" to the part of the string before the match, will set $& to the part
-       of the string that matched, and will set '$' to the part of the string
+       of the string that matched, and will set "$'" to the part of the string
        after the match.  An example:
 
            $x = "the cat caught the mouse";
@@ -876,7 +880,7 @@ Part 1: The basics
        second "the".
 
        If your code is to run on Perl versions earlier than 5.20, it is
-       worthwhile to note that using "$`" and '$' slows down regexp matching
+       worthwhile to note that using "$`" and "$'" slows down regexp matching
        quite a bit, while $& slows it down to a lesser extent, because if they
        are used in one regexp in a program, they are generated for all regexps
        in the program.  So if raw performance is a goal of your application,
@@ -892,7 +896,7 @@ Part 1: The basics
        present.  Consequently they do not penalize the rest of the program.  In
        Perl 5.20, "${^PREMATCH}", "${^MATCH}" and "${^POSTMATCH}" are available
        whether the "/p" has been used or not (the modifier is ignored), and
-       "$`", '$' and $& do not cause any speed difference.
+       "$`", "$'" and $& do not cause any speed difference.
 
    Non-capturing groupings
        A group that is required to bundle a set of alternatives may or may not
@@ -955,7 +959,12 @@ Part 1: The basics
 
        •   "a{n,}" means: match at least "n" or more times
 
+       •   "a{,n}" means: match at most "n" times, or fewer
+
        •   "a{n}" means: match exactly "n" times
+
+       If you like, you can add blanks (tab or space characters) within the
+       braces, but adjacent to them, and/or next to the comma (if any).
 
        Here are some examples:
 
@@ -965,6 +974,9 @@ Part 1: The basics
            /y(es)?/i;       # matches 'y', 'Y', or a case-insensitive 'yes'
            $year =~ /^\d{2,4}$/;  # make sure year is at least 2 but not more
                                   # than 4 digits
+           $year =~ /^\d{ 2, 4 }$/;    # Same; for those who like wide open
+                                       # spaces.
+           $year =~ /^\d{2, 4}$/;      # Same.
            $year =~ /^\d{4}$|^\d{2}$/; # better match; throw out 3-digit dates
            $year =~ /^\d{2}(\d{2})?$/; # same thing written differently.
                                        # However, this captures the last two
@@ -1096,6 +1108,8 @@ Part 1: The basics
 
        •   "a{n,}?" means: match at least "n" times, but as few times as
            possible
+
+       •   "a{,n}?" means: match at most "n" times, but as few times as possible
 
        •   "a{n}?" means: match exactly "n" times.  Because we match exactly "n"
            times, "a{n}?" is equivalent to "a{n}" and is just there for
@@ -1234,8 +1248,10 @@ Part 1: The basics
            for "a{0,1}+"
 
        •   "a{n,}+" means: match at least "n" times, but as many times as
-           possible, and don't give anything up. "a*+" is short for "a{0,}+" and
-           "a++" is short for "a{1,}+".
+           possible, and don't give anything up. "a++" is short for "a{1,}+".
+
+       •   "a{,n}+" means: match as many times as possible up to at most "n"
+           times, and don't give anything up. "a*+" is short for "a{0,}+".
 
        •   "a{n}+" means: match exactly "n" times.  It is just there for
            notational consistency.
@@ -1430,7 +1446,7 @@ Part 1: The basics
        have
 
            "dog" =~ /d/;  # 'd' matches
-           "dogbert =~ //;  # this matches the 'd' regexp used before
+           "dogbert" =~ //;  # this matches the 'd' regexp used before
 
        Global matching
 
@@ -1735,7 +1751,7 @@ Part 2: Power tools
 
            $x = "This word is in lower case:\L SHOUT\E";
            $x =~ /shout/;       # matches
-           $x = "I STILL KEYPUNCH CARDS FOR MY 360"
+           $x = "I STILL KEYPUNCH CARDS FOR MY 360";
            $x =~ /\Ukeypunch/;  # matches punch card string
 
        If there is no "\E", case is converted until the end of the string. The
@@ -1773,10 +1789,11 @@ Part 2: Power tools
        go further than 255.  (Starting in Perl 5.14, if you're an octal fan, you
        can also use "\o{oct}".)
 
-           /\x{263a}/;  # match a Unicode smiley face :)
+           /\x{263a}/;   # match a Unicode smiley face :)
+           /\x{ 263a }/; # Same
 
        NOTE: In Perl 5.6.0 it used to be that one needed to say "use utf8" to
-       use any Unicode features.  This is no more the case: for almost all
+       use any Unicode features.  This is no longer the case: for almost all
        Unicode processing, the explicit "utf8" pragma is not needed.  (The only
        case where it matters is if your Perl script is in Unicode and encoded in
        UTF-8, then an explicit "use utf8" is needed.)
@@ -1791,6 +1808,7 @@ Part 2: Power tools
 
            $x = "abc\N{MERCURY}def";
            $x =~ /\N{MERCURY}/;   # matches
+           $x =~ /\N{ MERCURY }/; # Also matches
 
        One can also use "short" names:
 
@@ -1804,9 +1822,20 @@ Part 2: Power tools
            print "\N{sigma} is Greek sigma\n";
 
        An index of character names is available on-line from the Unicode
-       Consortium, <http://www.unicode.org/charts/charindex.html>; explanatory
+       Consortium, <https://www.unicode.org/charts/charindex.html>; explanatory
        material with links to other resources at
-       <http://www.unicode.org/standard/where>.
+       <https://www.unicode.org/standard/where>.
+
+       Starting in Perl v5.32, an alternative to "\N{...}" for full names is
+       available, and that is to say
+
+        /\p{Name=greek small letter sigma}/
+
+       The casing of the character name is irrelevant when used in "\p{}", as
+       are most spaces, underscores and hyphens.  (A few outlier characters
+       cause problems with ignoring all of them always.  The details (which you
+       can look up when you get more proficient, and if ever needed) are in
+       <https://www.unicode.org/reports/tr44/tr44-24.html#UAX44-LM2>).
 
        The answer to requirement 2) is that a regexp (mostly) uses Unicode
        characters.  The "mostly" is for messy backward compatibility reasons,
@@ -1840,15 +1869,15 @@ Part 2: Power tools
 
        The Unicode "\p{Script}" and "\p{Script_Extensions}" properties are used
        to categorize every Unicode character into the language script it is
-       written in.  ("Script_Extensions" is an improved version of "Script",
-       which is retained for backward compatibility, and so you should generally
-       use "Script_Extensions".)  For example, English, French, and a bunch of
-       other European languages are written in the Latin script.  But there is
-       also the Greek script, the Thai script, the Katakana script, etc.  You
-       can test whether a character is in a particular script (based on
-       "Script_Extensions") with, for example "\p{Latin}", "\p{Greek}", or
+       written in.  For example, English, French, and a bunch of other European
+       languages are written in the Latin script.  But there is also the Greek
+       script, the Thai script, the Katakana script, etc.  ("Script" is an
+       older, less advanced, form of "Script_Extensions", retained only for
+       backwards compatibility.)  You can test whether a character is in a
+       particular script  with, for example "\p{Latin}", "\p{Greek}", or
        "\p{Katakana}".  To test if it isn't in the Balinese script, you would
-       use "\P{Balinese}".
+       use "\P{Balinese}".  (These all use "Script_Extensions" under the hood,
+       as that gives better results.)
 
        What we have described so far is the single form of the "\p{...}"
        character classes.  There is also a compound form which you may run into.
@@ -1872,7 +1901,7 @@ Part 2: Power tools
        with the circle atop it, as in the word Aangstrom.
 
        For the full and latest information about Unicode see the latest Unicode
-       standard, or the Unicode Consortium's website <http://www.unicode.org>
+       standard, or the Unicode Consortium's website <https://www.unicode.org>
 
        As if all those classes weren't enough, Perl also defines POSIX-style
        character classes.  These have the form "[:name:]", with name the name of
@@ -2026,8 +2055,8 @@ Part 2: Power tools
        patterns.  These are extensions to the traditional regular expression
        syntax that provide powerful new tools for pattern matching.  We have
        already seen extensions in the form of the minimal matching constructs
-       "??", "*?", "+?", "{n,m}?", and "{n,}?".  Most of the extensions below
-       have the form "(?char...)", where the "char" is a character that
+       "??", "*?", "+?", "{n,m}?", "{n,}?", and "{,n}?".  Most of the extensions
+       below have the form "(?char...)", where the "char" is a character that
        determines the type of extension.
 
        The first extension is an embedded comment "(?#text)".  This embeds a
@@ -2113,11 +2142,14 @@ Part 2: Power tools
        The lookahead and lookbehind assertions are generalizations of the anchor
        concept.  Lookahead and lookbehind are zero-width assertions that let us
        specify which characters we want to test for.  The lookahead assertion is
-       denoted by "(?=regexp)" and the lookbehind assertion is denoted by
-       "(?<=fixed-regexp)".  Some examples are
+       denoted by "(?=regexp)" or (starting in 5.32, experimentally in 5.28)
+       "(*pla:regexp)" or "(*positive_lookahead:regexp)"; and the lookbehind
+       assertion is denoted by "(?<=fixed-regexp)" or (starting in 5.32,
+       experimentally in 5.28) "(*plb:fixed-regexp)" or
+       "(*positive_lookbehind:fixed-regexp)".  Some examples are
 
            $x = "I catch the housecat 'Tom-cat' with catnip";
-           $x =~ /cat(?=\s)/;   # matches 'cat' in 'housecat'
+           $x =~ /cat(*pla:\s)/;   # matches 'cat' in 'housecat'
            @catwords = ($x =~ /(?<=\s)cat\w+/g);  # matches,
                                                   # $catwords[0] = 'catch'
                                                   # $catwords[1] = 'catnip'
@@ -2125,15 +2157,20 @@ Part 2: Power tools
            $x =~ /(?<=\s)cat(?=\s)/; # doesn't match; no isolated 'cat' in
                                      # middle of $x
 
-       Note that the parentheses in "(?=regexp)" and "(?<=regexp)" are non-
-       capturing, since these are zero-width assertions.  Thus in the second
-       regexp, the substrings captured are those of the whole regexp itself.
-       Lookahead "(?=regexp)" can match arbitrary regexps, but lookbehind
-       "(?<=fixed-regexp)" only works for regexps of fixed width, i.e., a fixed
-       number of characters long.  Thus "(?<=(ab|bc))" is fine, but "(?<=(ab)*)"
-       is not.  The negated versions of the lookahead and lookbehind assertions
-       are denoted by "(?!regexp)" and "(?<!fixed-regexp)" respectively.  They
-       evaluate true if the regexps do not match:
+       Note that the parentheses in these are non-capturing, since these are
+       zero-width assertions.  Thus in the second regexp, the substrings
+       captured are those of the whole regexp itself.  Lookahead can match
+       arbitrary regexps, but lookbehind prior to 5.30 "(?<=fixed-regexp)" only
+       works for regexps of fixed width, i.e., a fixed number of characters
+       long.  Thus "(?<=(ab|bc))" is fine, but "(?<=(ab)*)" prior to 5.30 is
+       not.
+
+       The negated versions of the lookahead and lookbehind assertions are
+       denoted by "(?!regexp)" and "(?<!fixed-regexp)" respectively.  Or,
+       starting in 5.32 (experimentally in 5.28), "(*nla:regexp)",
+       "(*negative_lookahead:regexp)", "(*nlb:regexp)", or
+       "(*negative_lookbehind:regexp)".  They evaluate true if the regexps do
+       not match:
 
            $x = "foobar";
            $x =~ /foo(?!bar)/;  # doesn't match, 'bar' follows 'foo'
@@ -2152,26 +2189,15 @@ Part 2: Power tools
                          | (?<=-)  (?=\S)   # a '-' followed by any non-space
                          /x, $str;          # @toks = qw(one two - - - 6 - 8)
 
-       Starting in Perl 5.28, experimentally, alphabetic equivalents to these
-       assertions are added, so you can use whichever is most memorable for your
-       tastes.
-
-        (?=...)        (*pla:...) or (*positive_lookahead:...)
-        (?!...)        (*nla:...) or (*negative_lookahead:...)
-        (?<=...)       (*plb:...) or (*positive_lookbehind:...)
-        (?<!...)       (*nlb:...) or (*negative_lookbehind:...)
-        (?>...)        (*atomic:...)
-
-       Using any of these will raise (unless turned off) a warning in the
-       "experimental::alpha_assertions" category.
-
    Using independent subexpressions to prevent backtracking
-       Independent subexpressions are regular expressions, in the context of a
-       larger regular expression, that function independently of the larger
-       regular expression.  That is, they consume as much or as little of the
-       string as they wish without regard for the ability of the larger regexp
-       to match.  Independent subexpressions are represented by "(?>regexp)".
-       We can illustrate their behavior by first considering an ordinary regexp:
+       Independent subexpressions (or atomic subexpressions) are regular
+       expressions, in the context of a larger regular expression, that function
+       independently of the larger regular expression.  That is, they consume as
+       much or as little of the string as they wish without regard for the
+       ability of the larger regexp to match.  Independent subexpressions are
+       represented by "(?>regexp)" or (starting in 5.32, experimentally in 5.28)
+       "(*atomic:regexp)".  We can illustrate their behavior by first
+       considering an ordinary regexp:
 
            $x = "ab";
            $x =~ /a*ab/;  # matches
@@ -2216,9 +2242,9 @@ Part 2: Power tools
        by parentheses.  The problem with this regexp is that it is pathological:
        it has nested indeterminate quantifiers of the form "(a+|b)+".  We
        discussed in Part 1 how nested quantifiers like this could take an
-       exponentially long time to execute if there was no match possible.  To
-       prevent the exponential blowup, we need to prevent useless backtracking
-       at some point.  This can be done by enclosing the inner quantifier as an
+       exponentially long time to execute if no match were possible.  To prevent
+       the exponential blowup, we need to prevent useless backtracking at some
+       point.  This can be done by enclosing the inner quantifier as an
        independent subexpression:
 
            $x =~ /\( ( (?> [ ^ () ]+ ) | \([ ^ () ]* \) )+ \)/xx;
@@ -2315,7 +2341,7 @@ Part 2: Power tools
        have a word character up front and the same at its end, with another
        palindrome in between.
 
-           /(?: (\w) (?...Here be a palindrome...) \g{-1} | \w? )/x
+        /(?: (\w) (?...Here be a palindrome...) \g{ -1 } | \w? )/x
 
        Adding "\W*" at either end to eliminate what is to be ignored, we already
        have the full pattern:
@@ -2385,8 +2411,8 @@ Part 2: Power tools
 
        More fun with "?{}":
 
-           $x =~ /(?{print "Hi Mom!";})/;       # matches,
-                                                # prints 'Hi Mom!'
+           $x =~ /(?{print "Hi Mom!";})/;         # matches,
+                                                  # prints 'Hi Mom!'
            $x =~ /(?{$c = 1;})(?{print "$c";})/;  # matches,
                                                   # prints '1'
            $x =~ /(?{$c = 1;})(?{print "$^R";})/; # matches,

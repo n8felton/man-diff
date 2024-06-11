@@ -41,7 +41,7 @@ DESCRIPTION
            print index("XXXX", "XX"); #  2 (X 0 XXX 2 XXX)
 
    XXXXXXX
-       XXXXXXXXXXX, XXX CPAN (<http://www.cpan.org/>) XX Encode::HanExtra XX.
+       XXXXXXXXXXX, XXX CPAN (<https://www.cpan.org/>) XX Encode::HanExtra XX.
        XXXXXXXXXXX:
 
            cccii       1980 XXXXXXXXXXXX
@@ -65,13 +65,16 @@ DESCRIPTION
        XXXXXXXXX:
 
    XX Perl XXXXX
-       <http://www.perl.com/>
-           Perl XXX (XXXXXXXX)
+       <https://www.perl.org/>
+           Perl XXX
 
-       <http://www.cpan.org/>
+       <https://www.perl.com/>
+           X Perl XXXXXXXXXXX
+
+       <https://www.cpan.org/>
            Perl XXXXX (Comprehensive Perl Archive Network)
 
-       <http://lists.perl.org/>
+       <https://lists.perl.org/>
            Perl XXXXXX
 
    XX Perl XXX
@@ -79,14 +82,14 @@ DESCRIPTION
            XXXXXXXXX Perl XX
 
    Perl XXXXX
-       <http://www.pm.org/groups/taiwan.html>
+       <https://www.pm.org/groups/taiwan.html>
            XX Perl XXXXX
 
-       <irc://irc.freenode.org/#perl.tw>
+       <irc://chat.freenode.org/#perl.tw>
            Perl.tw XXXXX
 
    Unicode XXXX
-       <http://www.unicode.org/>
+       <https://www.unicode.org/>
            Unicode XXXX (Unicode XXXXXX)
 
        <http://www.cl.cam.ac.uk/%7Emgk25/unicode.html>
@@ -95,9 +98,6 @@ DESCRIPTION
    XXXXX
        XXXXXXX
            <http://www.cpatch.org/>
-
-       Linux XXXXXXX
-           <http://www.linux.org.tw/CLDP/>
 
 SEE ALSO
        Encode, Encode::TW, perluniintro, perlunicode

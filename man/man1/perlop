@@ -33,8 +33,8 @@ DESCRIPTION
        than "6 * 5 == 30".
 
        Operator associativity defines what happens if a sequence of the same
-       operators is used one after another: whether they will be grouped at the
-       left or the right. For example, in "9 - 3 - 2", subtraction is left
+       operators is used one after another: usually that they will be grouped at
+       the left or the right. For example, in "9 - 3 - 2", subtraction is left
        associative, so "9 - 3" is grouped together as the left-hand operand of
        the second subtraction, rather than "3 - 2" being grouped together as the
        right-hand operand of the first subtraction. It is as if the expression
@@ -57,6 +57,63 @@ DESCRIPTION
        all; in general, the top-level operator in an expression has control of
        operand evaluation.
 
+       Some comparison operators, as their associativity, chain with some
+       operators of the same precedence (but never with operators of different
+       precedence).  This chaining means that each comparison is performed on
+       the two arguments surrounding it, with each interior argument taking part
+       in two comparisons, and the comparison results are implicitly ANDed.
+       Thus "$x < $y <= $z" behaves exactly like "$x < $y && $y <= $z", assuming
+       that "$y" is as simple a scalar as it looks.  The ANDing short-circuits
+       just like "&&" does, stopping the sequence of comparisons as soon as one
+       yields false.
+
+       In a chained comparison, each argument expression is evaluated at most
+       once, even if it takes part in two comparisons, but the result of the
+       evaluation is fetched for each comparison.  (It is not evaluated at all
+       if the short-circuiting means that it's not required for any
+       comparisons.)  This matters if the computation of an interior argument is
+       expensive or non-deterministic.  For example,
+
+           if($x < expensive_sub() <= $z) { ...
+
+       is not entirely like
+
+           if($x < expensive_sub() && expensive_sub() <= $z) { ...
+
+       but instead closer to
+
+           my $tmp = expensive_sub();
+           if($x < $tmp && $tmp <= $z) { ...
+
+       in that the subroutine is only called once.  However, it's not exactly
+       like this latter code either, because the chained comparison doesn't
+       actually involve any temporary variable (named or otherwise): there is no
+       assignment.  This doesn't make much difference where the expression is a
+       call to an ordinary subroutine, but matters more with an lvalue
+       subroutine, or if the argument expression yields some unusual kind of
+       scalar by other means.  For example, if the argument expression yields a
+       tied scalar, then the expression is evaluated to produce that scalar at
+       most once, but the value of that scalar may be fetched up to twice, once
+       for each comparison in which it is actually used.
+
+       In this example, the expression is evaluated only once, and the tied
+       scalar (the result of the expression) is fetched for each comparison that
+       uses it.
+
+           if ($x < $tied_scalar < $z) { ...
+
+       In the next example, the expression is evaluated only once, and the tied
+       scalar is fetched once as part of the operation within the expression.
+       The result of that operation is fetched for each comparison, which
+       normally doesn't matter unless that expression result is also magical due
+       to operator overloading.
+
+           if ($x < $tied_scalar + 42 < $z) { ...
+
+       Some operators are instead non-associative, meaning that it is a syntax
+       error to use a sequence of those operators of the same precedence.  For
+       example, "$x .. $y .. $z" is an error.
+
        Perl operators have the following associativity and precedence, listed
        from highest precedence to lowest.  Operators borrowed from C keep the
        same precedence relationship with each other, even where C's precedence
@@ -68,16 +125,17 @@ DESCRIPTION
            left        ->
            nonassoc    ++ --
            right       **
-           right       ! ~ \ and unary + and -
+           right       ! ~ ~. \ and unary + and -
            left        =~ !~
            left        * / % x
            left        + - .
            left        << >>
            nonassoc    named unary operators
-           nonassoc    < > <= >= lt gt le ge
-           nonassoc    == != <=> eq ne cmp ~~
-           left        &
-           left        | ^
+           nonassoc    isa
+           chained     < > <= >= lt gt le ge
+           chain/na    == != eq ne <=> cmp ~~
+           left        & &.
+           left        | |. ^ ^.
            left        &&
            left        || //
            nonassoc    ..  ...
@@ -457,12 +515,28 @@ DESCRIPTION
        Binary "ge" returns true if the left argument is stringwise greater than
        or equal to the right argument.
 
+       A sequence of relational operators, such as "$x < $y <= $z", performs
+       chained comparisons, in the manner described above in the section
+       "Operator Precedence and Associativity".  Beware that they do not chain
+       with equality operators, which have lower precedence.
+
    Equality Operators
        Binary "==" returns true if the left argument is numerically equal to the
        right argument.
 
        Binary "!=" returns true if the left argument is numerically not equal to
        the right argument.
+
+       Binary "eq" returns true if the left argument is stringwise equal to the
+       right argument.
+
+       Binary "ne" returns true if the left argument is stringwise not equal to
+       the right argument.
+
+       A sequence of the above equality operators, such as "$x == $y == $z",
+       performs chained comparisons, in the manner described above in the
+       section "Operator Precedence and Associativity".  Beware that they do not
+       chain with relational operators, which have higher precedence.
 
        Binary "<=>" returns -1, 0, or 1 depending on whether the left argument
        is numerically less than, equal to, or greater than the right argument.
@@ -477,17 +551,15 @@ DESCRIPTION
 
        (Note that the bigint, bigrat, and bignum pragmas all support "NaN".)
 
-       Binary "eq" returns true if the left argument is stringwise equal to the
-       right argument.
-
-       Binary "ne" returns true if the left argument is stringwise not equal to
-       the right argument.
-
        Binary "cmp" returns -1, 0, or 1 depending on whether the left argument
        is stringwise less than, equal to, or greater than the right argument.
 
        Binary "~~" does a smartmatch between its arguments.  Smart matching is
        described in the next section.
+
+       The two-sided ordering operators "<=>" and "cmp", and the smartmatch
+       operator "~~", are non-associative with respect to each other and with
+       respect to the equality operators of the same precedence.
 
        "lt", "le", "ge", "gt" and "cmp" use the collation (sort) order specified
        by the current "LC_COLLATE" locale if a "use locale" form that includes
@@ -500,6 +572,24 @@ DESCRIPTION
        folding function, available in Perl v5.16 or later:
 
            if ( fc($x) eq fc($y) ) { ... }
+
+   Class Instance Operator
+       Binary "isa" evaluates to true when the left argument is an object
+       instance of the class (or a subclass derived from that class) given by
+       the right argument.  If the left argument is not defined, not a blessed
+       object instance, nor does not derive from the class given by the right
+       argument, the operator evaluates as false. The right argument may give
+       the class either as a bareword or a scalar expression that yields a
+       string class name:
+
+           if( $obj isa Some::Class ) { ... }
+
+           if( $obj isa "Different::Class" ) { ... }
+           if( $obj isa $name_of_class ) { ... }
+
+       This is an experimental feature and is available from Perl 5.31.6 when
+       enabled by "use feature 'isa'". It emits a warning in the
+       "experimental::isa" category.
 
    Smartmatch Operator
        First available in Perl 5.10.1 (the 5.10.0 version behaved differently),
@@ -975,25 +1065,75 @@ DESCRIPTION
            @foo = @foo[0 .. $#foo];        # an expensive no-op
            @foo = @foo[$#foo-4 .. $#foo];  # slice last 5 items
 
-       The range operator (in list context) makes use of the magical auto-
-       increment algorithm if the operands are strings.  You can say
+       Because each operand is evaluated in integer form, "2.18 .. 3.14" will
+       return two elements in list context.
 
-           @alphabet = ("A" .. "Z");
+           @list = (2.18 .. 3.14); # same as @list = (2 .. 3);
 
-       to get all normal letters of the English alphabet, or
+       The range operator in list context can make use of the magical auto-
+       increment algorithm if both operands are strings, subject to the
+       following rules:
 
-           $hexdigit = (0 .. 9, "a" .. "f")[$num & 15];
+       •   With one exception (below), if both strings look like numbers to
+           Perl, the magic increment will not be applied, and the strings will
+           be treated as numbers (more specifically, integers) instead.
 
-       to get a hexadecimal digit, or
+           For example, "-2".."2" is the same as "-2..2", and "2.18".."3.14"
+           produces "2, 3".
 
-           @z2 = ("01" .. "31");
-           print $z2[$mday];
+       •   The exception to the above rule is when the left-hand string begins
+           with 0 and is longer than one character, in this case the magic
+           increment will be applied, even though strings like "01" would
+           normally look like a number to Perl.
 
-       to get dates with leading zeros.
+           For example, "01".."04" produces "01", "02", "03", "04", and
+           "00".."-1" produces "00" through "99" - this may seem surprising, but
+           see the following rules for why it works this way.  To get dates with
+           leading zeros, you can say:
 
-       If the final value specified is not in the sequence that the magical
-       increment would produce, the sequence goes until the next value would be
-       longer than the final value specified.
+               @z2 = ("01" .. "31");
+               print $z2[$mday];
+
+           If you want to force strings to be interpreted as numbers, you could
+           say
+
+               @numbers = ( 0+$first .. 0+$last );
+
+           Note: In Perl versions 5.30 and below, any string on the left-hand
+           side beginning with "0", including the string "0" itself, would cause
+           the magic string increment behavior. This means that on these Perl
+           versions, "0".."-1" would produce "0" through "99", which was
+           inconsistent with "0..-1", which produces the empty list. This also
+           means that "0".."9" now produces a list of integers instead of a list
+           of strings.
+
+       •   If the initial value specified isn't part of a magical increment
+           sequence (that is, a non-empty string matching
+           "/^[a-zA-Z]*[0-9]*\z/"), only the initial value will be returned.
+
+           For example, "ax".."az" produces "ax", "ay", "az", but "*x".."az"
+           produces only "*x".
+
+       •   For other initial values that are strings that do follow the rules of
+           the magical increment, the corresponding sequence will be returned.
+
+           For example, you can say
+
+               @alphabet = ("A" .. "Z");
+
+           to get all normal letters of the English alphabet, or
+
+               $hexdigit = (0 .. 9, "a" .. "f")[$num & 15];
+
+           to get a hexadecimal digit.
+
+       •   If the final value specified is not in the sequence that the magical
+           increment would produce, the sequence goes until the next value would
+           be longer than the final value specified. If the length of the final
+           string is shorter than the first, the empty list is returned.
+
+           For example, "a".."--" is the same as "a".."zz", "0".."xx" produces
+           "0" through "99", and "aaa".."--" returns the empty list.
 
        As of Perl 5.26, the list-context range operator on strings works as
        expected in the scope of "use feature 'unicode_strings". In previous
@@ -1001,10 +1141,8 @@ DESCRIPTION
        "Unicode Bug"" in perlunicode: its behavior depends on the internal
        encoding of the range endpoint.
 
-       If the initial value specified isn't part of a magical increment sequence
-       (that is, a non-empty string matching "/^[a-zA-Z]*[0-9]*\z/"), only the
-       initial value will be returned.  So the following will only return an
-       alpha:
+       Because the magical increment only works on non-empty strings matching
+       "/^[a-zA-Z]*[0-9]*\z/", the following will only return an alpha:
 
            use charnames "greek";
            my @greek_small =  ("\N{alpha}" .. "\N{omega}");
@@ -1022,11 +1160,6 @@ DESCRIPTION
        just those, to match lowercase Greek characters in a regular expression,
        you could use the pattern "/(?:(?=\p{Greek})\p{Lower})+/" (or the
        experimental feature "/(?[ \p{Greek} & \p{Lower} ])+/").
-
-       Because each operand is evaluated in integer form, "2.18 .. 3.14" will
-       return two elements in list context.
-
-           @list = (2.18 .. 3.14); # same as @list = (2 .. 3);
 
    Conditional Operator
        Ternary "?:" is the conditional operator, just as in C.  It works much
@@ -1302,7 +1435,8 @@ DESCRIPTION
 
        The following escape sequences are available in constructs that
        interpolate, and in transliterations whose delimiters aren't single
-       quotes ("'").
+       quotes ("'").  In all the ones with braces, any number of blanks and/or
+       tabs adjoining and within the braces are allowed (and ignored).
 
            Sequence     Note  Description
            \t                  tab               (HT, TAB)
@@ -1312,7 +1446,9 @@ DESCRIPTION
            \b                  backspace         (BS)
            \a                  alarm (bell)      (BEL)
            \e                  escape            (ESC)
-           \x{263A}     [1,8]  hex char          (example: SMILEY)
+           \x{263A}     [1,8]  hex char          (example shown: SMILEY)
+           \x{ 263A }          Same, but shows optional blanks inside and
+                               adjoining the braces
            \x1b         [2,8]  restricted range hex char (example: ESC)
            \N{name}     [3]    named Unicode character or character sequence
            \N{U+263D}   [4,8]  Unicode character (example: FIRST QUARTER MOON)
@@ -1320,13 +1456,20 @@ DESCRIPTION
            \o{23072}    [6,8]  octal char        (example: SMILEY)
            \033         [7,8]  restricted range octal char  (example: ESC)
 
+       Note that any escape sequence using braces inside interpolated constructs
+       may have optional blanks (tab or space characters) adjoining with and
+       inside of the braces, as illustrated above by the second "\x{ }" example.
+
        [1] The result is the character specified by the hexadecimal number
            between the braces.  See "[8]" below for details on which character.
 
-           Only hexadecimal digits are valid between the braces.  If an invalid
-           character is encountered, a warning will be issued and the invalid
-           character and all subsequent characters (valid or invalid) within the
-           braces will be discarded.
+           Blanks (tab or space characters) may separate the number from either
+           or both of the braces.
+
+           Otherwise, only hexadecimal digits are valid between the braces.  If
+           an invalid character is encountered, a warning will be issued and the
+           invalid character and all subsequent characters (valid or invalid)
+           within the braces will be discarded.
 
            If there are no valid digits between the braces, the generated
            character is the NULL character ("\x{00}").  However, an explicit
@@ -1405,10 +1548,13 @@ DESCRIPTION
        [6] The result is the character specified by the octal number between the
            braces.  See "[8]" below for details on which character.
 
-           If a character that isn't an octal digit is encountered, a warning is
-           raised, and the value is based on the octal digits before it,
-           discarding it and all following characters up to the closing brace.
-           It is a fatal error if there are no octal digits at all.
+           Blanks (tab or space characters) may separate the number from either
+           or both of the braces.
+
+           Otherwise, if a character that isn't an octal digit is encountered, a
+           warning is raised, and the value is based on the octal digits before
+           it, discarding it and all following characters up to the closing
+           brace.  It is a fatal error if there are no octal digits at all.
 
        [7] The result is the character specified by the three-digit octal number
            in the range 000 to 777 (but best to not use above 077, see next
@@ -2048,6 +2194,9 @@ DESCRIPTION
                    # expand tabs to 8-column spacing
                    1 while s/\t+/' ' x (length($&)*8 - length($`)%8)/e;
 
+               While "s///" accepts the "/c" flag, it has no effect beyond
+               producing a warning if warnings are enabled.
+
    Quote-Like Operators
        "q/STRING/"
        'STRING'
@@ -2071,13 +2220,16 @@ DESCRIPTION
        "qx/STRING/"
        "`STRING`"
            A string which is (possibly) interpolated and then executed as a
-           system command with /bin/sh or its equivalent.  Shell wildcards,
-           pipes, and redirections will be honored.  The collected standard
-           output of the command is returned; standard error is unaffected.  In
-           scalar context, it comes back as a single (potentially multi-line)
-           string, or "undef" if the command failed.  In list context, returns a
+           system command, via /bin/sh or its equivalent if required.  Shell
+           wildcards, pipes, and redirections will be honored.  Similarly to
+           "system", if the string contains no shell metacharacters then it will
+           executed directly.  The collected standard output of the command is
+           returned; standard error is unaffected.  In scalar context, it comes
+           back as a single (potentially multi-line) string, or "undef" if the
+           shell (or command) could not be started.  In list context, returns a
            list of lines (however you've defined lines with $/ or
-           $INPUT_RECORD_SEPARATOR), or an empty list if the command failed.
+           $INPUT_RECORD_SEPARATOR), or an empty list if the shell (or command)
+           could not be started.
 
            Because backticks do not affect standard error, use shell file
            descriptor syntax (assuming the shell supports this) if you care to
@@ -2231,9 +2383,10 @@ DESCRIPTION
            be a scalar variable, an array element, a hash element, or an
            assignment to one of those; in other words, an lvalue.
 
-           If the characters delimiting SEARCHLIST and REPLACEMENTLIST are
-           single quotes ("tr'SEARCHLIST'REPLACEMENTLIST'"), the only
-           interpolation is removal of "\" from pairs of "\\".
+           The characters delimitting SEARCHLIST and REPLACEMENTLIST can be any
+           printable character, not just forward slashes.  If they are single
+           quotes ("tr'SEARCHLIST'REPLACEMENTLIST'"), the only interpolation is
+           removal of "\" from pairs of "\\".
 
            Otherwise, a character range may be specified with a hyphen, so
            "tr/A-J/0-9/" does the same replacement as
@@ -2314,8 +2467,8 @@ DESCRIPTION
            row, that were transliterated to the same character are squashed down
            to a single instance of that character.
 
-            my $a = "aaaba"
-            $a =~ tr/a/a/s     # $a now is "aba"
+            my $a = "aaabbbca";
+            $a =~ tr/ab/dd/s;     # $a now is "dcd"
 
            If the "/d" modifier is used, the REPLACEMENTLIST is always
            interpreted exactly as specified.  Otherwise, if the REPLACEMENTLIST
@@ -2974,14 +3127,15 @@ DESCRIPTION
        "<FILEHANDLE>"  may also be spelled "readline(*FILEHANDLE)".  See
        "readline" in perlfunc.
 
-       The null filehandle "<>" is special: it can be used to emulate the
-       behavior of sed and awk, and any other Unix filter program that takes a
-       list of filenames, doing the same to each line of input from all of them.
-       Input from "<>" comes either from standard input, or from each file
-       listed on the command line.  Here's how it works: the first time "<>" is
-       evaluated, the @ARGV array is checked, and if it is empty, $ARGV[0] is
-       set to "-", which when opened gives you standard input.  The @ARGV array
-       is then processed as a list of filenames.  The loop
+       The null filehandle "<>" (sometimes called the diamond operator) is
+       special: it can be used to emulate the behavior of sed and awk, and any
+       other Unix filter program that takes a list of filenames, doing the same
+       to each line of input from all of them.  Input from "<>" comes either
+       from standard input, or from each file listed on the command line.
+       Here's how it works: the first time "<>" is evaluated, the @ARGV array is
+       checked, and if it is empty, $ARGV[0] is set to "-", which when opened
+       gives you standard input.  The @ARGV array is then processed as a list of
+       filenames.  The loop
 
            while (<>) {
                ...                     # code for each line
@@ -3014,7 +3168,8 @@ DESCRIPTION
        and call it with "perl dangerous.pl 'rm -rfv *|'", it actually opens a
        pipe, executes the "rm" command and reads "rm"'s output from that pipe.
        If you want all items in @ARGV to be interpreted as file names, you can
-       use the module "ARGV::readonly" from CPAN, or use the double bracket:
+       use the module "ARGV::readonly" from CPAN, or use the double diamond
+       bracket:
 
            while (<<>>) {
                print;

@@ -5,7 +5,7 @@ NAME
        perlfaq2 - Obtaining and Learning about Perl
 
 VERSION
-       version 5.20190126
+       version 5.20210411
 
 DESCRIPTION
        This section of the FAQ answers questions about where to find source and
@@ -187,10 +187,9 @@ DESCRIPTION
        found an actual bug.
 
        If you've found a bug with the perl interpreter or one of the modules in
-       the standard library (those that come with Perl), you can use the perlbug
-       utility that comes with Perl (>= 5.004). It collects information about
-       your installation to include with your message, then sends the message to
-       the right place.
+       the standard library (those that come with Perl), you can submit a bug
+       report to the GitHub issue tracker at
+       <https://github.com/Perl/perl5/issues>.
 
        To determine if a module came with your version of Perl, you can install
        and use the Module::CoreList module. It has the information about the
@@ -202,7 +201,7 @@ DESCRIPTION
        For example, if you wanted to report a bug in Business::ISBN, you could
        send a message to bug-Business-ISBN@rt.cpan.org .
 
-       Some modules might have special reporting requirements, such as a Github
+       Some modules might have special reporting requirements, such as a GitHub
        or Google Code tracking system, so you should check the module
        documentation too.
 

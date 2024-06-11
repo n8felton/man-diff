@@ -172,6 +172,9 @@ DESCRIPTION
        rarely see it written without the two leading zeros.  "\N{U+0041}" means
        "A" even on EBCDIC machines (where the ordinal value of "A" is not 0x41).
 
+       Blanks may freely be inserted adjacent to but within the braces enclosing
+       the name or code point.  So "\N{ U+0041 }" is perfectly legal.
+
        It is even possible to give your own names to characters and character
        sequences by using the charnames module.  These custom names are
        lexically scoped, and so a given code point may have different names in
@@ -204,7 +207,7 @@ DESCRIPTION
        Octal escapes
 
        There are two forms of octal escapes.  Each is used to specify a
-       character by its code point specified in octal notation.
+       character by its code point specified in base 8.
 
        One form, available starting in Perl 5.14 looks like "\o{...}", where the
        dots represent one or more octal digits.  It can be used for any Unicode
@@ -248,6 +251,9 @@ DESCRIPTION
         $str =~ /P\053/;    # No match, "\053" is "+" and taken literally.
         /\o{23073}/         # Black foreground, white background smiling face.
         /\o{4801234567}/    # Raises a warning, and yields chr(4).
+        /\o{ 400}/          # LATIN CAPITAL LETTER A WITH MACRON
+        /\o{ 400 }/         # Same. These show blanks are allowed adjacent to
+                            # the braces
 
        Disambiguation rules between old-style octal escapes and backreferences
 
@@ -307,6 +313,8 @@ DESCRIPTION
                            # the Unicode character 2602 is an umbrella.
         /\x{263B}/         # Black smiling face.
         /\x{263b}/         # Same, the hex digits A - F are case insensitive.
+        /\x{ 263b }/       # Same, showing optional blanks adjacent to the
+                           # braces
 
    Modifiers
        A number of backslash sequences have to do with changing the character,
@@ -416,12 +424,14 @@ DESCRIPTION
 
         /(\w+) \g1/;    # Finds a duplicated word, (e.g. "cat cat").
         /(\w+) \1/;     # Same thing; written old-style.
-        /(.)(.)\g2\g1/;  # Match a four letter palindrome (e.g. "ABBA").
+        /(\w+) \g{1}/;  # Same, using the safer braced notation
+        /(\w+) \g{ 1 }/;# Same, showing optional blanks adjacent to the braces
+        /(.)(.)\g2\g1/; # Match a four letter palindrome (e.g. "ABBA").
 
        Relative referencing
 
        "\g-N" (starting in Perl 5.10.0) is used for relative addressing.  (It
-       can be written as "\g{-N".)  It refers to the Nth group before the
+       can be written as "\g{-N}".)  It refers to the Nth group before the
        "\g{-N}".
 
        The big advantage of this form is that it makes it much easier to write
@@ -435,6 +445,7 @@ DESCRIPTION
            (B)      # Group 3
            \g{-1}   # Refers to group 3 (B)
            \g{-3}   # Refers to group 1 (A)
+           \g{ -3 } # Same, showing optional blanks adjacent to the braces
          )
         /x;         # Matches "ABBA".
 
@@ -455,11 +466,16 @@ DESCRIPTION
 
        Examples
 
-        /(?<word>\w+) \g{word}/ # Finds duplicated word, (e.g. "cat cat")
-        /(?<word>\w+) \k{word}/ # Same.
-        /(?<word>\w+) \k<word>/ # Same.
+        /(?<word>\w+) \g{word}/   # Finds duplicated word, (e.g. "cat cat")
+        /(?<word>\w+) \k{word}/   # Same.
+        /(?<word>\w+) \g{ word }/ # Same, showing optional blanks adjacent to
+                                  # the braces
+        /(?<word>\w+) \k{ word }/ # Same.
+        /(?<word>\w+) \k<word>/   # Same.  There are no braces, so no blanks
+                                  # are permitted
         /(?<letter1>.)(?<letter2>.)\g{letter2}\g{letter1}/
-                                # Match a four letter palindrome (e.g. "ABBA")
+                                  # Match a four letter palindrome (e.g.
+                                  # "ABBA")
 
    Assertions
        Assertions are conditions that have to be true; they don't actually match
@@ -507,11 +523,12 @@ DESCRIPTION
            given a few paragraphs below.  "\B{...}" matches at any place between
            characters where "\b{...}" of the same type doesn't match.
 
-           "\b" when not immediately followed by a "{" matches at any place
-           between a word (something matched by "\w") and a non-word character
-           ("\W"); "\B" when not immediately followed by a "{" matches at any
-           place between characters where "\b" doesn't match.  To get better
-           word matching of natural language text, see "\b{wb}" below.
+           "\b" when not immediately followed by a "{" is available in all
+           Perls.  It matches at any place between a word (something matched by
+           "\w") and a non-word character ("\W"); "\B" when not immediately
+           followed by a "{" matches at any place between characters where "\b"
+           doesn't match.  To get better word matching of natural language text,
+           see "\b{wb}" below.
 
            "\b" and "\B" assume there's a non-word character before the
            beginning and after the end of the source string; so "\b" will match
@@ -532,22 +549,22 @@ DESCRIPTION
            In contrast, "\b{...}" and "\B{...}" may or may not match at the
            beginning and end of the line, depending on the boundary type.  These
            implement the Unicode default boundaries, specified in
-           <http://www.unicode.org/reports/tr14/> and
-           <http://www.unicode.org/reports/tr29/>.  The boundary types are:
+           <https://www.unicode.org/reports/tr14/> and
+           <https://www.unicode.org/reports/tr29/>.  The boundary types are:
 
            "\b{gcb}" or "\b{g}"
                This matches a Unicode "Grapheme Cluster Boundary".  (Actually
                Perl always uses the improved "extended" grapheme cluster").
-               These are explained below under ""\X"".  In fact, "\X" is another
+               These are explained below under "\X".  In fact, "\X" is another
                way to get the same functionality.  It is equivalent to
                "/.+?\b{gcb}/".  Use whichever is most convenient for your
                situation.
 
            "\b{lb}"
                This matches according to the default Unicode Line Breaking
-               Algorithm (<http://www.unicode.org/reports/tr14/>), as customized
-               in that document (Example 7 of revision 35
-               <http://www.unicode.org/reports/tr14/tr14-35.html#Example7>) for
+               Algorithm (<https://www.unicode.org/reports/tr14/>), as
+               customized in that document (Example 7 of revision 35
+               <https://www.unicode.org/reports/tr14/tr14-35.html#Example7>) for
                better handling of numeric expressions.
 
                This is suitable for many purposes, but the Unicode::LineBreak
@@ -559,13 +576,13 @@ DESCRIPTION
                parsing natural language sentences.  It gives good, but imperfect
                results.  For example, it thinks that "Mr. Smith" is two
                sentences.  More details are at
-               <http://www.unicode.org/reports/tr29/>.  Note also that it thinks
-               that anything matching "\R" (except form feed and vertical tab)
-               is a sentence boundary.  "\b{sb}" works with text designed for
-               word-processors which wrap lines automatically for display, but
-               hard-coded line boundaries are considered to be essentially the
-               ends of text blocks (paragraphs really), and hence the ends of
-               sentences.  "\b{sb}" doesn't do well with text containing
+               <https://www.unicode.org/reports/tr29/>.  Note also that it
+               thinks that anything matching "\R" (except form feed and vertical
+               tab) is a sentence boundary.  "\b{sb}" works with text designed
+               for word-processors which wrap lines automatically for display,
+               but hard-coded line boundaries are considered to be essentially
+               the ends of text blocks (paragraphs really), and hence the ends
+               of sentences.  "\b{sb}" doesn't do well with text containing
                embedded newlines, like the source text of the document you are
                reading.  Such text needs to be preprocessed to get rid of the
                line separators before looking for sentence boundaries.  Some
@@ -579,7 +596,7 @@ DESCRIPTION
                does.  For example, it understands that apostrophes can be in the
                middle of words and that parentheses aren't (see the examples
                below).  More details are at
-               <http://www.unicode.org/reports/tr29/>.
+               <https://www.unicode.org/reports/tr29/>.
 
                The current Unicode definition of a Word Boundary matches between
                every white space character.  Perl tailors this, starting in

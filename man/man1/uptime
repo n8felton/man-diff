@@ -11,6 +11,10 @@ DESCRIPTION
      has been up, the number of users, and the load average of the system over
      the last 1, 5, and 15 minutes.
 
+EXAMPLES
+           $ uptime
+           11:23AM  up  3:01, 8 users, load averages: 21.09, 15.43, 12.79
+
 SEE ALSO
      w(1)
 

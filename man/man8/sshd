@@ -164,7 +164,7 @@ AUTHENTICATION
      connections, or forwarding the authentication agent connection over the
      secure channel.
 
-     After this, the client either requests an interactive shell or execution or
+     After this, the client either requests an interactive shell or execution of
      a non-interactive command, which sshd will execute via the user's shell
      using its -c option.  The sides then enter session mode.  In this mode,
      either side may send data at any time, and such data is forwarded to/from
