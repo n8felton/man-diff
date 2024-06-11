@@ -166,7 +166,7 @@ COMMANDS - CTK Identity
      export-ctk-identity -h hash -f fileName [-p password] Export one CTK
      Identity in to the PKCS#12 archive.
 
-            -h hash Specifies the CTK Identity by its publick key hash
+            -h hash Specifies the CTK Identity by its public key hash
             -f fileName
                      Specifies the PKCS#12 file
             -p password
@@ -176,7 +176,7 @@ COMMANDS - CTK Identity
      [-L L] [-S ST] [-C C] Create an PEM formated Certificate Signing Request
      (CSR)
 
-            -h hash Specifies the CTK Identity by its publick key hash
+            -h hash Specifies the CTK Identity by its public key hash
             -f fileName
                      Specifies the CSR file
             -N CN    Specifies certificate Common Name. If not specified the

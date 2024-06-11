@@ -38,7 +38,7 @@ URL
        Provide an IPv6 zone id in the URL with an escaped percentage sign. Like
        in
 
-         "http://[fe80::3%25eth0]/"
+       "http://[fe80::3%25eth0]/"
 
        Everything provided on the command line that is not a command line option
        or its argument, curl assumes is a URL and treats it as such.
@@ -49,27 +49,31 @@ GLOBBING
 
        Provide a list with three different names like this:
 
-         "http://site.{one,two,three}.com"
+       "http://site.{one,two,three}.com"
 
-       or you can get sequences of alphanumeric series by using [] as in:
+       Do sequences of alphanumeric series by using [] as in:
 
-         "ftp://ftp.example.com/file[1-100].txt"
+       "ftp://ftp.example.com/file[1-100].txt"
 
-         "ftp://ftp.example.com/file[001-100].txt"    (with leading zeros)
+       With leading zeroes:
 
-         "ftp://ftp.example.com/file[a-z].txt"
+       "ftp://ftp.example.com/file[001-100].txt"
+
+       With letters through the alphabet:
+
+       "ftp://ftp.example.com/file[a-z].txt"
 
        Nested sequences are not supported, but you can use several ones next to
        each other:
 
-         "http://example.com/archive[1996-1999]/vol[1-4]/part{a,b,c}.html"
+       "http://example.com/archive[1996-1999]/vol[1-4]/part{a,b,c}.html"
 
        You can specify a step counter for the ranges to get every Nth number or
        letter:
 
-         "http://example.com/file[1-100:10].txt"
+       "http://example.com/file[1-100:10].txt"
 
-         "http://example.com/file[a-z:2].txt"
+       "http://example.com/file[a-z:2].txt"
 
        When using [] or {} sequences when invoked from a command line prompt,
        you probably have to put the full URL within double quotes to avoid the
@@ -83,7 +87,7 @@ VARIABLES
        --variable name=content or --variable name@file (where "file" can be
        stdin if set to a single dash (-)).
 
-       Variable contents can expanded in option parameters using "{{name}}"
+       Variable contents can be expanded in option parameters using "{{name}}"
        (without the quotes) if the option name is prefixed with "--expand-".
        This gets the contents of the variable "name" inserted, or a blank if the
        name does not exist as a variable. Insert "{{" verbatim in the string by
@@ -100,8 +104,8 @@ VARIABLES
        Example. Get the USER environment variable into the URL, fail if USER is
        not set:
 
-        --variable '%USER'
-        --expand-url = "https://example.com/api/{{USER}}/method"
+       --variable '%USER'
+       --expand-url = "https://example.com/api/{{USER}}/method"
 
        When expanding variables, curl supports a set of functions that can make
        the variable contents more convenient to use. It can trim leading and
@@ -115,10 +119,10 @@ VARIABLES
        called "fix". Make sure that the content is trimmed and percent-encoded
        sent as POST data:
 
-         --variable %HOME
-         --expand-variable fix@{{HOME}}/.secret
-         --expand-data "{{fix:trim:url}}"
-         https://example.com/
+       --variable %HOME
+       --expand-variable fix@{{HOME}}/.secret
+       --expand-data "{{fix:trim:url}}"
+       https://example.com/
 
        Command line variables and expansions were added in in 8.3.0.
 
@@ -215,14 +219,14 @@ PROGRESS METER
        completely with the -s, --silent option.
 
 VERSION
-       This man page describes curl 8.4.0. If you use a later version, chances
-       are this man page does not fully document it. If you use an earlier
-       version, this document tries to include version information about which
-       specific version that introduced changes.
+       This man page describes curl %VERSION. If you use a later version,
+       chances are this man page does not fully document it. If you use an
+       earlier version, this document tries to include version information about
+       which specific version that introduced changes.
 
        You can always learn which the latest curl version is by running
 
-         curl https://curl.se/info
+       curl https://curl.se/info
 
        The online version of this man page is always showing the latest
        incarnation: https://curl.se/docs/manpage.html
@@ -317,8 +321,8 @@ OPTIONS
               does not exist, it is created. Note that this flag is ignored by
               some SFTP servers (including OpenSSH).
 
-              Providing -a, --append multiple times has no extra effect.
-              Disable it again with --no-append.
+              Providing --append multiple times has no extra effect.  Disable it
+              again with --no-append.
 
               Example:
                curl --upload-file local --append ftp://example.com/
@@ -326,7 +330,7 @@ OPTIONS
               See also -r, --range and -C, --continue-at.
 
        --aws-sigv4 <provider1[:provider2[:region[:service]]]>
-              Use AWS V4 signature authentication in the transfer.
+              (HTTP) Use AWS V4 signature authentication in the transfer.
 
               The provider argument is a string that is used by the algorithm
               when creating outgoing authentication headers.
@@ -369,12 +373,10 @@ OPTIONS
               store provided in a single file or directory, but when using this
               option it interfaces the operating system's own vault.
 
-              This option only works for curl on Windows when built to use
-              OpenSSL. When curl on Windows is built to use Schannel, this
-              feature is implied and curl then only uses the native CA store.
-
-              curl built with wolfSSL also supports this option (added in
-              8.3.0).
+              This option works for curl on Windows when built to use OpenSSL,
+              wolfSSL (added in 8.3.0) or GnuTLS (added in 8.5.0). When curl on
+              Windows is built to use Schannel, this feature is implied and curl
+              then only uses the native CA store.
 
               Providing --ca-native multiple times has no extra effect.  Disable
               it again with --no-ca-native.
@@ -392,8 +394,9 @@ OPTIONS
               alter that default file.
 
               curl recognizes the environment variable named 'CURL_CA_BUNDLE' if
-              it is set, and uses the given path as a path to a CA cert bundle.
-              This option overrides that variable.
+              it is set and the TLS backend is not Schannel, and uses the given
+              path as a path to a CA cert bundle. This option overrides that
+              variable.
 
               The windows version of curl automatically looks for a CA certs
               file named 'curl-ca-bundle.crt', either in the same directory as
@@ -488,8 +491,8 @@ OPTIONS
 
               In the <certificate> portion of the argument, you must escape the
               character ":" as "\:" so that it is not recognized as the password
-              delimiter. Similarly, you must escape the character "\" as "\\" so
-              that it is not recognized as an escape character.
+              delimiter. Similarly, you must escape the double quote character
+              as \" so that it is not recognized as an escape character.
 
               If curl is built against OpenSSL library, and the engine pkcs11 is
               available, then a PKCS#11 URI (RFC 7512) can be used to specify a
@@ -500,13 +503,11 @@ OPTIONS
               provided.
 
               (iOS and macOS only) If curl is built against Secure Transport,
-              then the certificate string can either be the name or public key
-              hash of a certificate/private key in the system or user keychain,
-              or the path to a PKCS#12-encoded certificate and private key. A
-              string beginning with "pkh/" will be interpreted as a public key
-              hash. If you want to use a file from the current directory, please
-              precede it with "./" prefix, in order to avoid confusion with a
-              nickname.
+              then the certificate string can either be the name of a
+              certificate/private key in the system or user keychain, or the
+              path to a PKCS#12-encoded certificate and private key. If you want
+              to use a file from the current directory, please precede it with
+              "./" prefix, in order to avoid confusion with a nickname.
 
               (Schannel only) Client certificates must be specified by a path
               expression to a certificate store. (Loading PFX is not supported;
@@ -520,8 +521,7 @@ OPTIONS
               CurrentUserGroupPolicy, LocalMachineGroupPolicy and
               LocalMachineEnterprise.
 
-              If -E, --cert is provided several times, the last set value is
-              used.
+              If --cert is provided several times, the last set value is used.
 
               Example:
                curl --cert certfile --key keyfile https://example.com
@@ -611,17 +611,17 @@ OPTIONS
 
               url = "https://curl.se/docs/"
 
-               # --- Example file ---
-               # this is a comment
-               url = "example.com"
-               output = "curlhere.html"
-               user-agent = "superagent/1.0"
+              # --- Example file ---
+              # this is a comment
+              url = "example.com"
+              output = "curlhere.html"
+              user-agent = "superagent/1.0"
 
-               # and fetch another URL too
-               url = "example.com/docs/manpage.html"
-               -O
-               referer = "http://nowhereatall.example.com/"
-               # --- End of example file ---
+              # and fetch another URL too
+              url = "example.com/docs/manpage.html"
+              -O
+              referer = "http://nowhereatall.example.com/"
+              # --- End of example file ---
 
               When curl is invoked, it (unless -q, --disable is used) checks for
               a default config file and uses it if found, even when -K, --config
@@ -650,7 +650,7 @@ OPTIONS
               _curlrc, preferring the former. Older versions on Windows checked
               for _curlrc only.
 
-              -K, --config can be used several times in a command line
+              --config can be used several times in a command line
 
               Example:
                curl --config file.txt https://example.com
@@ -679,9 +679,8 @@ OPTIONS
               See also -m, --max-time.
 
        --connect-to <HOST1:PORT1:HOST2:PORT2>
-
-              For a request to the given HOST1:PORT1 pair, connect to
-              HOST2:PORT2 instead.  This option is suitable to direct requests
+              For a request to the given "HOST1:PORT1" pair, connect to
+              "HOST2:PORT2" instead. This option is suitable to direct requests
               at a specific server, e.g. at a specific cluster node in a cluster
               of servers. This option is only used to establish the network
               connection. It does NOT affect the hostname/port that is used for
@@ -690,7 +689,7 @@ OPTIONS
               string, meaning "any host/port". "HOST2" and "PORT2" may also be
               the empty string, meaning "use the request's original host/port".
 
-              A "host" specified to this option is compared as a string, so it
+              A hostname specified to this option is compared as a string, so it
               needs to match the name used in request URL. It can be either
               numerical such as "127.0.0.1" or the full host name such as
               "example.org".
@@ -713,8 +712,8 @@ OPTIONS
               resume the transfer. It then uses the given output/input files to
               figure that out.
 
-              If -C, --continue-at is provided several times, the last set value
-              is used.
+              If --continue-at is provided several times, the last set value is
+              used.
 
               Examples:
                curl -C - https://example.com
@@ -744,8 +743,8 @@ OPTIONS
               --verbose gets a warning displayed, but that is the only visible
               feedback you get about this possibly lethal situation.
 
-              If -c, --cookie-jar is provided several times, the last set value
-              is used.
+              If --cookie-jar is provided several times, the last set value is
+              used.
 
               Examples:
                curl -c store-here.txt https://example.com
@@ -767,8 +766,12 @@ OPTIONS
               activates the cookie engine which makes curl record incoming
               cookies, which may be handy if you are using this in combination
               with the -L, --location option or do multiple URL transfers on the
-              same invoke. If the file name is exactly a minus ("-"), curl
-              instead reads the contents from stdin.
+              same invoke.
+
+              If the file name is exactly a minus ("-"), curl instead reads the
+              contents from stdin. If the file name is an empty string ("") and
+              is the only cookie input, curl will activate the cookie engine
+              without any cookies.
 
               The file format of the file to read cookies from should be plain
               HTTP headers (Set-Cookie style) or the Netscape/Mozilla cookie
@@ -787,9 +790,15 @@ OPTIONS
               updated cookies back to a file, so using both -b, --cookie and -c,
               --cookie-jar in the same command line is common.
 
-              -b, --cookie can be used several times in a command line
+              If curl is built with PSL (Public Suffix List) support, it detects
+              and discards cookies that are specified for such suffix domains
+              that should not be allowed to have cookies. If curl is not built
+              with PSL support, it has no ability to stop super cookies.
+
+              --cookie can be used several times in a command line
 
               Examples:
+               curl -b "" https://example.com
                curl -b cookiefile https://example.com
                curl -b cookiefile -c cookiefile https://example.com
 
@@ -861,10 +870,10 @@ OPTIONS
 
        --curves <algorithm list>
               (TLS) Tells curl to request specific curves to use during SSL
-              session establishment according to RFC 8422, 5.1.  Multiple
+              session establishment according to RFC 8422, 5.1. Multiple
               algorithms can be provided by separating them with ":" (e.g.
-              "X25519:P-521").  The parameter is available identically in the
-              "openssl s_client/s_server" utilities.
+              "X25519:P-521"). The parameter is available identically in the
+              OpenSSL "s_client" and "s_server" utilities.
 
               --curves allows a OpenSSL powered curl to make SSL-connections
               with exactly the (EC) curve requested by the client, avoiding
@@ -1003,7 +1012,7 @@ OPTIONS
               improve it. It is up to the user to provide the data in the
               correct form.
 
-              -d, --data can be used several times in a command line
+              --data can be used several times in a command line
 
               Examples:
                curl -d "name=curl" https://example.com
@@ -1106,8 +1115,8 @@ OPTIONS
               Prior to 7.50.0 curl supported the short option name q but not the
               long option name disable.
 
-              Providing -q, --disable multiple times has no extra effect.
-              Disable it again with --no-disable.
+              Providing --disable multiple times has no extra effect.  Disable
+              it again with --no-disable.
 
               Example:
                curl -q https://example.com
@@ -1115,9 +1124,9 @@ OPTIONS
               See also -K, --config.
 
        --disallow-username-in-url
-              (HTTP) This tells curl to exit if passed a URL containing a
-              username. This is probably most useful when the URL is being
-              provided at runtime or similar.
+              This tells curl to exit if passed a URL containing a username.
+              This is probably most useful when the URL is being provided at
+              runtime or similar.
 
               Providing --disallow-username-in-url multiple times has no extra
               effect.  Disable it again with --no-disallow-username-in-url.
@@ -1171,7 +1180,7 @@ OPTIONS
               requires that the underlying libcurl was built to support c-ares.
 
        --dns-servers <addresses>
-              Set the list of DNS servers to be used instead of the system
+              (DNS) Set the list of DNS servers to be used instead of the system
               default.  The list of IP addresses should be separated with
               commas. Port numbers may also optionally be given as
               :<port-number> after each IP address.
@@ -1240,8 +1249,8 @@ OPTIONS
               in one -:, --next clause), appends them to the same file,
               separated by a blank line.
 
-              If -D, --dump-header is provided several times, the last set value
-              is used.
+              If --dump-header is provided several times, the last set value is
+              used.
 
               Example:
                curl --dump-header store.txt https://example.com
@@ -1391,8 +1400,8 @@ OPTIONS
               non-successful response codes slip through, especially when
               authentication is involved (response codes 401 and 407).
 
-              Providing -f, --fail multiple times has no extra effect.  Disable
-              it again with --no-fail.
+              Providing --fail multiple times has no extra effect.  Disable it
+              again with --no-fail.
 
               Example:
                curl --fail https://example.com
@@ -1475,40 +1484,40 @@ OPTIONS
               name of the form-field to which the file portrait.jpg is the
               input:
 
-               curl -F profile=@portrait.jpg https://example.com/upload.cgi
+              curl -F profile=@portrait.jpg https://example.com/upload.cgi
 
               Example: send your name and shoe size in two text fields to the
               server:
 
-               curl -F name=John -F shoesize=11 https://example.com/
+              curl -F name=John -F shoesize=11 https://example.com/
 
               Example: send your essay in a text field to the server. Send it as
               a plain text field, but get the contents for it from a local file:
 
-               curl -F "story=<hugefile.txt" https://example.com/
+              curl -F "story=<hugefile.txt" https://example.com/
 
               You can also tell curl what Content-Type to use by using 'type=',
               in a manner similar to:
 
-               curl -F "web=@index.html;type=text/html" example.com
+              curl -F "web=@index.html;type=text/html" example.com
 
               or
 
-               curl -F "name=daniel;type=text/foo" example.com
+              curl -F "name=daniel;type=text/foo" example.com
 
               You can also explicitly change the name field of a file upload
               part by setting filename=, like this:
 
-               curl -F "file=@localfile;filename=nameinpost" example.com
+              curl -F "file=@localfile;filename=nameinpost" example.com
 
               If filename/path contains ',' or ';', it must be quoted by
               double-quotes like:
 
-               curl -F "file=@\"local,file\";filename=\"name;in;post\"" example.com
+              curl -F "file=@\"local,file\";filename=\"name;in;post\"" example.com
 
               or
 
-               curl -F 'file=@"local,file";filename="name;in;post"' example.com
+              curl -F 'file=@"local,file";filename="name;in;post"' example.com
 
               Note that if a filename/path is quoted by double-quotes, any
               double-quote or backslash within the filename must be escaped by
@@ -1517,15 +1526,15 @@ OPTIONS
               Quoting must also be applied to non-file data if it contains
               semicolons, leading/trailing spaces or leading double quotes:
 
-               curl -F 'colors="red; green; blue";type=text/x-myapp' example.com
+              curl -F 'colors="red; green; blue";type=text/x-myapp' example.com
 
               You can add custom headers to the field by setting headers=, like
 
-                curl -F "submit=OK;headers=\"X-submit-type: OK\"" example.com
+              curl -F "submit=OK;headers=\"X-submit-type: OK\"" example.com
 
               or
 
-                curl -F "submit=OK;headers=@headerfile" example.com
+              curl -F "submit=OK;headers=@headerfile" example.com
 
               The headers= keyword may appear more that once and above notes
               about quoting apply. When headers are read from a file, Empty
@@ -1535,29 +1544,32 @@ OPTIONS
               trailing spaces are stripped.  Here is an example of a header file
               contents:
 
-                # This file contain two headers.
-                X-header-1: this is a header
+              # This file contain two headers.
+              X-header-1: this is a header
 
-                # The following header is folded.
-                X-header-2: this is
-                 another header
+              # The following header is folded.
+              X-header-2: this is
+               another header
 
               To support sending multipart mail messages, the syntax is extended
               as follows:
+
               - name can be omitted: the equal sign is the first character of
               the argument,
+
               - if data starts with '(', this signals to start a new multipart:
               it can be followed by a content type specification.
+
               - a multipart can be terminated with a '=)' argument.
 
               Example: the following command sends an SMTP mime email consisting
               in an inline part in two alternative formats: plain text and HTML.
               It attaches a text file:
 
-               curl -F '=(;type=multipart/alternative' \
-                    -F '=plain text message' \
-                    -F '= <body>HTML message</body>;type=text/html' \
-                    -F '=)' -F '=@textfile.txt' ...  smtp://example.com
+              curl -F '=(;type=multipart/alternative' \
+                   -F '=plain text message' \
+                   -F '= <body>HTML message</body>;type=text/html' \
+                   -F '=)' -F '=@textfile.txt' ...  smtp://example.com
 
               Data can be encoded for transfer using encoder=. Available
               encodings are binary and 8bit that do nothing else than adding the
@@ -1569,12 +1581,12 @@ OPTIONS
               Example: send multipart mail with a quoted-printable text message
               and a base64 attached file:
 
-               curl -F '=text message;encoder=quoted-printable' \
-                    -F '=@localfile;encoder=base64' ... smtp://example.com
+              curl -F '=text message;encoder=quoted-printable' \
+                   -F '=@localfile;encoder=base64' ... smtp://example.com
 
               See further examples and details in the MANUAL.
 
-              -F, --form can be used several times in a command line
+              --form can be used several times in a command line
 
               Example:
                curl --form "name=curl" --form "file=@loadthis" https://example.com
@@ -1685,18 +1697,17 @@ OPTIONS
               of:
 
               interface
-                     e.g. "eth0" to specify which interface's IP address you
-                     want to use (Unix only)
+                     e.g. eth0 to specify which interface's IP address you want
+                     to use (Unix only)
 
               IP address
-                     e.g. "192.168.10.1" to specify the exact IP address
+                     e.g. 192.168.10.1 to specify the exact IP address
 
               host name
-                     e.g. "my.host.domain" to specify the machine
+                     e.g. my.host.domain to specify the machine
 
               -      make curl pick the same IP address that is already used for
-                     the control connection
-
+                     the control connection. This is the recommended choice.
 
               Disable the use of PORT with --ftp-pasv. Disable the attempt to
               use the EPRT command instead of PORT by using --disable-eprt. EPRT
@@ -1709,7 +1720,8 @@ OPTIONS
               the port may not be available.
 
 
-              If -P, --ftp-port is provided several times, the last set value is
+
+              If --ftp-port is provided several times, the last set value is
               used.
 
               Examples:
@@ -1783,7 +1795,7 @@ OPTIONS
        --ftp-ssl-control
               (FTP) Require SSL/TLS for the FTP login, clear for transfer.
               Allows secure authentication, but non-encrypted data transfers for
-              efficiency.  Fails the transfer if the server does not support
+              efficiency. Fails the transfer if the server does not support
               SSL/TLS.
 
               Providing --ftp-ssl-control multiple times has no extra effect.
@@ -1795,16 +1807,16 @@ OPTIONS
               See also --ssl.
 
        -G, --get
-              When used, this option makes all data specified with -d, --data,
-              --data-binary or --data-urlencode to be used in an HTTP GET
-              request instead of the POST request that otherwise would be used.
-              The data is appended to the URL with a '?' separator.
+              (HTTP) When used, this option makes all data specified with -d,
+              --data, --data-binary or --data-urlencode to be used in an HTTP
+              GET request instead of the POST request that otherwise would be
+              used. The data is appended to the URL with a '?' separator.
 
               If used in combination with -I, --head, the POST data is instead
               appended to the URL with a HEAD request.
 
-              Providing -G, --get multiple times has no extra effect.  Disable
-              it again with --no-get.
+              Providing --get multiple times has no extra effect.  Disable it
+              again with --no-get.
 
               Examples:
                curl --get https://example.com
@@ -1820,8 +1832,8 @@ OPTIONS
               are not normal legal URL contents but they should be encoded
               according to the URI standard.
 
-              Providing -g, --globoff multiple times has no extra effect.
-              Disable it again with --no-globoff.
+              Providing --globoff multiple times has no extra effect.  Disable
+              it again with --no-globoff.
 
               Example:
                curl -g "https://example.com/{[]}}}}"
@@ -1850,7 +1862,7 @@ OPTIONS
 
               See also -m, --max-time and --connect-timeout. Added in 7.59.0.
 
-       --haproxy-clientip
+       --haproxy-clientip <IP address>
               (HTTP) Sets a client IP in HAProxy PROXY protocol v1 header at the
               beginning of the connection.
 
@@ -1870,9 +1882,6 @@ OPTIONS
 
               It replaces --haproxy-protocol if used, it is not necessary to
               specify both flags.
-
-              This option is primarily useful when sending test requests to
-              verify a service is working as intended.
 
               If --haproxy-clientip is provided several times, the last set
               value is used.
@@ -1904,8 +1913,8 @@ OPTIONS
               document. When used on an FTP or FILE file, curl displays the file
               size and last modification time only.
 
-              Providing -I, --head multiple times has no extra effect.  Disable
-              it again with --no-head.
+              Providing --head multiple times has no extra effect.  Disable it
+              again with --no-head.
 
               Example:
                curl -I https://example.com
@@ -1931,13 +1940,15 @@ OPTIONS
               doing. Remove an internal header by giving a replacement without
               content on the right side of the colon, as in: -H "Host:". If you
               send the custom header with no-value then its header must be
-              terminated with a semicolon, such as -H "X-Custom-Header;" to send
-              "X-Custom-Header:".
+              terminated with a semicolon, such as \-H "X-Custom-Header;" to
+              send "X-Custom-Header:".
 
               curl makes sure that each header you add/replace is sent with the
               proper end-of-line marker, you should thus not add that as a part
               of the header content: do not add newlines or carriage returns,
-              they only mess things up for you.
+              they only mess things up for you. curl passes on the verbatim
+              string you give it without any filter or other safe guards. That
+              includes white space and control characters.
 
               This option can take an argument in @filename style, which then
               adds a header for each line in the input file. Using @- makes curl
@@ -1961,7 +1972,7 @@ OPTIONS
               than the original host, so sensitive headers should be used with
               caution combined with following redirects.
 
-              -H, --header can be used several times in a command line
+              --header can be used several times in a command line
 
               Examples:
                curl -H "X-First-Name: Joe" https://example.com
@@ -1992,7 +2003,7 @@ OPTIONS
               (SFTP SCP) Pass a string containing 32 hexadecimal digits. The
               string should be the 128 bit MD5 checksum of the remote host's
               public key, curl refuses the connection with the host unless the
-              md5sums match.
+              checksums match.
 
               If --hostpubmd5 is provided several times, the last set value is
               used.
@@ -2063,7 +2074,7 @@ OPTIONS
               (HTTP) Tells curl to use HTTP version 1.0 instead of using its
               internally preferred HTTP version.
 
-              Providing -0, --http1.0 multiple times has no extra effect.
+              Providing --http1.0 multiple times has no extra effect.
 
               Example:
                curl --http1.0 https://example.com
@@ -2126,11 +2137,8 @@ OPTIONS
               --http2-prior-knowledge and --http3.
 
        --http3-only
-              (HTTP) **WARNING**: this option is experimental. Do not use in
-              production.
-
-              Instructs curl to use HTTP/3 to the host in the URL, with no
-              fallback to earlier HTTP versions. HTTP/3 can only be used for
+              (HTTP) Instructs curl to use HTTP/3 to the host in the URL, with
+              no fallback to earlier HTTP versions. HTTP/3 can only be used for
               HTTPS and not for HTTP URLs. For HTTP, this option triggers an
               error.
 
@@ -2153,12 +2161,10 @@ OPTIONS
               --http2 and --http2-prior-knowledge and --http3. Added in 7.88.0.
 
        --http3
-              (HTTP) **WARNING**: this option is experimental. Do not use in
-              production.
-
-              Tells curl to try HTTP/3 to the host in the URL, but fallback to
-              earlier HTTP versions if the HTTP/3 connection establishment
-              fails. HTTP/3 is only available for HTTPS and not for HTTP URLs.
+              (HTTP) Tells curl to try HTTP/3 to the host in the URL, but
+              fallback to earlier HTTP versions if the HTTP/3 connection
+              establishment fails. HTTP/3 is only available for HTTPS and not
+              for HTTP URLs.
 
               This option allows a user to avoid using the Alt-Svc method of
               upgrading to HTTP/3 when you know that the target speaks HTTP/3 on
@@ -2201,9 +2207,10 @@ OPTIONS
               See also --ftp-skip-pasv-ip.
 
        -i, --include
-              Include the HTTP response headers in the output. The HTTP response
+              (HTTP FTP) Include response headers in the output. HTTP response
               headers can include things like server name, cookies, date of the
-              document, HTTP version and more...
+              document, HTTP version and more... With non-HTTP protocols, the
+              "headers" are other server communication.
 
               To view the request headers, consider the -v, --verbose option.
 
@@ -2211,8 +2218,8 @@ OPTIONS
               used in combination with this option and there was error reported
               by server.
 
-              Providing -i, --include multiple times has no extra effect.
-              Disable it again with --no-include.
+              Providing --include multiple times has no extra effect.  Disable
+              it again with --no-include.
 
               Example:
                curl -i https://example.com
@@ -2230,8 +2237,7 @@ OPTIONS
               the certificate contains the right name which matches the host
               name used in the URL and that the certificate has been signed by a
               CA certificate present in the cert store.  See this online
-              resource for further details:
-               https://curl.se/docs/sslcerts.html
+              resource for further details: https://curl.se/docs/sslcerts.html
 
               For SFTP and SCP, this option makes curl skip the known_hosts
               verification.  known_hosts is a file normally stored in the user's
@@ -2245,8 +2251,8 @@ OPTIONS
               subsequently. Using -k, --insecure can make curl trust and use
               such information from malicious servers.
 
-              Providing -k, --insecure multiple times has no extra effect.
-              Disable it again with --no-insecure.
+              Providing --insecure multiple times has no extra effect.  Disable
+              it again with --no-insecure.
 
               Example:
                curl --insecure https://example.com
@@ -2258,7 +2264,7 @@ OPTIONS
               interface name, IP address or host name. An example could look
               like:
 
-               curl --interface eth0:1 https://www.example.com/
+              curl --interface eth0:1 https://www.example.com/
 
               On Linux it can be used to specify a VRF, but the binary needs to
               either have CAP_NET_RAW or to be run as root. More information
@@ -2274,40 +2280,29 @@ OPTIONS
               See also --dns-interface.
 
        --ipfs-gateway <URL>
-              Specifies which gateway to use for IPFS and IPNS URLs.  Not
-              specifying this argument will let cURL try to automatically check
-              if IPFS_GATEWAY environment variable is set, or if ~/.ipfs/gateway
-              plain text file exists.
+              (IPFS) Specify which gateway to use for IPFS and IPNS URLs. Not
+              specifying this will instead make curl check if the IPFS_GATEWAY
+              environment variable is set, or if a "~/.ipfs/gateway" file
+              holding the gateway URL exists.
 
               If you run a local IPFS node, this gateway is by default available
-              under http://localhost:8080. A full example URL would look like:
+              under "http://localhost:8080". A full example URL would look like:
 
-               curl --ipfs-gateway http://localhost:8080 ipfs://bafybeigagd5nmnn2iys2f3doro7ydrevyr2mzarwidgadawmamiteydbzi
+              curl --ipfs-gateway http://localhost:8080 ipfs://bafybeigagd5nmnn2iys2f3doro7ydrevyr2mzarwidgadawmamiteydbzi
 
+              There are many public IPFS gateways. See for example:
+              https://ipfs.github.io/public-gateway-checker/
 
-              You can also specify publicly available gateways. One such gateway
-              is https://ipfs.io. A full example url would look like:
-
-               curl --ipfs-gateway https://ipfs.io ipfs://bafybeigagd5nmnn2iys2f3doro7ydrevyr2mzarwidgadawmamiteydbzi
-
-
-              There are many public IPFS gateways. As a starting point to find
-              one that works for your case, consult this page:
-
-               https://ipfs.github.io/public-gateway-checker/
-
-
-              A word of caution! When you opt to go for a remote gateway you
-              should be aware that you completely trust the gateway. This is
-              fine in local gateways as you host it yourself. With remote
-              gateways there could potentially be a malicious actor returning
-              you data that does not match the request you made, inspect or even
-              interfere with the request. You won't notice this when using cURL.
-              A mitigation could be to go for a "trustless" gateway. This means
-              you locally verify that the data. Consult the docs page on trusted
-              vs trustless:
+              WARNING: If you opt to go for a remote gateway you should be aware
+              that you completely trust the gateway. This is fine in local
+              gateways as you host it yourself. With remote gateways there could
+              potentially be a malicious actor returning you data that does not
+              match the request you made, inspect or even interfere with the
+              request. You will not notice this when using curl. A mitigation
+              could be to go for a "trustless" gateway. This means you locally
+              verify that the data. Consult the docs page on trusted vs
+              trustless:
               https://docs.ipfs.tech/reference/http/gateway/#trusted-vs-trustless
-
 
               If --ipfs-gateway is provided several times, the last set value is
               used.
@@ -2321,7 +2316,7 @@ OPTIONS
               This option tells curl to use IPv4 addresses only when resolving
               host names, and not for example try IPv6.
 
-              Providing -4, --ipv4 multiple times has no extra effect.
+              Providing --ipv4 multiple times has no extra effect.
 
               Example:
                curl --ipv4 https://example.com
@@ -2333,7 +2328,7 @@ OPTIONS
               This option tells curl to use IPv6 addresses only when resolving
               host names, and not for example try IPv4.
 
-              Providing -6, --ipv6 multiple times has no extra effect.
+              Providing --ipv6 multiple times has no extra effect.
 
               Example:
                curl --ipv6 https://example.com
@@ -2346,9 +2341,9 @@ OPTIONS
               server. --json works as a shortcut for passing on these three
               options:
 
-               --data [arg]
-               --header "Content-Type: application/json"
-               --header "Accept: application/json"
+              --data [arg]
+              --header "Content-Type: application/json"
+              --header "Accept: application/json"
 
               There is no verification that the passed in data is actual JSON or
               that the syntax is correct.
@@ -2384,7 +2379,7 @@ OPTIONS
               effect as if a new session is started. Typical browsers discard
               session cookies when they are closed down.
 
-              Providing -j, --junk-session-cookies multiple times has no extra
+              Providing --junk-session-cookies multiple times has no extra
               effect.  Disable it again with --no-junk-session-cookies.
 
               Example:
@@ -2396,9 +2391,9 @@ OPTIONS
               This option sets the time a connection needs to remain idle before
               sending keepalive probes and the time between individual keepalive
               probes. It is currently effective on operating systems offering
-              the TCP_KEEPIDLE and TCP_KEEPINTVL socket options (meaning Linux,
-              recent AIX, HP-UX and more).  Keepalives are used by the TCP stack
-              to detect broken networks on idle connections. The number of
+              the "TCP_KEEPIDLE" and "TCP_KEEPINTVL" socket options (meaning
+              Linux, recent AIX, HP-UX and more).  Keepalive is used by the TCP
+              stack to detect broken networks on idle connections. The number of
               missed keepalive probes before declaring the connection down is OS
               dependent and is commonly 9 or 10. This option has no effect if
               --no-keepalive is used.
@@ -2429,8 +2424,8 @@ OPTIONS
        --key <key>
               (TLS SSH) Private key file name. Allows you to provide your
               private key in this separate file. For SSH, if not specified, curl
-              tries the following candidates in order: '~/.ssh/id_rsa',
-              '~/.ssh/id_dsa', './id_rsa', './id_dsa'.
+              tries the following candidates in order: "~/.ssh/id_rsa",
+              "~/.ssh/id_dsa", "./id_rsa", "./id_dsa".
 
               If curl is built against OpenSSL library, and the engine pkcs11 is
               available, then a PKCS#11 URI (RFC 7512) can be used to specify a
@@ -2537,8 +2532,8 @@ OPTIONS
               send a UIDL command instead, so the user may use the email's
               unique identifier rather than its message-id to make the request.
 
-              Providing -l, --list-only multiple times has no extra effect.
-              Disable it again with --no-list-only.
+              Providing --list-only multiple times has no extra effect.  Disable
+              it again with --no-list-only.
 
               Example:
                curl --list-only ftp://example.com/dir/
@@ -2547,7 +2542,7 @@ OPTIONS
 
        --local-port <num/range>
               Set a preferred single number or range (FROM-TO) of local port
-              numbers to use for the connection(s).  Note that port numbers by
+              numbers to use for the connection(s). Note that port numbers by
               nature are a scarce resource so setting this range to something
               too narrow might cause unnecessary connection setup failures.
 
@@ -2563,8 +2558,8 @@ OPTIONS
               (HTTP) Like -L, --location, but allows sending the name + password
               to all hosts that the site may redirect to. This may or may not
               introduce a security breach if the site redirects you to a site to
-              which you send your authentication info (which is plaintext in the
-              case of HTTP Basic authentication).
+              which you send your authentication info (which is clear-text in
+              the case of HTTP Basic authentication).
 
               Providing --location-trusted multiple times has no extra effect.
               Disable it again with --no-location-trusted.
@@ -2602,8 +2597,8 @@ OPTIONS
               The method set with -X, --request overrides the method curl would
               otherwise select to use.
 
-              Providing -L, --location multiple times has no extra effect.
-              Disable it again with --no-location.
+              Providing --location multiple times has no extra effect.  Disable
+              it again with --no-location.
 
               Example:
                curl -L https://example.com
@@ -2618,14 +2613,14 @@ OPTIONS
               that may be used during authentication. At present only IMAP, POP3
               and SMTP support login options. For more information about login
               options please see RFC 2384, RFC 5092 and the IETF draft
-              https://datatracker.ietf.org/doc/html/draft-earhart-url-smtp-00.
+              https://datatracker.ietf.org/doc/html/draft-earhart-url-smtp-00
 
               Since 8.2.0, IMAP supports the login option "AUTH=+LOGIN". With
-              this option, curl uses the plain (not SASL) LOGIN IMAP command
+              this option, curl uses the plain (not SASL) "LOGIN IMAP" command
               even if the server advertises SASL authentication. Care should be
               taken in using this option, as it sends your password over the
               network in plain text. This does not work if the IMAP server
-              disables the plain LOGIN (e.g. to prevent password snooping).
+              disables the plain "LOGIN" (e.g. to prevent password snooping).
 
               If --login-options is provided several times, the last set value
               is used.
@@ -2750,10 +2745,10 @@ OPTIONS
               See also -L, --location.
 
        -m, --max-time <fractional seconds>
-              Maximum time in seconds that you allow each transfer to take.
-              This is useful for preventing your batch jobs from hanging for
-              hours due to slow networks or links going down. This option
-              accepts decimal values.
+              Maximum time in seconds that you allow each transfer to take. This
+              is useful for preventing your batch jobs from hanging for hours
+              due to slow networks or links going down. This option accepts
+              decimal values.
 
               If you enable retrying the transfer (--retry) then the maximum
               time counter is reset each time the transfer is retried. You can
@@ -2763,7 +2758,7 @@ OPTIONS
               separator - not the local version even if it might be using
               another separator.
 
-              If -m, --max-time is provided several times, the last set value is
+              If --max-time is provided several times, the last set value is
               used.
 
               Examples:
@@ -2850,12 +2845,12 @@ OPTIONS
               to FTP to the machine host.domain.com with user name 'myself' and
               password 'secret' could look similar to:
 
-               machine host.domain.com
-               login myself
-               password secret
+              machine host.domain.com
+              login myself
+              password secret
 
-              Providing -n, --netrc multiple times has no extra effect.  Disable
-              it again with --no-netrc.
+              Providing --netrc multiple times has no extra effect.
+              Disable it again with --no-netrc.
 
               Example:
                curl --netrc https://example.com
@@ -2877,9 +2872,9 @@ OPTIONS
               For example, you can do both a GET and a POST in a single command
               line:
 
-               curl www1.example.com --next -d postthis www2.example.com
+              curl www1.example.com --next -d postthis www2.example.com
 
-              -:, --next can be used several times in a command line
+              --next can be used several times in a command line
 
               Examples:
                curl https://example.com --next -d postthis www2.example.com
@@ -2915,8 +2910,8 @@ OPTIONS
               Note that this is the negated option name documented. You can use
               --buffer to enable buffering again.
 
-              Providing -N, --no-buffer multiple times has no extra effect.
-              Disable it again with --buffer.
+              Providing --no-buffer multiple times has no extra effect.  Disable
+              it again with --buffer.
 
               Example:
                curl --no-buffer https://example.com
@@ -2931,8 +2926,8 @@ OPTIONS
               that would be created, up to filename.100 after which it does not
               create any file.
 
-              Note that this is the negated option name documented.  You can
-              thus use --clobber to enforce the clobbering, even if -J,
+              Note that this is the negated option name documented. You can thus
+              use --clobber to enforce the clobbering, even if -J,
               --remote-header-name is specified.
 
               Providing --no-clobber multiple times has no extra effect.
@@ -3012,21 +3007,21 @@ OPTIONS
 
        --noproxy <no-proxy-list>
               Comma-separated list of hosts for which not to use a proxy, if one
-              is specified. The only wildcard is a single * character, which
+              is specified. The only wildcard is a single "*" character, which
               matches all hosts, and effectively disables the proxy. Each name
               in this list is matched as either a domain which contains the
-              hostname, or the hostname itself. For example, local.com would
-              match local.com, local.com:80, and www.local.com, but not
-              www.notlocal.com.
+              hostname, or the hostname itself. For example, "local.com" would
+              match "local.com", "local.com:80", and "www.local.com", but not
+              "www.notlocal.com".
 
               This option overrides the environment variables that disable the
-              proxy ('no_proxy' and 'NO_PROXY') (added in 7.53.0). If there is
+              proxy ("no_proxy" and "NO_PROXY") (added in 7.53.0). If there is
               an environment variable disabling a proxy, you can set the no
               proxy list to "" to override it.
 
               IP addresses specified to this option can be provided using CIDR
               notation (added in 7.86.0): an appended slash and number specifies
-              the number of "network bits" out of the address to use in the
+              the number of network bits out of the address to use in the
               comparison. For example "192.168.0.0/16" would match all addresses
               starting with "192.168".
 
@@ -3040,7 +3035,7 @@ OPTIONS
 
        --ntlm-wb
               (HTTP) Enables NTLM much in the style --ntlm does, but hand over
-              the authentication to the separate binary ntlmauth application
+              the authentication to the separate binary "ntlmauth" application
               that is executed when needed.
 
               Providing --ntlm-wb multiple times has no extra effect.
@@ -3113,23 +3108,23 @@ OPTIONS
               variable is replaced with the current string for the URL being
               fetched. Like in:
 
-               curl "http://{one,two}.example.com" -o "file_#1.txt"
+              curl "http://{one,two}.example.com" -o "file_#1.txt"
 
               or use several variables like:
 
-               curl "http://{site,host}.host[1-5].example" -o "#1_#2"
+              curl "http://{site,host}.host[1-5].example" -o "#1_#2"
 
               You may use this option as many times as the number of URLs you
               have. For example, if you specify two URLs on the same command
               line, you can use it like this:
 
-               curl -o aa example.com -o bb example.net
+              curl -o aa example.com -o bb example.net
 
               and the order of the -o options and the URLs does not matter, just
               that the first -o is for the first URL and so on, so the above
               command line can also be written as
 
-               curl example.com example.net -o aa -o bb
+              curl example.com example.net -o aa -o bb
 
               See also the --create-dirs option to create the local directories
               dynamically. Specifying the output as '-' (a single dash) passes
@@ -3137,13 +3132,13 @@ OPTIONS
 
               To suppress response bodies, you can redirect output to /dev/null:
 
-               curl example.com -o /dev/null
+              curl example.com -o /dev/null
 
               Or for Windows:
 
-               curl example.com -o nul
+              curl example.com -o nul
 
-              -o, --output can be used several times in a command line
+              --output can be used several times in a command line
 
               Examples:
                curl -o file https://example.com
@@ -3196,8 +3191,8 @@ OPTIONS
               This option is global and does not need to be specified for each
               use of --next.
 
-              Providing -Z, --parallel multiple times has no extra effect.
-              Disable it again with --no-parallel.
+              Providing --parallel multiple times has no extra effect.  Disable
+              it again with --no-parallel.
 
               Example:
                curl --parallel https://example.com -o file1 https://example.com -o file2
@@ -3350,7 +3345,7 @@ OPTIONS
               This option is global and does not need to be specified for each
               use of --next.
 
-              Providing -#, --progress-bar multiple times has no extra effect.
+              Providing --progress-bar multiple times has no extra effect.
               Disable it again with --no-progress-bar.
 
               Example:
@@ -3384,7 +3379,7 @@ OPTIONS
 
               Example, allow only HTTP and HTTPS on redirect:
 
-               curl --proto-redir -all,http,https http://example.com
+              curl --proto-redir -all,http,https http://example.com
 
               By default curl only allows HTTP, HTTPS, FTP and FTPS on redirects
               (added in 7.65.2). Specifying all or +all enables all protocols on
@@ -3404,25 +3399,22 @@ OPTIONS
               are each a protocol name or 'all', optionally prefixed by zero or
               more modifiers. Available modifiers are:
 
-              +  Permit this protocol in addition to protocols already permitted
-                 (this is the default if no modifier is used).
+              +      Permit this protocol in addition to protocols already
+                     permitted (this is the default if no modifier is used).
 
-              -  Deny this protocol, removing it from the list of protocols
-                 already permitted.
+              -      Deny this protocol, removing it from the list of protocols
+                     already permitted.
 
-              =  Permit only this protocol (ignoring the list already
-                 permitted), though subject to later modification by subsequent
-                 entries in the comma separated list.
+              =      Permit only this protocol (ignoring the list already
+                     permitted), though subject to later modification by
+                     subsequent entries in the comma separated list.
 
-              For example:
+              For example: --proto -ftps uses the default protocols, but
+              disables ftps
 
-              --proto -ftps  uses the default protocols, but disables ftps
+              --proto -all,https,+http only enables http and https
 
-              --proto -all,https,+http
-                             only enables http and https
-
-              --proto =http,https
-                             also only enables http and https
+              --proto =http,https also only enables http and https
 
               Unknown and disabled protocols produce a warning. This allows
               scripts to safely rely on being able to disable potentially
@@ -3432,6 +3424,7 @@ OPTIONS
               This option can be used multiple times, in which case the effect
               is the same as concatenating the protocols into one instance of
               the option.
+
 
               If --proto is provided several times, the last set value is used.
 
@@ -3471,12 +3464,10 @@ OPTIONS
               provided in a single file or directory, but when using this option
               it interfaces the operating system's own vault.
 
-              This option only works for curl on Windows when built to use
-              OpenSSL. When curl on Windows is built to use Schannel, this
-              feature is implied and curl then only uses the native CA store.
-
-              curl built with wolfSSL also supports this option (added in
-              8.3.0).
+              This option works for curl on Windows when built to use OpenSSL,
+              wolfSSL (added in 8.3.0) or GnuTLS (added in 8.5.0). When curl on
+              Windows is built to use Schannel, this feature is implied and curl
+              then only uses the native CA store.
 
               Providing --proxy-ca-native multiple times has no extra effect.
               Disable it again with --no-proxy-ca-native.
@@ -3822,8 +3813,8 @@ OPTIONS
               data should be retrieved from a file instead or similar and never
               used in clear text in a command line.
 
-              If -U, --proxy-user is provided several times, the last set value
-              is used.
+              If --proxy-user is provided several times, the last set value is
+              used.
 
               Example:
                curl --proxy-user name:pwd -x proxy https://example.com
@@ -3874,8 +3865,7 @@ OPTIONS
               When a proxy is used, the active FTP mode as set with -P,
               --ftp-port, cannot be used.
 
-              If -x, --proxy is provided several times, the last set value is
-              used.
+              If --proxy is provided several times, the last set value is used.
 
               Example:
                curl --proxy http://proxy.example https://example.com
@@ -3907,7 +3897,7 @@ OPTIONS
               To suppress proxy CONNECT response headers when curl is set to
               output headers use --suppress-connect-headers.
 
-              Providing -p, --proxytunnel multiple times has no extra effect.
+              Providing --proxytunnel multiple times has no extra effect.
               Disable it again with --no-proxytunnel.
 
               Example:
@@ -3961,62 +3951,62 @@ OPTIONS
               characters. Following is the list of all supported SFTP quote
               commands:
 
-              "atime date file"
+              atime date file
                      The atime command sets the last access time of the file
                      named by the file operand. The <date expression> can be all
                      sorts of date strings, see the curl_getdate(3) man page for
                      date expression details. (Added in 7.73.0)
 
-              "chgrp group file"
+              chgrp group file
                      The chgrp command sets the group ID of the file named by
                      the file operand to the group ID specified by the group
                      operand. The group operand is a decimal integer group ID.
 
-              "chmod mode file"
+              chmod mode file
                      The chmod command modifies the file mode bits of the
                      specified file. The mode operand is an octal integer mode
                      number.
 
-              "chown user file"
+              chown user file
                      The chown command sets the owner of the file named by the
                      file operand to the user ID specified by the user operand.
                      The user operand is a decimal integer user ID.
 
-              "ln source_file target_file"
+              ln source_file target_file
                      The ln and symlink commands create a symbolic link at the
                      target_file location pointing to the source_file location.
 
-              "mkdir directory_name"
+              mkdir directory_name
                      The mkdir command creates the directory named by the
                      directory_name operand.
 
-              "mtime date file"
+              mtime date file
                      The mtime command sets the last modification time of the
                      file named by the file operand. The <date expression> can
                      be all sorts of date strings, see the curl_getdate(3) man
                      page for date expression details. (Added in 7.73.0)
 
-              "pwd"  The pwd command returns the absolute path name of the
+              pwd    The pwd command returns the absolute path name of the
                      current working directory.
 
-              "rename source target"
+              rename source target
                      The rename command renames the file or directory named by
                      the source operand to the destination path named by the
                      target operand.
 
-              "rm file"
+              rm file
                      The rm command removes the file specified by the file
                      operand.
 
-              "rmdir directory"
+              rmdir directory
                      The rmdir command removes the directory entry specified by
                      the directory operand, provided it is empty.
 
-              "symlink source_file target_file"
+              symlink source_file target_file
                      See ln.
 
 
-              -Q, --quote can be used several times in a command line
+              --quote can be used several times in a command line
 
               Example:
                curl --quote "DELE file" ftp://example.com/foo
@@ -4044,20 +4034,21 @@ OPTIONS
               document) from an HTTP/1.1, FTP or SFTP server or a local FILE.
               Ranges can be specified in a number of ways.
 
-              0-499     specifies the first 500 bytes
+              0-499  specifies the first 500 bytes
 
-              500-999   specifies the second 500 bytes
+              500-999
+                     specifies the second 500 bytes
 
-              -500      specifies the last 500 bytes
+              -500   specifies the last 500 bytes
 
-              9500-     specifies the bytes from offset 9500 and forward
+              9500-  specifies the bytes from offset 9500 and forward
 
-              0-0,-1    specifies the first and last byte only(*)(HTTP)
+              0-0,-1 specifies the first and last byte only(*)(HTTP)
 
               100-199,500-599
-                        specifies two separate 100-byte ranges(*) (HTTP)
+                     specifies two separate 100-byte ranges(*) (HTTP)
 
-              (*) = NOTE that this causes the server to reply with a multipart
+              (*) = NOTE that these make the server reply with a multipart
               response, which is returned as-is by curl! Parsing or otherwise
               transforming this response is the responsibility of the caller.
 
@@ -4074,8 +4065,8 @@ OPTIONS
               syntax (optionally with one of the numbers omitted). FTP use
               depends on the extended FTP command SIZE.
 
-              If -r, --range is provided several times, the last set value is
-              used.
+
+              If --range is provided several times, the last set value is used.
 
               Example:
                curl --range 22-44 https://example.com
@@ -4142,7 +4133,7 @@ OPTIONS
               it follows a Location: header. The ";auto" string can be used
               alone, even if you do not set an initial -e, --referer.
 
-              If -e, --referer is provided several times, the last set value is
+              If --referer is provided several times, the last set value is
               used.
 
               Examples:
@@ -4181,8 +4172,8 @@ OPTIONS
               file that could be loaded automatically by Windows or some third
               party software.
 
-              Providing -J, --remote-header-name multiple times has no extra
-              effect.  Disable it again with --no-remote-header-name.
+              Providing --remote-header-name multiple times has no extra effect.
+              Disable it again with --no-remote-header-name.
 
               Example:
                curl -OJ https://example.com/file
@@ -4228,7 +4219,7 @@ OPTIONS
               You may use this option as many times as the number of URLs you
               have.
 
-              -O, --remote-name can be used several times in a command line
+              --remote-name can be used several times in a command line
 
               Example:
                curl -O https://example.com/filename
@@ -4241,7 +4232,7 @@ OPTIONS
               that is getting downloaded, and if that is available make the
               local file get that same timestamp.
 
-              Providing -R, --remote-time multiple times has no extra effect.
+              Providing --remote-time multiple times has no extra effect.
               Disable it again with --no-remote-time.
 
               Example:
@@ -4255,7 +4246,7 @@ OPTIONS
               prevents curl from leaving a partial file in the case of an error
               during transfer.
 
-              If the output is not a file, this option has no effect.
+              If the output is not a regular file, this option has no effect.
 
               Providing --remove-on-error multiple times has no extra effect.
               Disable it again with --no-remove-on-error.
@@ -4271,6 +4262,10 @@ OPTIONS
               wanting to issue HTTP requests without leading slash or other data
               that does not follow the regular URL pattern, like "OPTIONS *".
 
+              curl passes on the verbatim string you give it its the request
+              without any filter or other safe guards. That includes white space
+              and control characters.
+
               If --request-target is provided several times, the last set value
               is used.
 
@@ -4282,46 +4277,48 @@ OPTIONS
        -X, --request <method>
               Change the method to use when starting the transfer.
 
-              HTTP           Specifies a custom request method to use when
-                             communicating with the HTTP server. The specified
-                             request method is used instead of the method
-                             otherwise used (which defaults to GET). Read the
-                             HTTP 1.1 specification for details and
-                             explanations. Common additional HTTP requests
-                             include PUT and DELETE, but related technologies
-                             like WebDAV offers PROPFIND, COPY, MOVE and more.
+              curl passes on the verbatim string you give it its the request
+              without any filter or other safe guards. That includes white space
+              and control characters.
 
-                             Normally you do not need this option. All sorts of
-                             GET, HEAD, POST and PUT requests are rather invoked
-                             by using dedicated command line options.
+              HTTP   Specifies a custom request method to use when communicating
+                     with the HTTP server. The specified request method is used
+                     instead of the method otherwise used (which defaults to
+                     GET). Read the HTTP 1.1 specification for details and
+                     explanations. Common additional HTTP requests include PUT
+                     and DELETE, while related technologies like WebDAV offers
+                     PROPFIND, COPY, MOVE and more.
 
-                             This option only changes the actual word used in
-                             the HTTP request, it does not alter the way curl
-                             behaves. So for example if you want to make a
-                             proper HEAD request, using -X HEAD does not
-                             suffice. You need to use the -I, --head option.
+                     Normally you do not need this option. All sorts of GET,
+                     HEAD, POST and PUT requests are rather invoked by using
+                     dedicated command line options.
 
-                             The method string you set with -X, --request is
-                             used for all requests, which if you for example use
-                             -L, --location may cause unintended side-effects
-                             when curl does not change request method according
-                             to the HTTP 30x response codes - and similar.
+                     This option only changes the actual word used in the HTTP
+                     request, it does not alter the way curl behaves. So for
+                     example if you want to make a proper HEAD request, using -X
+                     HEAD does not suffice. You need to use the -I, --head
+                     option.
 
-              FTP            Specifies a custom FTP command to use instead of
-                             LIST when doing file lists with FTP.
+                     The method string you set with -X, --request is used for
+                     all requests, which if you for example use -L, --location
+                     may cause unintended side-effects when curl does not change
+                     request method according to the HTTP 30x response codes -
+                     and similar.
 
-              POP3           Specifies a custom POP3 command to use instead of
-                             LIST or RETR.
+              FTP    Specifies a custom FTP command to use instead of LIST when
+                     doing file lists with FTP.
 
-
-              IMAP           Specifies a custom IMAP command to use instead of
-                             LIST.
-
-              SMTP           Specifies a custom SMTP command to use instead of
-                             HELP or VRFY.
+              POP3   Specifies a custom POP3 command to use instead of LIST or
+                     RETR.
 
 
-              If -X, --request is provided several times, the last set value is
+              IMAP   Specifies a custom IMAP command to use instead of LIST.
+
+              SMTP   Specifies a custom SMTP command to use instead of HELP or
+                     VRFY.
+
+
+              If --request is provided several times, the last set value is
               used.
 
               Examples:
@@ -4363,9 +4360,6 @@ OPTIONS
               Support for resolving with wildcard was added in 7.64.0.
 
               Support for the '+' prefix was was added in 7.75.0.
-
-              This option can be used many times to add many host names to
-              resolve.
 
               --resolve can be used several times in a command line
 
@@ -4529,7 +4523,7 @@ OPTIONS
               This option is global and does not need to be specified for each
               use of --next.
 
-              Providing -S, --show-error multiple times has no extra effect.
+              Providing --show-error multiple times has no extra effect.
               Disable it again with --no-show-error.
 
               Example:
@@ -4545,8 +4539,8 @@ OPTIONS
               Use -S, --show-error in addition to this option to disable
               progress meter but still show error messages.
 
-              Providing -s, --silent multiple times has no extra effect.
-              Disable it again with --no-silent.
+              Providing --silent multiple times has no extra effect.  Disable it
+              again with --no-silent.
 
               Example:
                curl -s https://example.com
@@ -4560,7 +4554,7 @@ OPTIONS
               proxy.
 
               To specify proxy on a unix domain socket, use localhost for host,
-              e.g.  socks4://localhost/path/to/socket.sock
+              e.g.  "socks4://localhost/path/to/socket.sock"
 
               This option overrides any previous use of -x, --proxy, as they are
               mutually exclusive.
@@ -4586,7 +4580,7 @@ OPTIONS
               resolve the host name.
 
               To specify proxy on a unix domain socket, use localhost for host,
-              e.g.  socks4a://localhost/path/to/socket.sock
+              e.g.  "socks4a://localhost/path/to/socket.sock"
 
               This option overrides any previous use of -x, --proxy, as they are
               mutually exclusive.
@@ -4609,9 +4603,9 @@ OPTIONS
 
        --socks5-basic
               Tells curl to use username/password authentication when connecting
-              to a SOCKS5 proxy.  The username/password authentication is
-              enabled by default.  Use --socks5-gssapi to force GSS-API
-              authentication to SOCKS5 proxies.
+              to a SOCKS5 proxy. The username/password authentication is enabled
+              by default. Use --socks5-gssapi to force GSS-API authentication to
+              SOCKS5 proxies.
 
               Providing --socks5-basic multiple times has no extra effect.
 
@@ -4650,7 +4644,7 @@ OPTIONS
        --socks5-gssapi
               Tells curl to use GSS-API authentication when connecting to a
               SOCKS5 proxy.  The GSS-API authentication is enabled by default
-              (if curl is compiled with GSS-API support).  Use --socks5-basic to
+              (if curl is compiled with GSS-API support). Use --socks5-basic to
               force username/password authentication to SOCKS5 proxies.
 
               Providing --socks5-gssapi multiple times has no extra effect.
@@ -4667,7 +4661,7 @@ OPTIONS
               1080.
 
               To specify proxy on a unix domain socket, use localhost for host,
-              e.g.  socks5h://localhost/path/to/socket.sock
+              e.g.  "socks5h://localhost/path/to/socket.sock"
 
               This option overrides any previous use of -x, --proxy, as they are
               mutually exclusive.
@@ -4694,7 +4688,7 @@ OPTIONS
               port 1080.
 
               To specify proxy on a unix domain socket, use localhost for host,
-              e.g.  socks5://localhost/path/to/socket.sock
+              e.g.  "socks5://localhost/path/to/socket.sock"
 
               This option overrides any previous use of -x, --proxy, as they are
               mutually exclusive.
@@ -4718,12 +4712,12 @@ OPTIONS
               See also --socks5-hostname and --socks4a.
 
        -Y, --speed-limit <speed>
-              If a transfer is slower than this given speed (in bytes per
-              second) for speed-time seconds it gets aborted. speed-time is set
-              with -y, --speed-time and is 30 if not set.
+              If a transfer is slower than this set speed (in bytes per second)
+              for a given number of seconds, it gets aborted. The time period is
+              set with -y, --speed-time and is 30 seconds by default.
 
-              If -Y, --speed-limit is provided several times, the last set value
-              is used.
+              If --speed-limit is provided several times, the last set value is
+              used.
 
               Example:
                curl --speed-limit 300 --speed-time 10 https://example.com
@@ -4740,8 +4734,8 @@ OPTIONS
               affect slow connects etc. If this is a concern for you, try the
               --connect-timeout option.
 
-              If -y, --speed-time is provided several times, the last set value
-              is used.
+              If --speed-time is provided several times, the last set value is
+              used.
 
               Example:
                curl --speed-limit 300 --speed-time 10 https://example.com
@@ -4749,9 +4743,9 @@ OPTIONS
               See also -Y, --speed-limit and --limit-rate.
 
        --ssl-allow-beast
-              This option tells curl to not work around a security flaw in the
-              SSL3 and TLS1.0 protocols known as BEAST.  If this option is not
-              used, the SSL layer may use workarounds known to cause
+              (TLS) This option tells curl to not work around a security flaw in
+              the SSL3 and TLS1.0 protocols known as BEAST. If this option is
+              not used, the SSL layer may use workarounds known to cause
               interoperability problems with some older SSL implementations.
 
               WARNING: this option loosens the SSL security, and by using this
@@ -4766,11 +4760,11 @@ OPTIONS
               See also --proxy-ssl-allow-beast and -k, --insecure.
 
        --ssl-auto-client-cert
-              (Schannel) Tell libcurl to automatically locate and use a client
-              certificate for authentication, when requested by the server.
-              Since the server can request any certificate that supports client
-              authentication in the OS certificate store it could be a privacy
-              violation and unexpected.
+              (TLS) (Schannel) Tell libcurl to automatically locate and use a
+              client certificate for authentication, when requested by the
+              server. Since the server can request any certificate that supports
+              client authentication in the OS certificate store it could be a
+              privacy violation and unexpected.
 
               Providing --ssl-auto-client-cert multiple times has no extra
               effect.  Disable it again with --no-ssl-auto-client-cert.
@@ -4781,7 +4775,7 @@ OPTIONS
               See also --proxy-ssl-auto-client-cert. Added in 7.77.0.
 
        --ssl-no-revoke
-              (Schannel) This option tells curl to disable certificate
+              (TLS) (Schannel) This option tells curl to disable certificate
               revocation checks.  WARNING: this option loosens the SSL security,
               and by using this flag you ask for exactly that.
 
@@ -4818,9 +4812,9 @@ OPTIONS
               See also --ssl and -k, --insecure.
 
        --ssl-revoke-best-effort
-              (Schannel) This option tells curl to ignore certificate revocation
-              checks when they failed due to missing/offline distribution points
-              for the revocation check lists.
+              (TLS) (Schannel) This option tells curl to ignore certificate
+              revocation checks when they failed due to missing/offline
+              distribution points for the revocation check lists.
 
               Providing --ssl-revoke-best-effort multiple times has no extra
               effect.  Disable it again with --no-ssl-revoke-best-effort.
@@ -4862,7 +4856,7 @@ OPTIONS
               ignored (added in 7.77.0). SSLv2 is widely considered insecure
               (see RFC 6176).
 
-              Providing -2, --sslv2 multiple times has no extra effect.
+              Providing --sslv2 multiple times has no extra effect.
 
               Example:
                curl --sslv2 https://example.com
@@ -4877,7 +4871,7 @@ OPTIONS
               ignored (added in 7.77.0). SSLv3 is widely considered insecure
               (see RFC 7568).
 
-              Providing -3, --sslv3 multiple times has no extra effect.
+              Providing --sslv3 multiple times has no extra effect.
 
               Example:
                curl --sslv3 https://example.com
@@ -4938,7 +4932,6 @@ OPTIONS
               Added in 7.54.0.
 
        --tcp-fastopen
-
               Enable use of TCP Fast Open (RFC 7413). TCP Fast Open is a TCP
               extension that allows data to get sent earlier over the connection
               (before the final handshake ACK) if the client and server have
@@ -4970,15 +4963,17 @@ OPTIONS
        -t, --telnet-option <opt=val>
               Pass options to the telnet protocol. Supported options are:
 
+              `TTYPE=<term>`
+                     Sets the terminal type.
 
-              TTYPE=<term> Sets the terminal type.
+              `XDISPLOC=<X display>`
+                     Sets the X display location.
 
-              XDISPLOC=<X display> Sets the X display location.
+              `NEW_ENV=<var,val>`
+                     Sets an environment variable.
 
-              NEW_ENV=<var,val> Sets an environment variable.
 
-
-              -t, --telnet-option can be used several times in a command line
+              --telnet-option can be used several times in a command line
 
               Example:
                curl -t TTYPE=vt100 telnet://example.com/
@@ -5028,8 +5023,8 @@ OPTIONS
               If provided a non-existing file, curl outputs a warning about that
               fact and proceeds to do the transfer without a time condition.
 
-              If -z, --time-cond is provided several times, the last set value
-              is used.
+              If --time-cond is provided several times, the last set value is
+              used.
 
               Examples:
                curl -z "Wed 01 Sep 2021 12:18:00" https://example.com
@@ -5044,7 +5039,6 @@ OPTIONS
 
               If the connection is done without TLS, this option has no effect.
               This includes QUIC-using (HTTP/3) transfers.
-
 
               default
                      Use up to recommended TLS version.
@@ -5091,12 +5085,12 @@ OPTIONS
               7.61.0.
 
        --tlsauthtype <type>
-              Set TLS authentication type. Currently, the only supported option
-              is "SRP", for TLS-SRP (RFC 5054). If --tlsuser and --tlspassword
-              are specified but --tlsauthtype is not, then this option defaults
-              to "SRP". This option works only if the underlying libcurl is
-              built with TLS-SRP support, which requires OpenSSL or GnuTLS with
-              TLS-SRP support.
+              (TLS) Set TLS authentication type. Currently, the only supported
+              option is "SRP", for TLS-SRP (RFC 5054). If --tlsuser and
+              --tlspassword are specified but --tlsauthtype is not, then this
+              option defaults to "SRP". This option works only if the underlying
+              libcurl is built with TLS-SRP support, which requires OpenSSL or
+              GnuTLS with TLS-SRP support.
 
               If --tlsauthtype is provided several times, the last set value is
               used.
@@ -5107,8 +5101,8 @@ OPTIONS
               See also --tlsuser.
 
        --tlspassword <string>
-              Set password for use with the TLS authentication method specified
-              with --tlsauthtype. Requires that --tlsuser also be set.
+              (TLS) Set password for use with the TLS authentication method
+              specified with --tlsauthtype. Requires that --tlsuser also be set.
 
               This option does not work with TLS 1.3.
 
@@ -5121,8 +5115,9 @@ OPTIONS
               See also --tlsuser.
 
        --tlsuser <name>
-              Set username for use with the TLS authentication method specified
-              with --tlsauthtype. Requires that --tlspassword also is set.
+              (TLS) Set username for use with the TLS authentication method
+              specified with --tlsauthtype. Requires that --tlspassword also is
+              set.
 
               This option does not work with TLS 1.3.
 
@@ -5199,7 +5194,7 @@ OPTIONS
               (TLS) Tells curl to use at least TLS version 1.x when negotiating
               with a remote TLS server. That means TLS version 1.0 or higher
 
-              Providing -1, --tlsv1 multiple times has no extra effect.
+              Providing --tlsv1 multiple times has no extra effect.
 
               Example:
                curl --tlsv1 https://example.com
@@ -5367,7 +5362,7 @@ OPTIONS
               headers and mail body formatted correctly by the user as curl does
               not transcode nor encode it further in any way.
 
-              -T, --upload-file can be used several times in a command line
+              --upload-file can be used several times in a command line
 
               Examples:
                curl -T file https://example.com
@@ -5428,8 +5423,8 @@ OPTIONS
               enforced by using a URL that ends with ";type=A". This option
               causes data sent to stdout to be in text mode for win32 systems.
 
-              Providing -B, --use-ascii multiple times has no extra effect.
-              Disable it again with --no-use-ascii.
+              Providing --use-ascii multiple times has no extra effect.  Disable
+              it again with --no-use-ascii.
 
               Example:
                curl -B ftp://example.com/README
@@ -5446,8 +5441,8 @@ OPTIONS
               the header completely from the request. If you prefer a blank
               header, you can set it to a single space (" ").
 
-              If -A, --user-agent is provided several times, the last set value
-              is used.
+              If --user-agent is provided several times, the last set value is
+              used.
 
               Example:
                curl -A "Agent 007" https://example.com
@@ -5467,9 +5462,9 @@ OPTIONS
               On systems where it works, curl hides the given option argument
               from process listings. This is not enough to protect credentials
               from possibly getting seen by other users on the same system as
-              they still are visible for a brief moment before cleared. Such
-              sensitive data should be retrieved from a file instead or similar
-              and never used in clear text in a command line.
+              they still are visible for a moment before cleared. Such sensitive
+              data should be retrieved from a file instead or similar and never
+              used in clear text in a command line.
 
               When using Kerberos V5 with a Windows based server you should
               include the Windows domain name in the user name, in order for the
@@ -5489,8 +5484,7 @@ OPTIONS
               curl to select the user name and password from your environment by
               specifying a single colon with this option: "-u :".
 
-              If -u, --user is provided several times, the last set value is
-              used.
+              If --user is provided several times, the last set value is used.
 
               Example:
                curl -u user:secret https://example.com
@@ -5532,14 +5526,13 @@ OPTIONS
 
               Available functions:
 
-              trim           removes all leading and trailing white space.
+              trim   removes all leading and trailing white space.
 
-              json           outputs the content using JSON string quoting
-                             rules.
+              json   outputs the content using JSON string quoting rules.
 
-              url            shows the content URL (percent) encoded.
+              url    shows the content URL (percent) encoded.
 
-              b64            expands the variable base64 encoded
+              b64    expands the variable base64 encoded
 
 
               --variable can be used several times in a command line
@@ -5570,8 +5563,8 @@ OPTIONS
               This option is global and does not need to be specified for each
               use of --next.
 
-              Providing -v, --verbose multiple times has no extra effect.
-              Disable it again with --no-verbose.
+              Providing --verbose multiple times has no extra effect.  Disable
+              it again with --no-verbose.
 
               Example:
                curl --verbose https://example.com
@@ -5594,85 +5587,91 @@ OPTIONS
               The fourth line (starts with "Features:") shows specific features
               libcurl reports to offer. Available features include:
 
-              alt-svc
+              `alt-svc`
                      Support for the Alt-Svc: header is provided.
 
-              AsynchDNS
+              `AsynchDNS`
                      This curl uses asynchronous name resolves. Asynchronous
                      name resolves can be done using either the c-ares or the
                      threaded resolver backends.
 
-              brotli Support for automatic brotli compression over HTTP(S).
+              `brotli`
+                     Support for automatic brotli compression over HTTP(S).
 
-              CharConv
+              `CharConv`
                      curl was built with support for character set conversions
                      (like EBCDIC)
 
-              Debug  This curl uses a libcurl built with Debug. This enables
+              `Debug`
+                     This curl uses a libcurl built with Debug. This enables
                      more error-tracking and memory debugging etc. For
                      curl-developers only!
 
-              gsasl  The built-in SASL authentication includes extensions to
+              `gsasl`
+                     The built-in SASL authentication includes extensions to
                      support SCRAM because libcurl was built with libgsasl.
 
-              GSS-API
+              `GSS-API`
                      GSS-API is supported.
 
-              HSTS   HSTS support is present.
+              `HSTS` HSTS support is present.
 
-              HTTP2  HTTP/2 support has been built-in.
+              `HTTP2`
+                     HTTP/2 support has been built-in.
 
-              HTTP3  HTTP/3 support has been built-in.
+              `HTTP3`
+                     HTTP/3 support has been built-in.
 
-              HTTPS-proxy
+              `HTTPS-proxy`
                      This curl is built to support HTTPS proxy.
 
-              IDN    This curl supports IDN - international domain names.
+              `IDN`  This curl supports IDN - international domain names.
 
-              IPv6   You can use IPv6 with this.
+              `IPv6` You can use IPv6 with this.
 
-              Kerberos
+              `Kerberos`
                      Kerberos V5 authentication is supported.
 
-              Largefile
+              `Largefile`
                      This curl supports transfers of large files, files larger
                      than 2GB.
 
-              libz   Automatic decompression (via gzip, deflate) of compressed
+              `libz` Automatic decompression (via gzip, deflate) of compressed
                      files over HTTP is supported.
 
-              MultiSSL
+              `MultiSSL`
                      This curl supports multiple TLS backends.
 
-              NTLM   NTLM authentication is supported.
+              `NTLM` NTLM authentication is supported.
 
-              NTLM_WB
+              `NTLM_WB`
                      NTLM delegation to winbind helper is supported.
 
-              PSL    PSL is short for Public Suffix List and means that this
+              `PSL`  PSL is short for Public Suffix List and means that this
                      curl has been built with knowledge about "public suffixes".
 
-              SPNEGO SPNEGO authentication is supported.
+              `SPNEGO`
+                     SPNEGO authentication is supported.
 
-              SSL    SSL versions of various protocols are supported, such as
+              `SSL`  SSL versions of various protocols are supported, such as
                      HTTPS, FTPS, POP3S and so on.
 
-              SSPI   SSPI is supported.
+              `SSPI` SSPI is supported.
 
-              TLS-SRP
+              `TLS-SRP`
                      SRP (Secure Remote Password) authentication is supported
                      for TLS.
 
-              TrackMemory
+              `TrackMemory`
                      Debug memory tracking is supported.
 
-              Unicode
+              `Unicode`
                      Unicode support on Windows.
 
-              UnixSockets
+              `UnixSockets`
                      Unix sockets support is provided.
 
-              zstd   Automatic decompression (via zstd) of compressed files over
+              `zstd` Automatic decompression (via zstd) of compressed files over
                      HTTP is supported.
 
 
@@ -5721,249 +5720,284 @@ OPTIONS
 
               The variables available are:
 
-              certs          Output the certificate chain with details.
-                             Supported only by the OpenSSL, GnuTLS, Schannel and
-                             Secure Transport backends. (Added in 7.88.0)
-
-              content_type   The Content-Type of the requested document, if
-                             there was any.
-
-              errormsg       The error message. (Added in 7.75.0)
-
-              exitcode       The numerical exit code of the transfer. (Added in
-                             7.75.0)
-
-              filename_effective
-                             The ultimate filename that curl writes out to. This
-                             is only meaningful if curl is told to write to a
-                             file with the -O, --remote-name or -o, --output
-                             option. It's most useful in combination with the
-                             -J, --remote-header-name option.
-
-              ftp_entry_path The initial path curl ended up in when logging on
-                             to the remote FTP server.
-
-              header_json    A JSON object with all HTTP response headers from
-                             the recent transfer. Values are provided as arrays,
-                             since in the case of multiple headers there can be
-                             multiple values. (Added in 7.83.0)
-
-                             The header names provided in lowercase, listed in
-                             order of appearance over the wire. Except for
-                             duplicated headers. They are grouped on the first
-                             occurrence of that header, each value is presented
-                             in the JSON array.
-
-              http_code      The numerical response code that was found in the
-                             last retrieved HTTP(S) or FTP(s) transfer.
-
-              http_connect   The numerical code that was found in the last
-                             response (from a proxy) to a curl CONNECT request.
-
-              http_version   The http version that was effectively used. (Added
-                             in 7.50.0)
-
-              json           A JSON object with all available keys.
-
-              local_ip       The IP address of the local end of the most
-                             recently done connection - can be either IPv4 or
-                             IPv6.
-
-              local_port     The local port number of the most recently done
-                             connection.
-
-              method         The http method used in the most recent HTTP
-                             request. (Added in 7.72.0)
-
-              num_certs      Number of server certificates received in the TLS
-                             handshake. Supported only by the OpenSSL, GnuTLS,
-                             Schannel and Secure Transport backends.  (Added in
-                             7.88.0)
-
-              num_connects   Number of new connects made in the recent transfer.
-
-              num_headers    The number of response headers in the most recent
-                             request (restarted at each redirect). Note that the
-                             status line IS NOT a header. (Added in 7.73.0)
-
-              num_redirects  Number of redirects that were followed in the
-                             request.
-
-              onerror        The rest of the output is only shown if the
-                             transfer returned a non-zero error.  (Added in
-                             7.75.0)
-
-              proxy_ssl_verify_result
-                             The result of the HTTPS proxy's SSL peer
-                             certificate verification that was requested. 0
-                             means the verification was successful. (Added in
-                             7.52.0)
-
-              redirect_url   When an HTTP request was made without -L,
-                             --location to follow redirects (or when
-                             --max-redirs is met), this variable shows the
-                             actual URL a redirect would have gone to.
-
-              referer        The Referer: header, if there was any. (Added in
-                             7.76.0)
-
-              remote_ip      The remote IP address of the most recently done
-                             connection - can be either IPv4 or IPv6.
-
-              remote_port    The remote port number of the most recently done
-                             connection.
-
-              response_code  The numerical response code that was found in the
-                             last transfer (formerly known as "http_code").
-
-              scheme         The URL scheme (sometimes called protocol) that was
-                             effectively used. (Added in 7.52.0)
-
-              size_download  The total amount of bytes that were downloaded.
-                             This is the size of the body/data that was
-                             transferred, excluding headers.
-
-              size_header    The total amount of bytes of the downloaded
-                             headers.
-
-              size_request   The total amount of bytes that were sent in the
-                             HTTP request.
-
-              size_upload    The total amount of bytes that were uploaded. This
-                             is the size of the body/data that was transferred,
-                             excluding headers.
-
-              speed_download The average download speed that curl measured for
-                             the complete download. Bytes per second.
-
-              speed_upload   The average upload speed that curl measured for the
-                             complete upload. Bytes per second.
-
-              ssl_verify_result
-                             The result of the SSL peer certificate verification
-                             that was requested. 0 means the verification was
-                             successful.
-
-              stderr         From this point on, the -w, --write-out output is
-                             written to standard error. (Added in 7.63.0)
-
-              stdout         From this point on, the -w, --write-out output is
-                             written to standard output.  This is the default,
-                             but can be used to switch back after switching to
-                             stderr.  (Added in 7.63.0)
-
-              time_appconnect
-                             The time, in seconds, it took from the start until
-                             the SSL/SSH/etc connect/handshake to the remote
-                             host was completed.
-
-              time_connect   The time, in seconds, it took from the start until
-                             the TCP connect to the remote host (or proxy) was
-                             completed.
-
-              time_namelookup
-                             The time, in seconds, it took from the start until
-                             the name resolving was completed.
-
-              time_pretransfer
-                             The time, in seconds, it took from the start until
-                             the file transfer was just about to begin. This
-                             includes all pre-transfer commands and negotiations
-                             that are specific to the particular protocol(s)
-                             involved.
-
-              time_redirect  The time, in seconds, it took for all redirection
-                             steps including name lookup, connect, pretransfer
-                             and transfer before the final transaction was
-                             started. time_redirect shows the complete execution
-                             time for multiple redirections.
-
-              time_starttransfer
-                             The time, in seconds, it took from the start until
-                             the first byte is received.  This includes
-                             time_pretransfer and also the time the server
-                             needed to calculate the result.
-
-              time_total     The total time, in seconds, that the full operation
-                             lasted.
-
-              url            The URL that was fetched. (Added in 7.75.0)
-
-              url.scheme     The scheme part of the URL that was fetched. (Added
-                             in 8.1.0)
-
-              url.user       The user part of the URL that was fetched. (Added
-                             in 8.1.0)
-
-              url.password   The password part of the URL that was fetched.
-                             (Added in 8.1.0)
-
-              url.options    The options part of the URL that was fetched.
-                             (Added in 8.1.0)
-
-              url.host       The host part of the URL that was fetched. (Added
-                             in 8.1.0)
-
-              url.port       The port number of the URL that was fetched. If no
-                             port number was specified, but the URL scheme is
-                             known, that scheme's default port number is shown.
-                             (Added in 8.1.0)
-
-              url.path       The path part of the URL that was fetched. (Added
-                             in 8.1.0)
-
-              url.query      The query part of the URL that was fetched. (Added
-                             in 8.1.0)
-
-              url.fragment   The fragment part of the URL that was fetched.
-                             (Added in 8.1.0)
-
-              url.zoneid     The zone id part of the URL that was fetched.
-                             (Added in 8.1.0)
-
-              urle.scheme    The scheme part of the effective (last) URL that
-                             was fetched. (Added in 8.1.0)
-
-              urle.user      The user part of the effective (last) URL that was
-                             fetched. (Added in 8.1.0)
-
-              urle.password  The password part of the effective (last) URL that
-                             was fetched. (Added in 8.1.0)
-
-              urle.options   The options part of the effective (last) URL that
-                             was fetched. (Added in 8.1.0)
-
-              urle.host      The host part of the effective (last) URL that was
-                             fetched. (Added in 8.1.0)
-
-              urle.port      The port number of the effective (last) URL that
-                             was fetched. If no port number was specified, but
-                             the URL scheme is known, that scheme's default port
-                             number is shown. (Added in 8.1.0)
-
-              urle.path      The path part of the effective (last) URL that was
-                             fetched. (Added in 8.1.0)
-
-              urle.query     The query part of the effective (last) URL that was
-                             fetched. (Added in 8.1.0)
-
-              urle.fragment  The fragment part of the effective (last) URL that
-                             was fetched. (Added in 8.1.0)
-
-              urle.zoneid    The zone id part of the effective (last) URL that
-                             was fetched. (Added in 8.1.0)
-
-              urlnum         The URL index number of this transfer, 0-indexed.
-                             Unglobbed URLs share the same index number as the
-                             origin globbed URL. (Added in 7.75.0)
-
-              url_effective  The URL that was fetched last. This is most
-                             meaningful if you have told curl to follow
-                             location: headers.
-
-
-              If -w, --write-out is provided several times, the last set value
-              is used.
+              `certs`
+                     Output the certificate chain with details. Supported only
+                     by the OpenSSL, GnuTLS, Schannel and Secure Transport
+                     backends. (Added in 7.88.0)
+
+              `content_type`
+                     The Content-Type of the requested document, if there was
+                     any.
+
+              `errormsg`
+                     The error message. (Added in 7.75.0)
+
+              `exitcode`
+                     The numerical exit code of the transfer. (Added in 7.75.0)
+
+              `filename_effective`
+                     The ultimate filename that curl writes out to. This is only
+                     meaningful if curl is told to write to a file with the -O,
+                     --remote-name or -o, --output option. It's most useful in
+                     combination with the -J, --remote-header-name option.
+
+              `ftp_entry_path`
+                     The initial path curl ended up in when logging on to the
+                     remote FTP server.
+
+              `header_json`
+                     A JSON object with all HTTP response headers from the
+                     recent transfer. Values are provided as arrays, since in
+                     the case of multiple headers there can be multiple values.
+                     (Added in 7.83.0)
+
+                     The header names provided in lowercase, listed in order of
+                     appearance over the wire. Except for duplicated headers.
+                     They are grouped on the first occurrence of that header,
+                     each value is presented in the JSON array.
+
+              `http_code`
+                     The numerical response code that was found in the last
+                     retrieved HTTP(S) or FTP(s) transfer.
+
+              `http_connect`
+                     The numerical code that was found in the last response
+                     (from a proxy) to a curl CONNECT request.
+
+              `http_version`
+                     The http version that was effectively used. (Added in
+                     7.50.0)
+
+              `json` A JSON object with all available keys. (Added in 7.70.0)
+
+              `local_ip`
+                     The IP address of the local end of the most recently done
+                     connection - can be either IPv4 or IPv6.
+
+              `local_port`
+                     The local port number of the most recently done connection.
+
+              `method`
+                     The http method used in the most recent HTTP request.
+                     (Added in 7.72.0)
+
+              `num_certs`
+                     Number of server certificates received in the TLS
+                     handshake. Supported only by the OpenSSL, GnuTLS, Schannel
+                     and Secure Transport backends.  (Added in 7.88.0)
+
+              `num_connects`
+                     Number of new connects made in the recent transfer.
+
+              `num_headers`
+                     The number of response headers in the most recent request
+                     (restarted at each redirect). Note that the status line IS
+                     NOT a header. (Added in 7.73.0)
+
+              `num_redirects`
+                     Number of redirects that were followed in the request.
+
+              `onerror`
+                     The rest of the output is only shown if the transfer
+                     returned a non-zero error.  (Added in 7.75.0)
+
+              `proxy_ssl_verify_result`
+                     The result of the HTTPS proxy's SSL peer certificate
+                     verification that was requested. 0 means the verification
+                     was successful. (Added in 7.52.0)
+
+              `redirect_url`
+                     When an HTTP request was made without -L, --location to
+                     follow redirects (or when --max-redirs is met), this
+                     variable shows the actual URL a redirect would have gone
+                     to.
+
+              `referer`
+                     The Referer: header, if there was any. (Added in 7.76.0)
+
+              `remote_ip`
+                     The remote IP address of the most recently done connection
+                     - can be either IPv4 or IPv6.
+
+              `remote_port`
+                     The remote port number of the most recently done
+                     connection.
+
+              `response_code`
+                     The numerical response code that was found in the last
+                     transfer (formerly known as "http_code").
+
+              `scheme`
+                     The URL scheme (sometimes called protocol) that was
+                     effectively used. (Added in 7.52.0)
+
+              `size_download`
+                     The total amount of bytes that were downloaded. This is the
+                     size of the body/data that was transferred, excluding
+                     headers.
+
+              `size_header`
+                     The total amount of bytes of the downloaded headers.
+
+              `size_request`
+                     The total amount of bytes that were sent in the HTTP
+                     request.
+
+              `size_upload`
+                     The total amount of bytes that were uploaded. This is the
+                     size of the body/data that was transferred, excluding
+                     headers.
+
+              `speed_download`
+                     The average download speed that curl measured for the
+                     complete download. Bytes per second.
+
+              `speed_upload`
+                     The average upload speed that curl measured for the
+                     complete upload. Bytes per second.
+
+              `ssl_verify_result`
+                     The result of the SSL peer certificate verification that
+                     was requested. 0 means the verification was successful.
+
+              `stderr`
+                     From this point on, the -w, --write-out output is written
+                     to standard error. (Added in 7.63.0)
+
+              `stdout`
+                     From this point on, the -w, --write-out output is written
+                     to standard output.  This is the default, but can be used
+                     to switch back after switching to stderr.  (Added in
+                     7.63.0)
+
+              `time_appconnect`
+                     The time, in seconds, it took from the start until the
+                     SSL/SSH/etc connect/handshake to the remote host was
+                     completed.
+
+              `time_connect`
+                     The time, in seconds, it took from the start until the TCP
+                     connect to the remote host (or proxy) was completed.
+
+              `time_namelookup`
+                     The time, in seconds, it took from the start until the name
+                     resolving was completed.
+
+              `time_pretransfer`
+                     The time, in seconds, it took from the start until the file
+                     transfer was just about to begin. This includes all
+                     pre-transfer commands and negotiations that are specific to
+                     the particular protocol(s) involved.
+
+              `time_redirect`
+                     The time, in seconds, it took for all redirection steps
+                     including name lookup, connect, pretransfer and transfer
+                     before the final transaction was started. "time_redirect"
+                     shows the complete execution time for multiple
+                     redirections.
+
+              `time_starttransfer`
+                     The time, in seconds, it took from the start until the
+                     first byte is received.  This includes time_pretransfer and
+                     also the time the server needed to calculate the result.
+
+              `time_total`
+                     The total time, in seconds, that the full operation lasted.
+
+              `url`  The URL that was fetched. (Added in 7.75.0)
+
+              `url.scheme`
+                     The scheme part of the URL that was fetched. (Added in
+                     8.1.0)
+
+              `url.user`
+                     The user part of the URL that was fetched. (Added in 8.1.0)
+
+              `url.password`
+                     The password part of the URL that was fetched. (Added in
+                     8.1.0)
+
+              `url.options`
+                     The options part of the URL that was fetched. (Added in
+                     8.1.0)
+
+              `url.host`
+                     The host part of the URL that was fetched. (Added in 8.1.0)
+
+              `url.port`
+                     The port number of the URL that was fetched. If no port
+                     number was specified and the URL scheme is known, that
+                     scheme's default port number is shown. (Added in 8.1.0)
+
+              `url.path`
+                     The path part of the URL that was fetched. (Added in 8.1.0)
+
+              `url.query`
+                     The query part of the URL that was fetched. (Added in
+                     8.1.0)
+
+              `url.fragment`
+                     The fragment part of the URL that was fetched. (Added in
+                     8.1.0)
+
+              `url.zoneid`
+                     The zone id part of the URL that was fetched. (Added in
+                     8.1.0)
+
+              `urle.scheme`
+                     The scheme part of the effective (last) URL that was
+                     fetched. (Added in 8.1.0)
+
+              `urle.user`
+                     The user part of the effective (last) URL that was fetched.
+                     (Added in 8.1.0)
+
+              `urle.password`
+                     The password part of the effective (last) URL that was
+                     fetched. (Added in 8.1.0)
+
+              `urle.options`
+                     The options part of the effective (last) URL that was
+                     fetched. (Added in 8.1.0)
+
+              `urle.host`
+                     The host part of the effective (last) URL that was fetched.
+                     (Added in 8.1.0)
+
+              `urle.port`
+                     The port number of the effective (last) URL that was
+                     fetched. If no port number was specified, but the URL
+                     scheme is known, that scheme's default port number is
+                     shown. (Added in 8.1.0)
+
+              `urle.path`
+                     The path part of the effective (last) URL that was fetched.
+                     (Added in 8.1.0)
+
+              `urle.query`
+                     The query part of the effective (last) URL that was
+                     fetched. (Added in 8.1.0)
+
+              `urle.fragment`
+                     The fragment part of the effective (last) URL that was
+                     fetched. (Added in 8.1.0)
+
+              `urle.zoneid`
+                     The zone id part of the effective (last) URL that was
+                     fetched. (Added in 8.1.0)
+
+              `urlnum`
+                     The URL index number of this transfer, 0-indexed. Unglobbed
+                     URLs share the same index number as the origin globbed URL.
+                     (Added in 7.75.0)
+
+              `url_effective`
+                     The URL that was fetched last. This is most meaningful if
+                     you have told curl to follow location: headers.
+
+
+              If --write-out is provided several times, the last set value is
+              used.
 
               Example:
                curl -w '%{response_code}\n' https://example.com
@@ -5973,8 +6007,8 @@ OPTIONS
        --xattr
               When saving output to a file, this option tells curl to store
               certain file metadata in extended file attributes. Currently, the
-              URL is stored in the xdg.origin.url attribute and, for HTTP, the
-              content type is stored in the mime_type attribute. If the file
+              URL is stored in the "xdg.origin.url" attribute and, for HTTP, the
+              content type is stored in the "mime_type" attribute. If the file
               system does not support extended attributes, a warning is issued.
 
               Providing --xattr multiple times has no extra effect.  Disable it
@@ -5987,32 +6021,32 @@ OPTIONS
 
 FILES
        ~/.curlrc
-              Default config file, see -K, --config for details.
+
+       Default config file, see -K, --config for details.
 
 ENVIRONMENT
        The environment variables can be specified in lower case or upper case.
-       The lower case version has precedence. http_proxy is an exception as it
+       The lower case version has precedence. "http_proxy" is an exception as it
        is only available in lower case.
 
        Using an environment variable to set the proxy has the same effect as
        using the -x, --proxy option.
 
-
-       http_proxy [protocol://]<host>[:port]
+       `http_proxy` [protocol://]<host>[:port]
               Sets the proxy server to use for HTTP.
 
-       HTTPS_PROXY [protocol://]<host>[:port]
+       `HTTPS_PROXY` [protocol://]<host>[:port]
               Sets the proxy server to use for HTTPS.
 
-       [url-protocol]_PROXY [protocol://]<host>[:port]
+       `[url-protocol]_PROXY` [protocol://]<host>[:port]
               Sets the proxy server to use for [url-protocol], where the
               protocol is a protocol that curl supports and as specified in a
               URL. FTP, FTPS, POP3, IMAP, SMTP, LDAP, etc.
 
-       ALL_PROXY [protocol://]<host>[:port]
+       `ALL_PROXY` [protocol://]<host>[:port]
               Sets the proxy server to use if no protocol-specific proxy is set.
 
-       NO_PROXY <comma-separated list of hosts/domains>
+       `NO_PROXY` <comma-separated list of hosts/domains>
               list of host names that should not go through any proxy. If set to
               an asterisk '*' only, it matches all hosts. Each name in this list
               is matched as either a domain name which contains the hostname, or
@@ -6020,11 +6054,16 @@ ENVIRONMENT
 
               This environment variable disables use of the proxy even when
               specified with the -x, --proxy option. That is
+
               NO_PROXY=direct.example.com curl -x http://proxy.example.com
-              http://direct.example.com accesses the target URL directly, and
+              http://direct.example.com
+
+              accesses the target URL directly, and
+
               NO_PROXY=direct.example.com curl -x http://proxy.example.com
-              http://somewhere.example.com accesses the target URL through the
-              proxy.
+              http://somewhere.example.com
+
+              accesses the target URL through the proxy.
 
               The list of host names can also be include numerical IP addresses,
               and IPv6 versions should then be given without enclosing brackets.
@@ -6035,23 +6074,24 @@ ENVIRONMENT
               "192.168.0.0/16" would match all addresses starting with
               "192.168".
 
-       APPDATA <dir>
+       `APPDATA` <dir>
               On Windows, this variable is used when trying to find the home
               directory. If the primary home variable are all unset.
 
-       COLUMNS <terminal width>
+       `COLUMNS` <terminal width>
               If set, the specified number of characters is used as the terminal
               width when the alternative progress-bar is shown. If not set, curl
               tries to figure it out using other ways.
 
-       CURL_CA_BUNDLE <file>
-              If set, it is used as the --cacert value.
+       `CURL_CA_BUNDLE` <file>
+              If set, it is used as the --cacert value. This environment
+              variable is ignored if Schannel is used as the TLS backend.
 
-       CURL_HOME <dir>
+       `CURL_HOME` <dir>
               If set, is the first variable curl checks when trying to find its
               home directory. If not set, it continues to check XDG_CONFIG_HOME
 
-       CURL_SSL_BACKEND <TLS backend>
+       `CURL_SSL_BACKEND` <TLS backend>
               If curl was built with support for "MultiSSL", meaning that it has
               built-in support for more than one TLS backend, this environment
               variable can be set to the case insensitive name of the particular
@@ -6061,39 +6101,42 @@ ENVIRONMENT
               SSL backend names (case-insensitive): bearssl, gnutls, mbedtls,
               openssl, rustls, schannel, secure-transport, wolfssl
 
-       HOME <dir>
+       `HOME` <dir>
               If set, this is used to find the home directory when that is
               needed. Like when looking for the default .curlrc. CURL_HOME and
               XDG_CONFIG_HOME have preference.
 
-       QLOGDIR <directory name>
+       `QLOGDIR` <directory name>
               If curl was built with HTTP/3 support, setting this environment
               variable to a local directory makes curl produce qlogs in that
               directory, using file names named after the destination connection
               id (in hex). Do note that these files can become rather large.
               Works with the ngtcp2 and quiche QUIC backends.
 
-       SHELL  Used on VMS when trying to detect if using a DCL or a unix shell.
+       `SHELL`
+              Used on VMS when trying to detect if using a DCL or a unix shell.
 
-       SSL_CERT_DIR <dir>
-              If set, it is used as the --capath value.
+       `SSL_CERT_DIR` <dir>
+              If set, it is used as the --capath value. This environment
+              variable is ignored if Schannel is used as the TLS backend.
 
-       SSL_CERT_FILE <path>
-              If set, it is used as the --cacert value.
+       `SSL_CERT_FILE` <path>
+              If set, it is used as the --cacert value. This environment
+              variable is ignored if Schannel is used as the TLS backend.
 
-       SSLKEYLOGFILE <file name>
+       `SSLKEYLOGFILE` <file name>
               If you set this environment variable to a file name, curl stores
               TLS secrets from its connections in that file when invoked to
               enable you to analyze the TLS traffic in real time using network
               analyzing tools such as Wireshark. This works with the following
               TLS backends: OpenSSL, libressl, BoringSSL, GnuTLS and wolfSSL.
 
-       USERPROFILE <dir>
+       `USERPROFILE` <dir>
               On Windows, this variable is used when trying to find the home
               directory. If the other, primary, variable are all unset. If set,
               curl uses the path "$USERPROFILE\Application Data".
 
-       XDG_CONFIG_HOME <dir>
+       `XDG_CONFIG_HOME` <dir>
               If CURL_HOME is not set, this variable is checked when looking for
               a default .curlrc file.
 
@@ -6199,8 +6242,8 @@ EXIT CODES
        23     Write error. Curl could not write data to a local filesystem or
               similar.
 
-       25     FTP could not STOR file. The server denied the STOR operation,
-              used for FTP uploading.
+       25     Failed starting the upload. For FTP, the server typically denied
+              the STOR command.
 
        26     Read error. Various reading problems.
 
@@ -6210,7 +6253,7 @@ EXIT CODES
               according to the conditions.
 
        30     FTP PORT failed. The PORT command failed. Not all FTP servers
-              support the PORT command, try doing a transfer using PASV instead!
+              support the PORT command, try doing a transfer using PASV instead.
 
        31     FTP could not use REST. The REST command failed. This command is
               used for resumed FTP transfers.
@@ -6348,7 +6391,7 @@ BUGS
        If you experience any problems with curl, submit an issue in the
        project's bug tracker on GitHub: https://github.com/curl/curl/issues
 
-AUTHORS / CONTRIBUTORS
+AUTHORS
        Daniel Stenberg is the main author, but the whole list of contributors is
        found in the separate THANKS file.
 
@@ -6356,5 +6399,5 @@ WWW
        https://curl.se
 
 SEE ALSO
-       ftp(1), wget(1)
+       ftp (1), wget (1)
 

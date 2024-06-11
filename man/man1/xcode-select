@@ -112,11 +112,12 @@ FILES
 
        /usr/bin/DeRez /usr/bin/GetFileInfo /usr/bin/ResMerger /usr/bin/Rez
        /usr/bin/SetFile /usr/bin/SplitForks /usr/bin/ar /usr/bin/as /usr/bin/asa
-       /usr/bin/bison /usr/bin/c89 /usr/bin/c99 /usr/bin/clang++ /usr/bin/clang
-       /usr/bin/clangd /usr/bin/cmpdylib /usr/bin/codesign_allocate /usr/bin/cpp
-       /usr/bin/ctags /usr/bin/ctf_insert /usr/bin/dsymutil /usr/bin/dwarfdump
-       /usr/bin/flex++ /usr/bin/flex /usr/bin/g++ /usr/bin/gatherheaderdoc
-       /usr/bin/gcc /usr/bin/gcov /usr/bin/git-receive-pack /usr/bin/git-shell
+       /usr/bin/bm4 /usr/bin/bison /usr/bin/c89 /usr/bin/c99 /usr/bin/clang++
+       /usr/bin/clang /usr/bin/clangd /usr/bin/cmpdylib
+       /usr/bin/codesign_allocate /usr/bin/cpp /usr/bin/ctags
+       /usr/bin/ctf_insert /usr/bin/dsymutil /usr/bin/dwarfdump /usr/bin/flex++
+       /usr/bin/flex /usr/bin/g++ /usr/bin/gatherheaderdoc /usr/bin/gcc
+       /usr/bin/gcov /usr/bin/git-receive-pack /usr/bin/git-shell
        /usr/bin/git-upload-archive /usr/bin/git-upload-pack /usr/bin/git
        /usr/bin/gm4 /usr/bin/gnumake /usr/bin/gperf /usr/bin/hdxml2manxml
        /usr/bin/headerdoc2html /usr/bin/indent /usr/bin/install_name_tool
