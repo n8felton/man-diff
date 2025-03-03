@@ -4,8 +4,9 @@ NAME
      networkQuality – Network quality testing tool
 
 SYNOPSIS
-     networkQuality [-bcdhksuv] [-B Bonjour name] [-C configuration URL]
-                    [-f protocol selection] [-I interface] [-r host] [-S port]
+     networkQuality [-bdhksuv] [-B Bonjour name] [-C configuration URL]
+                    [-c filename] [-f protocol selection] [-I interface]
+                    [-r host] [-S port]
 
 DESCRIPTION
      networkQuality allows for measuring the different aspects of Network
@@ -59,7 +60,9 @@ DESCRIPTION
               the certificate is self-signed and thus option -k needs to be used
               on the client-instance.
 
-     -c       Produce computer-readable output (JSON).
+     -c [filename]
+              Produce computer-readable output (JSON). filename is optional,
+              will default to STDOUT.
 
      -d       Do not run a download test (implies -s)
 

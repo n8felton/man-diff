@@ -1860,12 +1860,13 @@ VERBS
                                    created image, see SIZES.
 
 
-                           from    [--format format] [--source source]
+                           from    [--format format] source-path
+                                   destination-path
                                    Creates a disk image from source (e.g. disk3
                                    or disk image URL).
 
-                                   The disk image will be created at image-path.
-                                   Should be a writable path.
+                                   The disk image will be created at
+                                   destination-path. Should be a writable path.
 
                                    format
 
@@ -1886,7 +1887,7 @@ VERBS
 
                                          •   UDSB    - Sparse bundle
 
-                                   source should be the source for the disk
+                                   source-path should be the source for the disk
                                    image to be created from (e.g. disk3 /
                                    existing disk image).
 
@@ -2166,111 +2167,113 @@ APFS VOLUME ROLES
            •   Y - Enterprise (data)
 
 EXAMPLES
-     Erase a whole disk (device)
+     Erase a whole disk (device):
      diskutil eraseDisk JHFS+ Untitled disk3
 
-     Erase a volume (or format a partition or virtual disk)
+     Erase a volume (or format a partition or virtual disk):
      diskutil eraseVolume jhfs+ UntitledHFS /Volumes/SomeDisk
 
-     Erase and (re)-partition a disk (device) with three partitions
+     Erase and (re)-partition a disk (device) with three partitions:
      diskutil partitionDisk disk3 HFSX Foo1 10G JHFS+ Foo2 10G MS-DOS FOO3 0
 
-     Erase and format with a different volume file system
+     Erase and format with a different volume file system:
      diskutil eraseVolume ExFAT FOO disk3s2
 
-     Remove a partition from a partition map (results in free space)
+     Remove a partition from a partition map (results in free space):
      diskutil eraseVolume free free disk3s2
 
-     Add a new partition to a partition map (into free space)
+     Add a new partition to a partition map (into free space):
      diskutil addPartition disk3s2 ExFat FOO 0
      diskutil addPartition disk3s2 %Apple_HFS% %noformat% 2.5g
      diskutil addPartition disk3 ExFat FOO 50%
 
-     Convert a HFS disk to APFS
+     Convert a HFS disk to APFS:
      diskutil apfs convert disk3s2
 
-     Create a new APFS Container with three new APFS Volumes
+     Create a new APFS Container with three new APFS Volumes:
      diskutil apfs createContainer disk0s2
      diskutil apfs addVolume disk8 APFS MyVolume1
      diskutil apfs addVolume disk8 APFS MyVolume2 -passprompt
      diskutil apfs addVolume disk8 APFS MyVolume3 -quota 10g
      diskutil apfs list
 
-     Encrypt an APFS Volume (enable FileVault)
+     Encrypt an APFS Volume (enable FileVault):
      diskutil apfs encryptVolume disk8s1 -user disk
 
-     Lock or unlock an APFS Volume
+     Lock or unlock an APFS Volume:
      diskutil apfs list disk8
      diskutil apfs lockVolume disk8s1
      diskutil apfs unlockVolume disk8s1 (tries all users)
      diskutil apfs unlockVolume disk8s2 -user USERUUID (tries specific user)
 
-     Decrypt an APFS Volume (disable FileVault)
+     Decrypt an APFS Volume (disable FileVault):
      diskutil apfs listUsers disk8s1
      diskutil apfs decryptVolume disk8s1 -user USERUUID
 
-     Remove an APFS Volume from its APFS Container altogether
+     Remove an APFS Volume from its APFS Container altogether:
      diskutil apfs deleteVolume disk8s3
 
-     Resize an HFS volume and create a volume after it
+     Resize an HFS volume and create a volume after it:
      diskutil resizeVolume /Volumes/SomeDisk 50g MS-DOS DOS 0
 
-     Resize an HFS volume and leave all remaining space as unused
+     Resize an HFS volume and leave all remaining space as unused:
      diskutil resizeVolume /Volumes/SomeDisk 12g
 
-     Merge two partitions into a new partition
+     Merge two partitions into a new partition:
      diskutil mergePartitions JHFS+ not disk1s3 disk1s5
 
-     Split a partition into three new ones
+     Split a partition into three new ones:
      diskutil splitPartition /Volumes/SomeDisk JHFS+ vol1 12g MS-DOS VOL2 8g
      JHFS+ vol3 0
 
-     Create an AppleRAID
+     Create an AppleRAID:
      diskutil createRAID mirror MirroredVolume JHFS+ disk1 disk2
 
-     Destroy an AppleRAID
+     Destroy an AppleRAID:
      diskutil destroyRAID /Volumes/MirroredVolume
 
-     Repair a damaged AppleRAID
+     Repair a damaged AppleRAID:
      diskutil repairMirror /Volumes/MirroredVolume disk3
 
-     Convert volume into an AppleRAID volume
+     Convert volume into an AppleRAID volume:
      diskutil enableRAID mirror /Volumes/ExistingVolume
 
-     Erase a partition, shrink, associate a pre-macOS-13.0 Recovery Partition
+     Erase a partition, shrink, associate a pre-macOS-13.0 Recovery Partition:
      diskutil splitPartition disk8s2 JHFS+ MacHD R %Apple_Boot% %noformat%
      %recovery%
 
-     Partition a disk with the MBR partitioning scheme (e.g. for a camera)
+     Partition a disk with the MBR partitioning scheme (e.g. for a camera):
      diskutil partitionDisk disk3 MBR MS-DOS CAM1 0
 
-     Partition a disk with the (deprecated) APM partitioning scheme
+     Partition a disk with the (deprecated) APM partitioning scheme:
      diskutil partitionDisk disk3 APM HFS+ vol1 15% Journaled\ HFS+ vol2 R
      Journaled\ HFS+ vol3 25% Free\ Space volX 10g
 
-     Attach a 100MiB RAM disk image
-     diskutil image attach --mountPolicy=noMount ram://100MiB
+     Attach a 100MiB RAM disk image:
+     diskutil image attach ram://100MiB
 
-     Attach a read-only disk image at some specified mount point
+     Attach a read-only disk image at some specified mount point:
      diskutil image attach --readOnly --mountPoint /tmp/myMountPoint
      /tmp/myImage.dmg
 
-     Creating a blank 100MiB disk image with UDSB format
-     diskutil image create -s 100MiB -f UDSB /tmp/myImage.dmg
+     Create a blank 16GB sparse bundle disk image with an APFS volume named
+     "Untitled":
+     diskutil image create blank -s 16g /tmp/myImage.sparsebundle
 
-     Creating a blank 100MiB disk image with APFS volume named MyVolume
-     diskutil image create -s 100MiB --volumeName MyVolume /tmp/myImage.dmg
+     Create a blank 100MiB raw disk image with an APFS volume named "MyVolume":
+     diskutil image create blank -s 100MiB --volumeName MyVolume
+     /tmp/myImage.dmg
 
-     Creating a disk image from an existing disk
-     diskutil image create from --source disk3 /tmp/myImage.dmg
+     Create a disk image with a ULFO format from an existing disk:
+     diskutil image create from disk3 /tmp/myImage.dmg
 
-     Resizing a disk image:
+     Resize a disk image:
      diskutil image resize --size 100G /tmp/my.dmg
 
      Resize to minimal size:
      diskutil image resize --size min /tmp/my.dmg
 
-     Print resize limits in plist format
+     Print resize limits in plist format:
      diskutil image resize --plist /tmp/my.dmg
 
 ERRORS
