@@ -6,6 +6,7 @@ NAME
 SYNOPSIS
      spctl --assess [-t type] [-] file ...
      spctl --status
+     spctl --global-enable
      spctl --global-disable | --disable-status
 
 DESCRIPTION
@@ -19,6 +20,11 @@ DESCRIPTION
 
      -a, --assess
               Requests that spctl perform an assessment on the files given.
+
+     --global-enable
+              Enable the assessment subsystem.  Operations that are denied by
+              system policy will fail; assessment APIs report the truth.
+              Requires root access.
 
      --global-disable
               Reveal the option to allow applications downloaded from anywhere
@@ -83,11 +89,6 @@ DEPRECATED OPTIONS
      --enable
               Enable rule(s) in the assessment rule database, counteracting
               earlier disabling.
-
-     --global-enable
-              Enable the assessment subsystem.  Operations that are denied by
-              system policy will fail; assessment APIs report the truth.
-              Requires root access.
 
      --remove
               Remove rule(s) from the assessment rule database.

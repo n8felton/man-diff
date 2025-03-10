@@ -58,7 +58,7 @@ DESCRIPTION
                                                            enabled
      signing_required        + + -          no             Turn on smb client
                                                            signing
-     signing_alg_map         + + -          no             Bitmap of SMB 3.1.1
+     signing_alg_map         + + -          3              Bitmap of SMB 3.1.1
                                                            signing algorithms
                                                            that are enabled
      signing_req_vers        + + -          6              Bitmap of SMB
@@ -109,7 +109,7 @@ DESCRIPTION
      connect_to_sharedisk    + - -          yes            Allow connection to a
                                                            server in disk share
                                                            mode
-     comp_algorithms_map     + + -          0xf            Bitmap of compression
+     comp_algorithms_map     + + -          0              Bitmap of compression
                                                            algorithms that are
                                                            enabled
      comp_chaining_disable   + + -          no             Disable chained

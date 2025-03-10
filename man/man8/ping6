@@ -268,7 +268,7 @@ EXAMPLES
            ping6 -a agl dst.foo.com
 
 SEE ALSO
-     netstat(1), icmp6(4), inet6(4), ip6(4), ifconfig(8), ping(8), routed(8),
+     netstat(1), icmp6(4), inet6(4), ip6(4), ifconfig(8), ping(8),
      traceroute(8), traceroute6(8)
 
      A. Conta and S. Deering, Internet Control Message Protocol (ICMPv6) for the

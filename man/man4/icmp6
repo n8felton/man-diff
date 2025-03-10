@@ -66,7 +66,7 @@ DESCRIPTION
            0    noroute-unr     unreach     No route to destination
            1    admin-unr       unreach     Administratively prohibited
            2    beyond-unr      unreach     Beyond scope of source address
-           2    notnbr-unr      unreach     Not a neighbor (obselete)
+           2    notnbr-unr      unreach     Not a neighbor (obsolete)
            3    addr-unr        unreach     Address unreachable
            4    port-unr        unreach     Port unreachable
            0    transit         timex       Time exceeded in transit
@@ -156,7 +156,7 @@ DESCRIPTION
 
      This can only be used to send ICMPv6 echo requests to gauge the quality of
      the connectivity to a host, to receive destination unreachable message for
-     path MTU discovery, or to receveive time exceeded message for traceroute.
+     path MTU discovery, or to receive time exceeded message for traceroute.
 
      A socket opened with superuser privileges can send any kind of ICMPv6
      message and can also use the ip6(4) options that require superuser

@@ -50,7 +50,7 @@ DESCRIPTION
      possible attacks, stf interface filters out the following packets.  Note
      that the checks are no way complete:
 
-     •   Packets with IPv4 unspecified addrss as outer IPv4 source/destination
+     •   Packets with IPv4 unspecified address as outer IPv4 source/destination
          (0.0.0.0/8)
 
      •   Packets with loopback address as outer IPv4 source/destination
@@ -70,7 +70,7 @@ DESCRIPTION
          address must meet the IPv4 topology on the routing table.  Ingress
          filter can be turned off by IFF_LINK2 bit.
 
-     •   The same set of rules are appplied against the IPv4 address embedded
+     •   The same set of rules are applied against the IPv4 address embedded
          into inner IPv6 address, if the IPv6 address matches 6to4 prefix.
 
      It is recommended to filter/audit incoming IPv4 packet with IP protocol

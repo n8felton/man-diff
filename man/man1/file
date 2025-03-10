@@ -11,7 +11,7 @@ SYNOPSIS
      file [--help]
 
 DESCRIPTION
-     This manual page documents version 5.04 of the file command.
+     This manual page documents version 5.41 of the file command.
 
      file tests each argument in an attempt to classify it.  There are three
      sets of tests, performed in this order: filesystem tests, magic tests, and

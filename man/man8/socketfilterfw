@@ -8,8 +8,8 @@ SYNOPSIS
                     [--getblockall] [--setblockall on | off] [--listapps]
                     [--getappblocked path] [--blockapp path] [--unblockapp path]
                     [--add path] [--remove path] [--getallowsigned]
-                    [--setallowsigned] [--setallowsignedapp] [--getstealthmode]
-                    [--setstealthmode on | off]
+                    [--setallowsigned on | off] [--setallowsignedapp on | off]
+                    [--getstealthmode] [--setstealthmode on | off]
 
 DESCRIPTION
      socketfilterfw is a daemon that gets launched on demand when the
@@ -56,11 +56,11 @@ OPTIONS
              Show whether built-in and downloaded signed applications are to
              automatically receive incoming connections.
 
-     --setallowsigned
+     --setallowsigned on | off
              Set whether built-in signed applications are to automatically
              receive incoming connections or not.
 
-     --setallowsignedapp
+     --setallowsignedapp on | off
              Set whether downloaded signed applications are to automatically
              receive incoming connections or not.
 

@@ -20,11 +20,13 @@ DESCRIPTION
 SUBCOMMANDS
      The subcommands are as follows:
 
-     update  Performs an update of XProtect assets.
+     update [--prerelease]
+             Performs an update of XProtect assets. Using --prerelease will
+             attempt to use a prerelease update, if available.
 
 
      check [--json]
-             Prints the currently online available update version.
+             Prints the currently online available update version in iCloud.
 
 
      version [--json]

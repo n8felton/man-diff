@@ -17,5 +17,5 @@ DESCRIPTION
      file.
 
 FILES
-     /System/Library/LaunchAgents/com.apple.filesystems.doubleagentd.plist
+     /System/Library/LaunchDaemons/com.apple.doubleagentd.plist
 

@@ -24,6 +24,22 @@ DESCRIPTION
 
            sudo ln -fs crypto/apple.conf /etc/ssh/crypto.conf
 
+HISTORY
+     /etc/ssh/crypto.conf, /etc/ssh/crypto/apple.conf, and
+     /etc/ssh/crypto/fips.conf appeared in macOS 15 Sequoia.
+
+CAVEATS
+     When upgrading from a previous version of macOS, the OpenSSH configuration
+     directory /etc/ssh is preserved.  Thus, when upgrading from versions prior
+     to macOS 15 Sequoia, the files mentioned in this manual page may not be
+     present.  To reset the OpenSSH configuration to macOS defaults, run the
+     following command:
+
+           sudo /usr/libexec/reset-ssh-configuration
+
+     WARNING: The above command will discard the existing configuration with the
+     exception of host keys.
+
 SEE ALSO
      ssh(1), sshd(8)
 
