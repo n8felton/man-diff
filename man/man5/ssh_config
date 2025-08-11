@@ -1446,7 +1446,7 @@ FILES
              This file must be world-readable.
 
 SEE ALSO
-     ssh(1)
+     apple_ssh_and_fips(7), ssh(1)
 
 AUTHORS
      OpenSSH is a derivative of the original and free ssh 1.2.12 release by Tatu

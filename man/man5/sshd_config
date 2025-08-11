@@ -1375,7 +1375,7 @@ FILES
              that it be world-readable.
 
 SEE ALSO
-     sftp-server(8), sshd(8)
+     apple_ssh_and_filevault(7), apple_ssh_and_fips(7), sftp-server(8), sshd(8)
 
 AUTHORS
      OpenSSH is a derivative of the original and free ssh 1.2.12 release by Tatu
