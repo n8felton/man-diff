@@ -1,0 +1,12 @@
+diagnosticspushd(8)          System Manager's Manual         diagnosticspushd(8)
+
+NAME
+     diagnosticspushd – A background daemon for Diagnostics push notifications.
+
+DESCRIPTION
+     diagnosticspushd manages push notifications for Apple Support diagnostic
+     flows.
+
+     There are no configuration options for this service. Users should not run
+     diagnosticspushd manually.
+
