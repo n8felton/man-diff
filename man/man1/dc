@@ -215,8 +215,9 @@ STDOUT
 
        Note: Unlike other dc(1) implementations, this dc(1) will issue a fatal
        error (see the EXIT STATUS section) if it cannot write to stdout, so if
-       stdout is closed, as in dc >&-, it will quit with an error.  This is done
-       so that dc(1) can report problems when stdout is redirected to a file.
+       stdout is closed, as in dc  >&-, it will quit with an error.  This is
+       done so that dc(1) can report problems when stdout is redirected to a
+       file.
 
        If there are scripts that depend on the behavior of other dc(1)
        implementations, it is recommended that those scripts be changed to
@@ -227,7 +228,7 @@ STDERR
 
        Note: Unlike other dc(1) implementations, this dc(1) will issue a fatal
        error (see the EXIT STATUS section) if it cannot write to stderr, so if
-       stderr is closed, as in dc 2>&-, it will quit with an error.  This is
+       stderr is closed, as in dc  2>&-, it will quit with an error.  This is
        done so that dc(1) can exit with an error code when stderr is redirected
        to a file.
 
@@ -271,9 +272,9 @@ SYNTAX
        is guaranteed to produce the same sequence of pseudo-random numbers that
        were generated after the value of seed was first queried.
 
-       Multiple values assigned to seed can produce the same sequence of pseudo-
-       random numbers.  Likewise, when a value is assigned to seed, it is not
-       guaranteed that querying seed immediately after will return the same
+       Multiple values assigned to seed can produce the same sequence of
+       pseudo-random numbers.  Likewise, when a value is assigned to seed, it is
+       not guaranteed that querying seed immediately after will return the same
        value.  In addition, the value of seed will change after any call to the
        ’ command or the “ command that does not get receive a value of 0 or 1.
        The maximum integer returned by the ’ command can be queried with the W
@@ -532,8 +533,8 @@ COMMANDS
               non-zero, a 1 is pushed onto the stack.  If either of them is
               zero, or both of them are, then a 0 is pushed onto the stack.
 
-              This is like the && operator in bc(1), and it is not a short-
-              circuit operator.
+              This is like the && operator in bc(1), and it is not a
+              short-circuit operator.
 
               This is a non-portable extension.
 
@@ -541,8 +542,8 @@ COMMANDS
               of them is non-zero, a 1 is pushed onto the stack.  If both of
               them are zero, then a 0 is pushed onto the stack.
 
-              This is like the || operator in bc(1), and it is not a short-
-              circuit operator.
+              This is like the || operator in bc(1), and it is not a
+              short-circuit operator.
 
               This is a non-portable extension.
 
@@ -633,9 +634,9 @@ COMMANDS
               ignored.
 
        j      Pops the value off of the top of the stack and uses it to set
-              seed.  The meaning of seed is dependent on the current pseudo-
-              random number generator but is guaranteed to not change except for
-              new major versions.
+              seed.  The meaning of seed is dependent on the current
+              pseudo-random number generator but is guaranteed to not change
+              except for new major versions.
 
               The scale and sign of the value may be significant.
 
@@ -938,15 +939,15 @@ REGISTERS
        Unlike most other dc(1) implentations, this dc(1) provides nearly
        unlimited amounts of registers, if extended register mode is enabled.
 
-       If extended register mode is enabled (-x or --extended-register command-
-       line arguments are given), then normal single character registers are
-       used unless the character immediately following a command that needs a
-       register name is a space (according to isspace()) and not a newline
+       If extended register mode is enabled (-x or --extended-register
+       command-line arguments are given), then normal single character registers
+       are used unless the character immediately following a command that needs
+       a register name is a space (according to isspace()) and not a newline
        (`\n').
 
-       In that case, the register name is found according to the regex [a-z][a-
-       z0-9_]* (like bc(1) identifiers), and it is a parse error if the next
-       non-space characters do not match that regex.
+       In that case, the register name is found according to the regex
+       [a-z][a-z0-9_]* (like bc(1) identifiers), and it is a parse error if the
+       next non-space characters do not match that regex.
 
 RESET
        When dc(1) encounters an error or a signal that it has a non-default
@@ -1115,8 +1116,8 @@ ENVIRONMENT VARIABLES
               options.
 
        DC_EXPR_EXIT
-              If any expressions or expression files are given on the command-
-              line with -e, --expression, -f, or --file, then if this
+              If any expressions or expression files are given on the
+              command-line with -e, --expression, -f, or --file, then if this
               environment variable exists and contains an integer, a non-zero
               value makes dc(1) exit after executing the expressions and
               expression files, and a zero value makes dc(1) not exit.
@@ -1246,8 +1247,8 @@ TTY MODE
        and --no-read-prompt options must also not be used.
 
        However, if DC_PROMPT does not exist, the prompt can be enabled or
-       disabled with the DC_TTY_MODE environment variable, the -P and --no-
-       prompt options, and the -R and --no-read-prompt options.  See the
+       disabled with the DC_TTY_MODE environment variable, the -P and
+       --no-prompt options, and the -R and --no-read-prompt options.  See the
        ENVIRONMENT VARIABLES and OPTIONS sections for more details.
 
 SIGNAL HANDLING
@@ -1310,5 +1311,5 @@ BUGS
        None are known.  Report bugs at https://git.gavinhoward.com/gavin/bc .
 
 AUTHOR
-       Gavin D.  Howard <gavin@gavinhoward.com> and contributors.
+       Gavin D. Howard <gavin@gavinhoward.com> and contributors.
 

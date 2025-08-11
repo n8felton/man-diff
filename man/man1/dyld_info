@@ -10,7 +10,7 @@ SYNOPSIS
                [-opcodes] [-uuid] [-disassemble]
                [-section segment-name section-name] [-all_sections]
                [-section_bytes segment-name section-name] [-all_sections_bytes]
-               [-validate_only] file(s)
+               [-validate_only] [-no_validate] file(s)
 
 DESCRIPTION
      The dyld_info tool will display information that dyld uses from binaries.
@@ -92,6 +92,9 @@ DESCRIPTION
      -validate_only
              Display nothing if binary is valid, or information about what parts
              are malformed.
+
+     -no_validate
+             Skip validation before inspecting binary.
 
      -all_dir directory
              Will start at specified directory, recursively scan, and run

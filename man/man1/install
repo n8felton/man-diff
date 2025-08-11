@@ -61,10 +61,6 @@ DESCRIPTION
 
                    none    No hash.  This is the default.
 
-                   md5     The MD5 cryptographic message digest.
-
-                   rmd160  The RMD-160 cryptographic message digest.
-
                    sha1    The SHA-1 cryptographic message digest.
 
                    sha256  The 256-bits SHA-2 cryptographic message digest of
@@ -100,11 +96,14 @@ DESCRIPTION
              file does not already exist or is different, then preserve the
              access and modification times of the source file.
 
-     -S      Safe copy.  Normally, install unlinks an existing target before
-             installing the new file.  With the -S flag a temporary file is used
-             and then renamed to be the target.  The reason this is safer is
-             that if the copy or rename fails, the existing target is left
-             untouched.
+     -S      Flush each file to disk after copying.  This has a non-negligible
+             impact on performance, but reduces the risk of being left with a
+             partial file if the system crashes or loses power shortly after
+             install runs.
+
+             Historically, -S also enabled the use of temporary files to ensure
+             atomicity when replacing an existing target.  Temporary files are
+             no longer optional.
 
      -s      install exec's the command strip(1) to strip binaries so that
              install can be portable over a large number of systems and binary
@@ -139,10 +138,8 @@ ENVIRONMENT
      specification of the -s option.
 
 FILES
-     INS@XXXXXX  If either -S option is specified, or the -C or -p option is
-                 used in conjunction with the -s option, temporary files named
-                 INS@XXXXXX, where XXXXXX is decided by mkstemp(3), are created
-                 in the target directory.
+     INS@XXXXXX  Temporary files named INS@XXXXXX, where XXXXXX is decided by
+                 mkstemp(3), are created in the target directory.
 
 EXIT STATUS
      The install utility exits 0 on success, and >0 if an error occurs.
@@ -152,8 +149,8 @@ COMPATIBILITY
      copy in FreeBSD 4.4.
 
 SEE ALSO
-     chflags(1), chgrp(1), chmod(1), cp(1), mv(1), strip(1), mmap(2),
-     getgrnam(3), getpwnam(3), chown(8)
+     chflags(1), chgrp(1), chmod(1), cp(1), mv(1), strip(1), getgrnam(3),
+     getpwnam(3), chown(8)
 
 HISTORY
      The install utility appeared in 4.2BSD.

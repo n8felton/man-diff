@@ -229,7 +229,8 @@ DESCRIPTION
              -O option is specified, the ctl_cmd argument is interpreted and
              passed to the master process.  Valid commands are: “check” (check
              that the master process is running), “forward” (request forwardings
-             without command execution), “cancel” (cancel forwardings), “exit”
+             without command execution), “cancel” (cancel forwardings), “proxy”
+             (connect to a running multiplexing master in proxy mode), “exit”
              (request the master to exit), and “stop” (request the master to
              stop accepting further multiplexing requests).
 

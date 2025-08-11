@@ -153,7 +153,25 @@ DESCRIPTION
      RTM_GET, and RTM_CHANGE.  As such, only the super-user may modify the
      routing tables.
 
+     The monitor command accepts optional modifiers to display only the routing
+     messages that match the modifiers.
+
+     The optional modifier -ifindex takes an interface index or an interface
+     name to limit the display of routing messagges for that interface.
+
+     Optional modifiers of the monitor command may be used to select messages
+     with some specific routing flags like: -blackhole -cloning -gateway -host
+     -llinfo -local -reject -router -static -wascloned.
+
+     And the monitor command also may used to print messages for a given type
+     like: -add -delete -newmaddr.
+
+     The modifier may excludes message that match the modifier by adding the
+     prefix no to the modifier name.
+
 DIAGNOSTICS
+     The optional modifiers may also be used to select
+
      add [host | network ] %s: gateway %s flags %x  The specified route is being
      added to the tables.  The values printed are from the routing table entry
      supplied in the ioctl(2) call.  If the gateway address used was not the

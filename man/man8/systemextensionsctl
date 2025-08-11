@@ -32,6 +32,10 @@ DESCRIPTION
              activated waiting for user
                      Waiting for user approval via System Settings
 
+             activated disabled
+                     Available but currently disabled by the user, can be
+                     enabled using System Settings
+
              terminated waiting for uninstall on reboot
                      Will be removed at the next computer restart
 

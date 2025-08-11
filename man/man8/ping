@@ -8,12 +8,13 @@ SYNOPSIS
           [-g sweepminsize] [-h sweepincrsize] [-i wait] [-k trafficclass]
           [-K netservicetype] [-l preload] [-M mask | time] [-m ttl] [-P policy]
           [-p pattern] [-S src_addr] [-s packetsize] [-t timeout] [-W waittime]
-          [-z tos] [--apple-connect] [--apple-time] host
+          [-z tos] [--apple-connect] [--apple-time] [--apple-print-id]
+          [--apple-print-req] host
      ping [-AaDdfLnoQqRrv] [-b boundif] [-c count] [-I iface] [-i wait]
           [-k trafficclass] [-K netservicetype] [-l preload] [-M mask | time]
           [-m ttl] [-P policy] [-p pattern] [-S src_addr] [-s packetsize]
           [-T ttl] [-t timeout] [-W waittime] [-z tos] [--apple-connect]
-          [--apple-time] mcast-group
+          [--apple-time] [--apple-print-id] [--apple-print-req] mcast-group
 
 DESCRIPTION
      The ping utility uses the ICMP protocol's mandatory ECHO_REQUEST datagram
@@ -182,6 +183,12 @@ DESCRIPTION
      --apple-time
              Prints the time a packet was received.  This option is an Apple
              addition.
+
+     --apple-print-id
+             Prints the ICMP echo ID.  This option is an Apple addition.
+
+     --apple-print-req
+             Prints the ICMP echo request.  This option is an Apple addition.
 
      When using ping for fault isolation, it should first be run on the local
      host, to verify that the local network interface is up and running.  Then,

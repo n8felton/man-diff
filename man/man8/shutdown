@@ -4,7 +4,8 @@ NAME
      shutdown – close down the system at a given time
 
 SYNOPSIS
-     shutdown [-] [-h | -p | -r | -s | -k] [-o [-n]] time [warning-message ...]
+     shutdown [-] [-h | -p | -r | -s | -k] [-o [-n]] [-q] time
+              [warning-message ...]
 
 DESCRIPTION
      The shutdown utility provides an automated shutdown procedure for super-
@@ -32,6 +33,10 @@ DESCRIPTION
      -n      If the -o option is specified, prevent the file system cache from
              being flushed by passing -n to halt(8) or reboot(8).  The use of
              this option is discouraged as it can result in data loss.
+
+     -q      Shut down quietly.  Suppress the warning message to all logged in
+             users about system shutdown.  It is an error to supply a
+             warning-message when warnings are suppressed.
 
      time    Time is the time at which shutdown will bring the system down and
              may be the case-insensitive word now (indicating an immediate

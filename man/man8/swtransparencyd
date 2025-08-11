@@ -5,9 +5,11 @@ NAME
 
 DESCRIPTION
      swtransparencyd swtransparencyd is a system daemon that verifies software
-     transparency information for requesting clients.  It is not intended to be
-     invoked directly.
+     transparency information for Apple Inteligence and other clients.
+
+     swtransparencyd is not intended to be invoked directly, but launchd though
+     launchd.
 
 SEE ALSO
-     launchd(8) launchd.conf(5)
+     transparencyd(8) launchd(8) launchd.conf(5)
 

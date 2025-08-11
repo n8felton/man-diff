@@ -4,23 +4,27 @@ NAME
      openrsync – synchronise local and remote files
 
 SYNOPSIS
-     openrsync [-0468BCDEFHILOPRSTWVabcdghklnopqrtuvxy] [-e program] [-f filter]
-               [--address=sourceaddr] [--append] [--backup-dir=directory]
-               [--bwlimit=limit] [--cache | --no-cache] [--checksum-seed=NUM]
-               [--compare-dest=directory] [--contimeout=seconds]
+     openrsync [-0468BCDEFHILOPRSTWVabcdefghiklmnopqrtuvxyz] [-e program]
+               [-f filter] [--address=sourceaddr] [--append]
+               [--backup-dir=directory] [--bwlimit=limit] [--cache | --no-cache]
+               [--checksum-seed=NUM] [--chmod=MODE] [--compare-dest=directory]
+               [--compress-level=NUM] [--contimeout=seconds]
                [--copy-dest=directory] [--copy-unsafe-links] [--del]
                [--delay-updates] [--delete-before] [--delete-during]
                [--delete-delay] [--delete-after] [--delete-excluded]
-               [--exclude pattern] [--exclude-from=file] [--files-from=filespec]
-               [--force] [--ignore-errors] [--ignore-existing]
-               [--ignore-non-existing] [--include pattern] [--include-from=file]
-               [--inplace] [--keep-dirlinks] [--link-dest=directory]
-               [--max-size=size] [--min-size=size] [--modify-window=sec]
-               [--no-motd] [--numeric-ids] [--partial] [--password-file=pwfile]
-               [--port=service] [--progress] [--read-batch=file]
-               [--remove-source-files] [--rsync-path=program] [--safe-links]
-               [--size-only] [--sockopts=sockopts] [--specials]
-               [--suffix=suffix] [--super] [--timeout=seconds]
+               [--exclude pattern] [--exclude-from=file]
+               [---extended-attributes] [--files-from=filespec] [--force]
+               [--ignore-errors] [--ignore-existing] [--ignore-non-existing]
+               [--include pattern] [--include-from=file] [--inplace]
+               [--keep-dirlinks] [--link-dest=directory] [--list-only]
+               [--max-delete=MAX] [--max-size=size] [--min-size=size]
+               [--modify-window=sec] [--no-implied-dirs] [--no-motd]
+               [--numeric-ids] [--partial] [--partial-dir=DIR]
+               [--password-file=pwfile] [--port=service] [--progress=VER]
+               [--protocol] [--read-batch=file] [--remove-source-files]
+               [--rsync-path=program] [--safe-links] [--size-only]
+               [--sockopts=sockopts] [--specials] [--stats] [--suffix=suffix]
+               [--super] [--timeout=seconds]
                [--only-write-batch=file | --write-batch=file] source ...
                directory
 
@@ -42,6 +46,10 @@ DESCRIPTION
              Use IPv6 when connecting to a remote host, or binding to a local
              address.  As with the -4 option, openrsync will pass -6 to the
              --rsh program if it is named “ssh”.
+
+     -8, --8-bit-output
+             Do not escape high-bit characters in the output (which is otherwise
+             the default).
 
      -a, --archive
              Shorthand for -Dgloprt.
@@ -109,6 +117,17 @@ DESCRIPTION
              checksums.  By default, NUM is randomly generated, but if set to
              zero directs openrsync to use time(3) as the checksum seed.
 
+     --chmod=MODE
+             Modify the permissions on files that are transferred, overriding
+             the original source permissions.  Only has an effect if --perms is
+             specified as well.  The MODE string can be a comma separated list
+             of literal (755) or relative (g+w) permissions.
+
+             openrsync also supports two additional extensions to relative
+             permissions, adding a ‘D’ or ‘F’ infront of the relative
+             permissions will apply the changes to only directories or files
+             respectively.  For example: -chmod=Dg+w,Fo-w
+
      --compare-dest=directory
              Use directory as an alternate base directory to compare files
              against on the destination machine.  If file in directory is found
@@ -116,6 +135,13 @@ DESCRIPTION
              transferred.  Multiple --compare-dest directories may be provided.
              If directory is a relative path, it is relative to the destination
              directory.
+
+     -z, --compress
+             Compress file data during transfer to reduce the amount of data
+             transferred.
+
+     --compress-level=NUM
+             Set the compression level used by --compress.
 
      --contimeout=seconds
              Set the connection timeout in seconds.  Exit if no connection
@@ -203,11 +229,22 @@ DESCRIPTION
              options, supplied --exclude patterns will not prevent a file from
              being deleted.
 
+     -d, --dirs
+             Copies directories, which are normally skipped unless --recursive
+             is specified.  Directory contents are not copied, unless the path
+             specified includes a trailing slash (“dir/”), or is the literal
+             “.”.
+
      --exclude pattern
              Exclude files matching pattern.
 
      --exclude-from=file
              Load patterns and rules from file.
+
+     ---extended-attributes
+             Apple specific option to copy extended attributes, resource forks,
+             and ACLs.  Requires at least Mac OS X 10.4 or suitably patched
+             rsync.
 
      -E, --executability
              Preserve the executability of regular files (i.e., a file is
@@ -327,6 +364,14 @@ DESCRIPTION
              Multiple --compare-dest directories may be provided.  If directory
              is a relative path, it is relative to the destination directory.
 
+     --list-only
+             Instead of transferring files, only list them.  This option is
+             implied if there is only a single source argument and no
+             destination argument.
+
+     --max-delete MAX
+             Once MAX files have been deleted, do not delete any more files.
+
      --max-size size
              Don't transfer any file that is larger than size bytes.
              Alternatively size may instead use a multiplier (such as 0B, 100B,
@@ -375,6 +420,11 @@ DESCRIPTION
              interrupted, which opens up the possibility for them to be easily
              resumed later.
 
+     --partial-dir=DIR
+             Store all partially transferred files in DIR to allow an
+             interrupted transfer to resume without re-transferring files.
+             Implies -partial.
+
      --password-file=pwfile
              Define a file to read the password from when connecting to an rsync
              daemon.  The password should be written on the first line of the
@@ -387,11 +437,22 @@ DESCRIPTION
              as a decimal integer or as a name to be looked up in the
              services(5) database.  The default is “rsync”.
 
+     -m, --prune-empty-dirs
+             Prune empty directories from the file list on the receiver side.
+             Empty directories may be excluded from pruning with an exclude or
+             protect filter rule.  A directory wich only contains other empty,
+             non-excluded directories, is also considered empty.
+
      -q, --quiet
              Suppress all non-error related informational messages.
 
      --progress
              Periodically report file transfer progress.
+
+     --protocol=VER
+             Force openrsync to operate using the specified protocol version.
+             Normally the protocol version is negotiated automatically, but an
+             older protocol version can be forced with this flag.
 
      -r, --recursive
              If source designates a directory, synchronise the directory and the
@@ -419,6 +480,14 @@ DESCRIPTION
      -R, --relative
              Normally, pathnames on the commandline omit the directory
              components.  This option will include the dir components.
+
+     --no-implied-dirs
+             Changes the default behavior of --relative such that implied
+             directories do not have their attributes modified, or are created
+             with default attributes, rather than the source attributes, if they
+             do not exist.  This allows the implied directories to differ,
+             including being a symlink on one side and a real directory on the
+             other.
 
      --rsync-path=program
              Run program on the remote host instead of the default rsync.
@@ -451,6 +520,11 @@ DESCRIPTION
 
      --specials
              Also transfer fifo and unix domain socket files.
+
+     --stats
+             Print verbose statistics about the transfer at the end of the run.
+             Provides details about how much data transfer was saved by
+             openrsync.
 
      --suffix suffix
              Sets the suffix to be appended to filenames when creating backups
@@ -545,7 +619,7 @@ DESCRIPTION
      off to an external program for handling.
 
      Daemon options that are shared with the non-daemon mode of openrsync behave
-     as described above.  Options specified to daemon mode are as follows:
+     as described above.  Options specific to daemon mode are as follows:
 
      --config=configfile
              Load daemon configuration from the named configfile instead of the
@@ -740,8 +814,8 @@ SEE ALSO
      ssh(1), rsync(5), rsyncd(5)
 
 STANDARDS
-     openrsync is compatible with rsync protocol version 27 as supported by the
-     samba.org implementation of rsync.
+     openrsync is compatible with rsync protocol versions 27 - 29 as supported
+     by the samba.org implementation of rsync.
 
 HISTORY
      The openrsync utility has been available since OpenBSD 6.5.

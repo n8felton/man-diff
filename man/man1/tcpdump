@@ -431,6 +431,10 @@ OPTIONS
        --number
               Print an optional packet number at the beginning of the line.
 
+              Using the option twice prints the packet number from the beginning
+              of file, also counting packets that have been filtered-out.  This
+              requires the -r or -V options. This is an Apple addition.
+
        -O
        --no-optimize
               Do not run the packet-matching code optimizer.  This is useful

@@ -71,6 +71,14 @@ OUTPUT
              Counts of the operations calls made by the client within the
              compound procedure.
 
+         Callback RPC Counts
+             Counts of the callback RPC calls made to each of the NFSv4 protocol
+             procedures.
+
+         Callback Operations Counts
+             Counts of the callback operations calls made by the client within
+             the callback compound procedure.
+
      Common Client Information:
          Common statistics for NFS file system mounts.
 

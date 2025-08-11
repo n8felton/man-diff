@@ -309,12 +309,14 @@ DESCRIPTION
 
      -t ecdsa | ecdsa-sk | ed25519 | ed25519-sk | rsa
              Specifies the type of key to create.  The possible values are
-             “ecdsa”, “ecdsa-sk”, “ed25519”, “ed25519-sk”, or “rsa”.
+             “ecdsa”, “ecdsa-sk”, “ed25519 (the default),” “ed25519-sk”, or
+             “rsa”.
 
              This flag may also be used to specify the desired signature type
              when signing certificates using an RSA CA key.  The available RSA
              signature variants are “ssh-rsa” (SHA1 signatures, not
-             recommended), “rsa-sha2-256”, and “rsa-sha2-512” (the default).
+             recommended), “rsa-sha2-256”, and “rsa-sha2-512” (the default for
+             RSA keys).
 
      -U      When used in combination with -s or -Y sign, this option indicates
              that a CA key resides in a ssh-agent(1).  See the CERTIFICATES

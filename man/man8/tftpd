@@ -4,7 +4,7 @@ NAME
      tftpd – Internet Trivial File Transfer Protocol server
 
 SYNOPSIS
-     tftpd [-cdCilnow] [-F strftime-format] [-s directory] [-u user] [-U umask]
+     tftpd [-CcdilnoSw] [-F strftime-format] [-s directory] [-U umask] [-u user]
            [directory ...]
 
 DESCRIPTION
@@ -20,9 +20,10 @@ DESCRIPTION
      system.  Due to the lack of authentication information, tftpd will allow
      only publicly readable files to be accessed.  Files containing the string
      “/../” or starting with “../” are not allowed.  Files may be written only
-     if they already exist and are publicly writable.  Note that this extends
-     the concept of “public” to include all users on all hosts that can be
-     reached through the network; this may not be appropriate on all systems,
+     if they already exist (unless the -w option is used) and are publicly
+     writable (unless chrooted and the -S option is used).  Note that this
+     extends the concept of “public” to include all users on all hosts that can
+     be reached through the network; this may not be appropriate on all systems,
      and its implications should be considered before enabling tftp service.
      The server should have the user ID with the lowest possible privilege.
 
@@ -85,6 +86,10 @@ DESCRIPTION
              that but before accepting commands, tftpd will switch credentials
              to an unprivileged user.
 
+     -S      If tftpd runs chrooted, the option allows write requests according
+             to generic file permissions, skipping requirement for files to be
+             publicly writable.  The option is ignored for non-chrooted run.
+
      -u user
              Switch credentials to user (default “nobody”) when the -s option is
              used.  The user must be specified by name, not a numeric UID.
@@ -125,8 +130,8 @@ SEE ALSO
 HISTORY
      The tftpd utility appeared in 4.2BSD; the -s option was introduced in
      FreeBSD 2.2, the -u option was introduced in FreeBSD 4.2, the -c option was
-     introduced in FreeBSD 4.3, and the -F and -W options were introduced in
-     FreeBSD 7.4.
+     introduced in FreeBSD 4.3, the -F and -W options were introduced in
+     FreeBSD 7.4, and the -S option was introduced in FreeBSD 13.3.
 
      Support for Timeout Interval and Transfer Size Options (RFC2349) was
      introduced in FreeBSD 5.0, support for the TFTP Blocksize Option (RFC2348)

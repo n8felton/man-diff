@@ -6,7 +6,7 @@ NAME
 
 SYNOPSIS
      fs_usage [-e] [-w] [-f mode] [-b] [-t seconds]
-              [-R rawfile [-S start_time -E end_time]]
+              [-R rawfile [-S start_time -E end_time]] [-F]
               [pid | cmd [pid | cmd [...]]]
 
 DESCRIPTION
@@ -69,6 +69,10 @@ DESCRIPTION
              If -R is selected, specifies the ending time in microseconds to
              stop processing entries from the raw trace file.  Entries with
              timestamps beyond the specified ending time will be skipped.
+
+     -F      Specifying the -F option trims pathnames from the right side,
+             keeping the front of the pathname. By default, pathnames are
+             trimmed from the left side.
 
      pid | cmd
              The sampled data can be limited to a list of process IDs or

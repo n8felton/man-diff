@@ -9,7 +9,7 @@ SYNOPSIS
            [-G sweep] [-h hoplimit] [-I interface] [-i wait] [-k trafficclass]
            [-K netservicetype] [-l preload] [-P policy] [-p pattern]
            [-S sourceaddr] [-s packetsize] [-z tclass] [--apple-connect]
-           [--apple-time] [hops ...] host
+           [--apple-time] [--apple-print-id] [--apple-print-req] [hops ...] host
 
 DESCRIPTION
      The ping6 utility uses the ICMPv6 protocol's mandatory ICMP6_ECHO_REQUEST
@@ -185,6 +185,12 @@ DESCRIPTION
      --apple-time
              Prints the time a packet was received.  This option is an Apple
              addition.
+
+     --apple-print-id
+             Prints the echo ID.  This option is an Apple addition.
+
+     --apple-print-req
+             Prints the echo request.  This option is an Apple addition.
 
      hops    IPv6 addresses for intermediate nodes, which will be put into type
              0 routing header.

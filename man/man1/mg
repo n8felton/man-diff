@@ -614,7 +614,7 @@ MG COMMANDS
 
      no-tab-mode
             Toggle notab mode.  In this mode, spaces are inserted rather than
-            tabs.
+            tabs.  Can be set globally with set-default-mode.
 
      not-modified
             Turn off the modified flag in the current buffer.
@@ -762,8 +762,8 @@ MG COMMANDS
 
      set-default-mode
             Append the supplied mode to the list of default modes used by
-            subsequent buffer creation.  Built in modes include: fill, indent
-            and overwrite.
+            subsequent buffer creation.  Built in modes include: fill, indent,
+            notab and overwrite.
 
      set-fill-column
             Prompt the user for a fill column.  Used by auto-fill-mode.
@@ -779,15 +779,21 @@ MG COMMANDS
             buffers if called with a prefix argument or from the startup file.
 
      shell-command
-            Execute external command from mini-buffer.
+            Execute external command from mini-buffer.  With a universal
+            argument it inserts the command output into the current buffer.
 
      shell-command-on-region
-            Provide the text in region to the shell command as input.
+            Provide the text in region to the shell command as input.  With a
+            universal argument it replaces the region with the command output.
 
      shrink-window
             Shrink current window by one line.  The window immediately below is
             expanded to pick up the slack.  If only one window is present, this
             command has no effect.
+
+     space-to-tabstop
+            Insert enough spaces to reach the next tab-stop position.  By
+            default, tab-stops occur every 8 characters.
 
      split-window-vertically
             Split the current window.  A window smaller than 3 lines cannot be
@@ -894,6 +900,7 @@ MG DIRED KEY BINDINGS
            SPC, n              dired-next-line
            !                   dired-shell-command
            +                   dired-create-directory
+           ^                   dired-up-directory
            a                   dired-find-alternate-file
            c                   dired-do-copy
            d and C-d           dired-flag-file-deletion
@@ -973,6 +980,9 @@ MG DIRED COMMANDS
      dired-unmark-backward
              Remove the deletion flag from the file listed on the previous line
              of the dired buffer, then move up to that line.
+
+     dired-up-directory
+             Open a dired buffer in the parent directory.
 
      quit-window
              Close the current dired buffer.

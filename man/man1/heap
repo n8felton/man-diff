@@ -50,6 +50,7 @@ OPTIONS
 
      -s | -sortBySize
              Sort output by total size of class instances, rather than by count.
+             In -addresses mode sort output by allocation size.
 
      -z | -zones
              Show the output separated out into the different malloc zones,
@@ -87,6 +88,9 @@ OPTIONS
              full class name is matched by the regular expression <classes-
              pattern>.  The string "all" indicates that the addresses of all
              blocks should be printed.
+
+             When combined with —-sortBySize option, print malloc blocks in
+             descending order of sizes.
 
              The <classes-pattern> regular expression is interpreted as an
              extended (modern) regular expression as described by the

@@ -118,8 +118,7 @@ FILE FORMAT
      #endif instructions are assumed to be present on implied succeeding lines.
 
      If the shared file is not referenced by a full pathname, calendar searches
-     in the current (or home) directory first, and then in the directory
-     /usr/share/calendar.
+     in the same order of precedence described in FILES.
 
      Blank lines and text protected by the C comment syntax ‘/* ... */’ or ‘//’
      are ignored, but the latter only at the beginning of a line or after white

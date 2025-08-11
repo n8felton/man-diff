@@ -49,6 +49,8 @@ DESCRIPTION
                       posix_spawnattr_setflags(3) with
                       POSIX_SPAWN_START_SUSPENDED.
 
+           -S         Run the program with security transition shims in effect.
+
 SEE ALSO
      setpriority(2), posix_spawnattr_setflags(3), setiopolicy_np(3)
 

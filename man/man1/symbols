@@ -46,16 +46,16 @@ COMMON OPTIONS
                       value
 
      -noHeaders       Do not print library level information. This also
-                      supresses printing of any lower level information, which
+                      suppresses printing of any lower level information, which
                       implies -noRegions, -noSymbols, and -noSources
 
      -noRegions       Do not print segment/section level information. This also
-                      supresses printing of any lower level information, which
+                      suppresses printing of any lower level information, which
                       implies -noSymbols and -noSources
 
-     -noSymbols       Do not print symbol level information. This also supresses
-                      printing of any lower level information, which implies
-                      -noSources
+     -noSymbols       Do not print symbol level information. This also
+                      suppresses printing of any lower level information, which
+                      implies -noSources
 
      -noSources       Do not print source level information
 
@@ -233,5 +233,5 @@ EXAMPLES
 
      symbols -w -1
              Print out in wide format all available information on kernel
-             symbols"
+             symbols
 

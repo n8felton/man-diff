@@ -27,7 +27,11 @@ SYNOPSIS
          [--last time [m|h|d]] [--timezone local | timezone]
 
      log stats [--archive archive] [--sort events | bytes] [--count count | all]
-         [--overview | --per-book | --per-file | --sender sender | --process process | --predicate predicate]
+         [--start date/time] [--end date/time] [--last time [m|h|d]]
+
+         [--[no-]pager]
+         [--overview | --per-book | --per-file | --sender sender
+         | --process process | --predicate predicate]
 
      log stream [--level default | info | debug] [--predicate filter]
          [--process pid | process] [--source]
@@ -294,6 +298,9 @@ DESCRIPTION
 
                   --end date/time         Shows statistics for events up to the
                                           provided date.
+
+                  --[no-]pager            Enable or disable pagination of output
+                                          via less.
 
                   In addition, one of the following output modes can be
                   supplied:

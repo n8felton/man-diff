@@ -122,13 +122,16 @@ VERBS
                 disk are attempted to be unmounted even if you specify a
                 partition.
 
-     eject device
+     eject      [force] device
                 Eject a disk.  Media will become offline for the purposes of
                 being a data store for file systems or being a member of
                 constructs such as software RAID or direct data.  Additionally,
                 removable media will become eligible for safe manual removal;
                 automatically-removable media will begin its physical
                 (motorized) eject sequence.
+
+                The disk's volumes will first be unmounted.  Force will force-
+                unmount the volumes, as in unmountDisk force
 
      mount [readOnly] [nobrowse] [-mountOptions option [, option]] [-mountPoint
                 path] device
@@ -432,7 +435,7 @@ VERBS
                 because this renders your data irretrievable in practical terms.
                 Consider using APFS encryption (FileVault).
 
-     partitionDisk device [-noEFI] [numberOfPartitions] [APM[Format] |
+     partitionDisk [-noEFI] device [numberOfPartitions] [APM[Format] |
                 MBR[Format] | GPT[Format]] [part1Format part1Name part1Size
                 part2Format part2Name part2Size part3Format part3Name part3Size
                 ...]
