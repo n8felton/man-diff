@@ -148,12 +148,13 @@ DESCRIPTION
              Specifies the file that contains the public keys used for user
              authentication.  The format is described in the AUTHORIZED_KEYS
              FILE FORMAT section of sshd(8).  Arguments to AuthorizedKeysFile
-             accept the tokens described in the TOKENS section.  After
-             expansion, AuthorizedKeysFile is taken to be an absolute path or
-             one relative to the user's home directory.  Multiple files may be
-             listed, separated by whitespace.  Alternately this option may be
-             set to none to skip checking for user keys in files.  The default
-             is ".ssh/authorized_keys .ssh/authorized_keys2".
+             may include wildcards and accept the tokens described in the TOKENS
+             section.  After expansion, AuthorizedKeysFile is taken to be an
+             absolute path or one relative to the user's home directory.
+             Multiple files may be listed, separated by whitespace.  Alternately
+             this option may be set to none to skip checking for user keys in
+             files.  The default is ".ssh/authorized_keys
+             .ssh/authorized_keys2".
 
      AuthorizedPrincipalsCommand
              Specifies a program to be used to generate the list of allowed
@@ -188,12 +189,13 @@ DESCRIPTION
              options (as described in AUTHORIZED_KEYS FILE FORMAT in sshd(8)).
              Empty lines and comments starting with ‘#’ are ignored.
 
-             Arguments to AuthorizedPrincipalsFile accept the tokens described
-             in the TOKENS section.  After expansion, AuthorizedPrincipalsFile
-             is taken to be an absolute path or one relative to the user's home
-             directory.  The default is none, i.e. not to use a principals file
-             – in this case, the username of the user must appear in a
-             certificate's principals list for it to be accepted.
+             Arguments to AuthorizedPrincipalsFile may include wildcards and
+             accept the tokens described in the TOKENS section.  After
+             expansion, AuthorizedPrincipalsFile is taken to be an absolute path
+             or one relative to the user's home directory.  The default is none,
+             i.e. not to use a principals file – in this case, the username of
+             the user must appear in a certificate's principals list for it to
+             be accepted.
 
              Note that AuthorizedPrincipalsFile is only used when authentication
              proceeds using a CA listed in TrustedUserCAKeys and is not
@@ -332,8 +334,8 @@ DESCRIPTION
              The default is:
 
                    chacha20-poly1305@openssh.com,
-                   aes128-ctr,aes192-ctr,aes256-ctr,
-                   aes128-gcm@openssh.com,aes256-gcm@openssh.com
+                   aes128-gcm@openssh.com,aes256-gcm@openssh.com,
+                   aes128-ctr,aes192-ctr,aes256-ctr
 
              The list of available ciphers may also be obtained using "ssh -Q
              cipher".
@@ -638,13 +640,10 @@ DESCRIPTION
 
              The default is:
 
-                   sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,
                    mlkem768x25519-sha256,
+                   sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,
                    curve25519-sha256,curve25519-sha256@libssh.org,
-                   ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,
-                   diffie-hellman-group-exchange-sha256,
-                   diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,
-                   diffie-hellman-group14-sha256
+                   ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521
 
              The list of supported key exchange algorithms may also be obtained
              using "ssh -Q KexAlgorithms".
@@ -745,9 +744,9 @@ DESCRIPTION
              one of the single token criteria: All, which matches all criteria,
              or Invalid-User, which matches when the requested user-name does
              not match any known account.  The available criteria are User,
-             Group, Host, LocalAddress, LocalPort, RDomain, and Address (with
-             RDomain representing the rdomain(4) on which the connection was
-             received).
+             Group, Host, LocalAddress, LocalPort, Version, RDomain, and Address
+             (with RDomain representing the rdomain(4) on which the connection
+             was received).
 
              The match patterns may consist of single entries or comma-separated
              lists and may use the wildcard and negation operators described in
@@ -760,6 +759,9 @@ DESCRIPTION
              mask length that is too long for the address or one with bits set
              in this host portion of the address.  For example, 192.0.2.0/33 and
              192.0.2.0/8, respectively.
+
+             The Version keyword matches against the version string of sshd(8),
+             for example “OpenSSH_10.0”.
 
              Only a subset of keywords may be used on the lines following a
              Match keyword.  Available keywords are AcceptEnv,
@@ -1133,6 +1135,11 @@ DESCRIPTION
              Environment variables set by SetEnv override the default
              environment and any variables specified by the user via AcceptEnv
              or PermitUserEnvironment.
+
+     SshdAuthPath
+             Overrides the default path to the sshd-auth binary that is invoked
+             to complete user authentication.  The default is
+             /usr/libexec/sshd-auth.  This option is intended for use by tests.
 
      SshdSessionPath
              Overrides the default path to the sshd-session binary that is
