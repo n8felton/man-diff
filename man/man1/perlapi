@@ -3322,6 +3322,10 @@ Filesystem configuration values
            available to free a "FILE" structure without closing the underlying
            file descriptor.  This function appeared in "FreeBSD" 10.2.
 
+       "HAS_FDOPENDIR"
+           This symbol, if defined, indicates that the fdopen routine is
+           available to open a directory descriptor.
+
        "HAS_FPATHCONF"
            This symbol, if defined, indicates that "pathconf()" is available to
            determine file-system related limits and options associated with a
