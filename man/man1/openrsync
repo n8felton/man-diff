@@ -90,7 +90,7 @@ DESCRIPTION
              compatibility.
 
      --bwlimit limit
-             Limit transfer speed to limit bytes/sec.  The limit may also
+             Limit transfer speed to limit kilobytes/sec.  The limit may also
              contain any of the suffixes described in the --max-size definition
              of size.
 
@@ -578,7 +578,8 @@ DESCRIPTION
                    SO_REUSEPORT May not be available on all systems.
 
      -S, --sparse
-             Attempt to efficiently handle sparse files.
+             Attempt to efficiently handle sparse files.  Note that attempting
+             to combine -S and --inplace will result in an error.
 
      --specials
              Also transfer fifo and unix domain socket files.
