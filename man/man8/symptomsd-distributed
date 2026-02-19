@@ -1,0 +1,12 @@
+symptomsd-distributed(8)     System Manager's Manual    symptomsd-distributed(8)
+
+NAME
+     symptomsd-distributed – Symptom Framework service daemon
+
+DESCRIPTION
+     symptomsd-distributed is a daemon that provides services for the Symptom
+     Framework.
+
+     There are no configuration options to symptomsd-distributed. Users should
+     not run symptomsd-distributed manually.
+
