@@ -361,8 +361,8 @@ DESCRIPTION
              Use directory as an alternate base directory to compare files
              against on the destination machine.  If file in directory is found
              and identical to the sender's file, the file will be hardlinked.
-             Multiple --compare-dest directories may be provided.  If directory
-             is a relative path, it is relative to the destination directory.
+             Multiple --link-dest directories may be provided.  If directory is
+             a relative path, it is relative to the destination directory.
 
      --list-only
              Instead of transferring files, only list them.  This option is

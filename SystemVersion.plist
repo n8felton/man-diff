@@ -3,18 +3,18 @@
 <plist version="1.0">
 <dict>
 	<key>BuildID</key>
-	<string>27EF89A6-B0A7-11F0-BAD0-85F7939A30A3</string>
+	<string>BF670FD2-B8FB-11F0-8AE2-3F8EFE96CEED</string>
 	<key>ProductBuildVersion</key>
-	<string>25B77</string>
+	<string>25C5031i</string>
 	<key>ProductCopyright</key>
 	<string>1983-2025 Apple Inc.</string>
 	<key>ProductName</key>
 	<string>macOS</string>
 	<key>ProductUserVisibleVersion</key>
-	<string>26.1</string>
+	<string>26.2</string>
 	<key>ProductVersion</key>
-	<string>26.1</string>
+	<string>26.2</string>
 	<key>iOSSupportVersion</key>
-	<string>26.1</string>
+	<string>26.2</string>
 </dict>
 </plist>
