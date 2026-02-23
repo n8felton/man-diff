@@ -19,11 +19,10 @@ OPTIONS
              Decode (uncompress) the input
 
      --a algorithm
-             Set the compression algorithm, valid options are mammoth, zlib,
-             lzma, lzfse, lz4, lz4_raw.  Default is lzfse.
+             Set the compression algorithm, valid options are zlib, lzma, lzfse,
+             lz4, lz4_raw.  Default is lzfse.
              - zlib      raw DEFLATE payload, as defined in IETF RFC 1951,
              encoder is zlib level 5,
-             - mammoth   Mammoth payload
              - lzma      LZMA2 payload inside a XZ container, encoder is LZMA2
              preset 6,
              - lz4       raw LZ4 payload inside a simple frame format (described
@@ -33,7 +32,7 @@ OPTIONS
 
      --A algorithm
              Enable block compression, and set compression algorithm, valid
-             options are mammoth, zlib, lzma, lzfse, lz4.  Default is lzfse.
+             options are zlib, lzma, lzfse, lz4.  Default is lzfse.
 
      --b block_size
              Set block size for block compression.  The integer value can be
@@ -62,6 +61,6 @@ BLOCK COMPRESSION FILE FORMAT
      block), 64-bit compressed size, and the compressed payload.  If both
      uncompressed and compressed sizes for a block are equal, the payload is
      stored uncompressed.  All 64-bit values are stored big-endian.  Valid
-     values for <algo> are: 'm' for mammoth, 'z' for zlib, 'x' for lzma, '4' for
-     lz4, and 'e' for lzfse.
+     values for <algo> are: 'z' for zlib, 'x' for lzma, '4' for lz4, and 'e' for
+     lzfse.
 
