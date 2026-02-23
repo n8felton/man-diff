@@ -45,7 +45,7 @@ OPTIONS
 
      -a -algorithm
              Compression algorithm used when creating archives.  One of lzfse,
-             lzma, lz4, zlib, copy.  Default is lzfse.
+             lzma, mammoth, lz4, zlib, copy.  Default is lzfse.
 
      -b -block_size
              Block size used for compression+encryption, a number with optional

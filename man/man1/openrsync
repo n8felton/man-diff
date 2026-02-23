@@ -20,8 +20,8 @@ SYNOPSIS
                [--log-file-format=format] [--max-delete=MAX] [--max-size=size]
                [--min-size=size] [--modify-window=sec] [--no-implied-dirs]
                [--no-motd] [--numeric-ids] [--partial] [--partial-dir=DIR]
-               [--password-file=pwfile] [--port=service] [--progress=VER]
-               [--protocol] [--read-batch=file] [--remove-source-files]
+               [--password-file=pwfile] [--port=service] [--progress]
+               [--protocol=VER] [--read-batch=file] [--remove-source-files]
                [--rsync-path=program] [--safe-links] [--size-only]
                [--sockopts=sockopts] [--specials] [--stats] [--suffix=suffix]
                [--super] [--timeout=seconds]
@@ -724,9 +724,9 @@ PATTERNS AND RULES
            merge        .             Merge rules in from a file
            dir-merge    :             Merge rules in from a per-directory file
            hide         H             Hide a file from the transfer
-           show         S             “not hide a file from the transfer”
+           show         S             Do not hide a file from the transfer
            protect      P             Protect a file from deletion
-           risk         R             “not protect a file from deletion”
+           risk         R             Do not protect a file from deletion
            clear        !             Clear the current filter list
 
      The following rule modifiers are supported for the “exclude” and “include”

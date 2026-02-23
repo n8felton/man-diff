@@ -68,7 +68,9 @@ GENERIC OPTIONS
 
      -T netid
              Specify the netid to use. Supported netids are “udp”, “tcp”,
-             “udp6”, and “tcp6”.
+             “udp6”, and “tcp6”.  If netid is not specified, the system will
+             attempt netids in the following order: “tcp”, “udp”, “tcp6”, and
+             finally “udp6”.
 
      seconds
              Timeout used in creating client handles and the client calls to
